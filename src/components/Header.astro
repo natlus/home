@@ -1,9 +1,11 @@
 ---
 import NavLink from "./nav-link";
 import { ArrowUpRight } from "@lucide/astro";
+
+const isHome = Astro.url.pathname === "/";
 ---
 
-<header class="py-3">
+<header class="flex flex-wrap items-center justify-between gap-2 py-3">
   <nav class="flex flex-row gap-3">
     <NavLink client:load href="/" shortcut="h">
       <span>[h]</span><span>home</span>
@@ -20,4 +22,18 @@ import { ArrowUpRight } from "@lucide/astro";
       <span>[g]</span><span>github</span><ArrowUpRight size={16} />
     </NavLink>
   </nav>
+  {
+    !isHome && (
+      <a
+        href="/"
+        aria-label="natlus, home"
+        class="flex items-center gap-1 font-black uppercase max-sm:order-first max-sm:w-full"
+      >
+        <svg width="24" height="20" viewBox="0 0 24 20" fill="currentColor">
+          <path d="M2 11a10 10 0 0 1 20 0zM3 13h18v2H3zM7 16h10v1H7zM10 18h4v1h-4z" />
+        </svg>
+        natlus
+      </a>
+    )
+  }
 </header>

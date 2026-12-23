@@ -51,6 +51,12 @@ body {
   box-sizing: border-box;
 }
 
+@property --sun-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 11px;
+}
+
 :root {
   font-size: 16px;
   --radius: 10px;
