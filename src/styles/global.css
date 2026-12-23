@@ -1,34 +1,41 @@
 @import "tailwindcss";
+@import "./nice-shot.css";
 
-@theme {
+@theme inline {
   --font-mono: "Geist Mono Variable", "monospace";
-  --color-peppermint: var(--peppermint);
-  --color-orange: var(--orange);
-  --color-primary: var(--primary);
-  --color-muted: var(--color-zinc-400);
-	--color-background: var(--background);
+  --color-background: var(--ns-bg);
+  --color-border: var(--ns-border);
+  --color-foreground: var(--ns-fg);
+  --color-bright: var(--ns-fg-bright);
+  --color-muted: var(--ns-fg-muted);
+  --color-accent: var(--ns-accent);
 }
 
 @layer utilities {
   h1 {
     @apply text-2xl;
     @apply mb-2;
+    @apply text-bright;
   }
   h2 {
     @apply text-2xl;
     @apply mb-2;
+    @apply text-bright;
   }
   h3 {
     @apply text-2xl;
     @apply mb-2;
+    @apply text-bright;
   }
   h4 {
     @apply text-2xl;
     @apply mb-2;
+    @apply text-bright;
   }
   h5 {
     @apply text-2xl;
     @apply mb-2;
+    @apply text-bright;
   }
 }
 
@@ -50,41 +57,34 @@ body {
   --drop-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   --spacing: 8px;
   --backdrop-filter: blur(1px);
-  --peppermint: #99ffe4;
-  --orange: #ff7f20;
-	--primary: #101010;
-	--background: #ffffff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --peppermint: #99ffe4;
-    --orange: #ffc799;
-	  --primary: #ffffff;
-	  --background: #101010;
-  }
+html {
+  color-scheme: dark;
+}
 
-  html {
-    color-scheme: dark;
-  }
-  body {
-    color: var(--color-primary);
-    background: var(--color-background);
-  }
+body {
+  color: var(--ns-fg);
+  background: var(--ns-bg);
+}
+
+::selection {
+  color: var(--ns-fg-bright);
+  background: var(--ns-selection);
 }
 
 a {
   transition: color 200ms ease;
-  color: var(--color-orange);
+  color: var(--ns-accent);
 }
 
 a:hover {
-  color: var(--color-peppermint);
+  color: var(--ns-accent-bright);
 }
 
 a:focus-visible,
 button:focus-visible {
-  outline: 1px solid var(--color-peppermint);
+  outline: 1px solid var(--ns-focus-ring);
   outline-offset: 4px;
   border-radius: 1px;
 }

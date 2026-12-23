@@ -24,7 +24,7 @@ export default function NavLink({
   return (
     <a
       href={href}
-      className="text-primary! hover:text-orange! flex flex-row gap-[6px]"
+      className="text-foreground! hover:text-accent! flex flex-row gap-[6px]"
       target={target}
       rel={target === "_blank" ? "noopener noreferrer" : undefined}
     >
