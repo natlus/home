@@ -1,16 +1,14 @@
 ---
+import Heading from "../components/Heading.astro";
 import Horizon from "../components/Horizon.astro";
 import Wordmark from "../components/Wordmark.astro";
 import Layout from "../layouts/Layout.astro";
-
-import { Computer } from "@lucide/astro";
-import { MapPinHouse } from "@lucide/astro";
 
 const jobs = [
   {
     company: "Sveriges Radio",
     role: "fullstack developer",
-    years: "2022-",
+    years: "2022-now",
     current: true,
   },
   { company: "Prisjakt", role: "web developer", years: "2017-2022" },
@@ -22,32 +20,26 @@ const jobs = [
   <div class="flex flex-col gap-8">
     <Wordmark />
 
-    <div class="gap-05 flex flex-col">
-      <h2>about</h2>
-      <p class="flex items-center gap-1">
-        <Computer size={16} /> software developer @ Sveriges Radio.
-      </p>
-      <p class="flex items-center gap-1">
-        <MapPinHouse size={16} /> Malmö, Sweden.
-      </p>
-    </div>
+    <p class="text-bright text-lg leading-relaxed text-balance">
+      software developer at Sveriges Radio, based in Malmö, Sweden.
+    </p>
 
-    <div>
-      <h2>work</h2>
+    <section>
+      <Heading text="work" />
       <div class="flex flex-col gap-2">
         {
           jobs.map(({ company, role, years, current }) => (
             <div class="row flex items-center gap-1">
               <div class="flex flex-col sm:flex-row sm:gap-2">
-                <span class="text-accent">{company}</span>
+                <span class="text-bright font-bold">{company}</span>
                 <span class="text-muted">{role}</span>
               </div>
               <Horizon up={current} />
-              <span class="w-[88px] shrink-0 sm:w-[117px]">{years}</span>
+              <span class="text-muted shrink-0 text-right">{years}</span>
             </div>
           ))
         }
       </div>
-    </div>
+    </section>
   </div>
 </Layout>

@@ -1,0 +1,20 @@
+---
+import Sun from "./Sun.astro";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<a
+  href="/"
+  aria-label="natlus, home"
+  class:list={["flex items-end gap-1", className]}
+>
+  <span class="-mt-1 -mr-0.5">
+    <Sun />
+  </span>
+  <span class="afloat" data-text="natlus">natlus</span>
+</a>

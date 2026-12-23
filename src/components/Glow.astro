@@ -1,0 +1,34 @@
+---
+import { BAYER } from "../scripts/wordmark";
+
+const CELL = 2;
+const COLS = 8;
+const ROWS = 304;
+const DENSITY = 0.28;
+
+// The sun's glow, dithered like the wordmark and thinning out up the page
+let path = "";
+for (let y = 0; y < ROWS; y++) {
+  for (let x = 0; x < COLS; x++) {
+    const density = (y / ROWS) * DENSITY;
+    if (density > BAYER[(y % 8) * 8 + (x % 8)]) path += `M${x} ${y}h1v1h-1z`;
+  }
+}
+
+const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${COLS * CELL}' height='${ROWS * CELL}' viewBox='0 0 ${COLS} ${ROWS}' shape-rendering='crispEdges'><path d='${path}'/></svg>`;
+const mask = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+---
+
+<div class="glow" style={{ maskImage: mask }} aria-hidden="true"></div>
+
+<style>
+  .glow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--ns-accent-subtle);
+    mask-position: 0 100%;
+    mask-repeat: repeat-x;
+    pointer-events: none;
+  }
+</style>

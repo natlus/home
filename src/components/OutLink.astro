@@ -1,0 +1,35 @@
+---
+import PixelArrow from "./PixelArrow.astro";
+
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a href={href} class="out-link" target="_blank" rel="noopener noreferrer">
+  <slot />
+  <span class="tag tile"><PixelArrow /></span>
+</a>
+
+<style>
+  .out-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ns-fg-muted);
+  }
+
+  .out-link:hover {
+    color: var(--ns-accent);
+  }
+
+  .tile {
+    display: grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+  }
+</style>

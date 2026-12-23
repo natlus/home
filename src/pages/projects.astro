@@ -1,47 +1,68 @@
 ---
+import Blood from "../components/Blood.astro";
+import Heading from "../components/Heading.astro";
 import Horizon from "../components/Horizon.astro";
+import OutLink from "../components/OutLink.astro";
+import Tag from "../components/Tag.astro";
 import Layout from "../layouts/Layout.astro";
-import { ArrowUpRight } from "@lucide/astro";
 ---
 
 <Layout>
-  <h1>projects</h1>
+  <div class="pt-4">
+    <Heading as="h1" text="projects" />
 
-  <div class="flex flex-col gap-4">
-    <div class="row">
-      <div class="flex items-center gap-1">
-        <a href="https://mobtimer.natlus.dev">mobtimer</a>
-        <span class="text-muted pl-1">react</span>
-        <Horizon />
-        <a
-          href="https://github.com/natlus/mobtimer-ol"
-          class="text-muted! hover:text-accent! gap-05 inline-flex flex-row"
-        >
-          github <ArrowUpRight size={16} />
-        </a>
-      </div>
-      <span>manage mob programming.</span>
-    </div>
-
-    <div class="row">
-      <div class="flex items-center gap-1">
-        <a href="https://github.com/natlus/dotfiles">dotfiles</a>
-        <span class="text-muted pl-1">config</span>
-        <Horizon />
-        <a
-          href="https://github.com/natlus/dotfiles"
-          class="text-muted! hover:text-accent! gap-05 inline-flex flex-row"
-        >
-          github <ArrowUpRight size={16} />
-        </a>
+    <div class="flex flex-col gap-4">
+      <div class="row">
+        <div class="flex items-center gap-1">
+          <a
+            href="/projects/nice-shot"
+            class="text-bright! hover:text-accent! font-bold"
+          >
+            nice-shot
+          </a>
+          <span class="pl-1"><Blood>blood</Blood></span>
+          <Horizon />
+          <OutLink href="https://github.com/natlus/nice-shot">github</OutLink>
+        </div>
+        <span>minimalist dark theme with a single accent color.</span>
       </div>
 
-      <span>my computer configuration managed with gnu stow.</span>
+      <div class="row">
+        <div class="flex items-center gap-1">
+          <a
+            href="https://mobtimer.natlus.dev"
+            class="text-bright! hover:text-accent! font-bold"
+          >
+            mobtimer
+          </a>
+          <span class="text-muted pl-1">react</span>
+          <Tag>pre-ai</Tag>
+          <Horizon />
+          <OutLink href="https://github.com/natlus/mobtimer-ol">github</OutLink>
+        </div>
+        <span>manage mob programming.</span>
+      </div>
 
-      <div
-        class="text-muted *:not(:last):after:content-[','] flex flex-row gap-1 text-sm"
-      >
-        aerospace, ghostty, zsh, neovim, herdr, opencode
+      <div class="row">
+        <div class="flex items-center gap-1">
+          <a
+            href="https://github.com/natlus/dotfiles"
+            class="text-bright! hover:text-accent! font-bold"
+          >
+            dotfiles
+          </a>
+          <span class="text-muted pl-1">config</span>
+          <Horizon />
+          <OutLink href="https://github.com/natlus/dotfiles">github</OutLink>
+        </div>
+
+        <span>my computer configuration managed with gnu stow.</span>
+
+        <div
+          class="text-muted *:not(:last):after:content-[','] flex flex-row gap-1 text-sm"
+        >
+          spaceman, rex, zsh, neovim, opencode
+        </div>
       </div>
     </div>
   </div>

@@ -3,14 +3,18 @@ import { useHotkeys } from "react-hotkeys-hook";
 
 export default function NavLink({
   href,
+  label,
   children,
   shortcut,
   target,
+  current,
 }: {
   href: string;
-  children: React.ReactNode;
+  label: string;
+  children?: React.ReactNode;
   shortcut: string;
   target?: "_blank";
+  current?: boolean;
 }) {
   useHotkeys(shortcut, () => {
     if (target === "_blank") {
@@ -24,10 +28,15 @@ export default function NavLink({
   return (
     <a
       href={href}
-      className="text-foreground! hover:text-accent! flex flex-row gap-[6px]"
+      className="nav-link flex flex-row items-end gap-[6px]"
       target={target}
       rel={target === "_blank" ? "noopener noreferrer" : undefined}
+      aria-current={current ? "page" : undefined}
     >
+      <span className="tag">{shortcut}</span>
+      <span className="afloat" data-text={label}>
+        {label}
+      </span>
       {children}
     </a>
   );

@@ -1,4 +1,6 @@
 ---
+import Sun from "./Sun.astro";
+
 interface Props {
   up?: boolean;
 }
@@ -6,7 +8,9 @@ interface Props {
 const { up = false } = Astro.props;
 ---
 
-<span class:list={["horizon", { up }]} aria-hidden="true"></span>
+<span class:list={["horizon", { up }]} aria-hidden="true">
+  <span class="sky"><Sun /></span>
+</span>
 
 <style>
   .horizon {
@@ -16,19 +20,20 @@ const { up = false } = Astro.props;
     min-width: 24px;
   }
 
-  .horizon::before {
-    content: "";
+  .sky {
     position: absolute;
     inset: 0 0 50%;
-    background: radial-gradient(
-      circle 10px at 50% calc(100% + var(--sun-y)),
-      var(--ns-accent) 97%,
-      transparent
-    );
-    mask: conic-gradient(#000 25%, #0009 0 50%, #000 0 75%, #0004 0) 0 0 / 2px
-      2px;
-    transition: --sun-y 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    --sun-y: 11px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    /* Hides the sun below the line but lets its glow rise above the row */
+    clip-path: inset(-8px 0 0);
+  }
+
+  .sky :global(.sun) {
+    flex-shrink: 0;
+    transform: translateY(100%);
+    transition: transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .horizon::after {
@@ -39,14 +44,14 @@ const { up = false } = Astro.props;
     background: var(--ns-border);
   }
 
-  .horizon.up::before,
-  :global(.row:hover) .horizon::before,
-  :global(.row:focus-within) .horizon::before {
-    --sun-y: 1px;
+  .horizon.up :global(.sun),
+  :global(.row:hover) .horizon :global(.sun),
+  :global(.row:focus-within) .horizon :global(.sun) {
+    transform: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .horizon::before {
+    .sky :global(.sun) {
       transition: none;
     }
   }

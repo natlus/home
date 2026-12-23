@@ -1,0 +1,21 @@
+---
+interface Props {
+  text: string;
+  as?: "h1" | "h2";
+}
+
+const { text, as: Tag = "h2" } = Astro.props;
+---
+
+<Tag class="heading waterline">
+  <span class="afloat" data-text={text}>{text}</span>
+</Tag>
+
+<style>
+  .heading {
+    margin: 0 0 40px;
+    color: var(--ns-accent);
+    font-size: 32px;
+    line-height: 1;
+  }
+</style>

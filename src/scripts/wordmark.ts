@@ -11,7 +11,7 @@ const CURSOR_GLINT = 0.55;
 const CURSOR_INTERVAL_MS = 120;
 
 // 8x8 ordered dither thresholds, 0..1
-const BAYER = (() => {
+export const BAYER = (() => {
   let m = [[0]];
   while (m.length < 8) {
     const n = m.length;

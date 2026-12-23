@@ -51,12 +51,6 @@ body {
   box-sizing: border-box;
 }
 
-@property --sun-y {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 11px;
-}
-
 :root {
   font-size: 16px;
   --radius: 10px;
@@ -90,7 +84,121 @@ a:hover {
 
 a:focus-visible,
 button:focus-visible {
-  outline: 1px solid var(--ns-focus-ring);
+  position: relative;
+  /* Only shows in forced colors mode, where the dots may not */
+  outline: 1px solid transparent;
   outline-offset: 4px;
-  border-radius: 1px;
+}
+
+/* A dot matrix ring: 2px dots on a 4px grid, like the wordmark's pixels */
+a:focus-visible::before,
+button:focus-visible::before {
+  --dots-x: linear-gradient(90deg, var(--ns-focus-ring) 2px, transparent 0);
+  --dots-y: linear-gradient(var(--ns-focus-ring) 2px, transparent 0);
+  /* Whole grid steps plus the closing dot, so the corners always line up */
+  --width: calc(round(up, 100% + 10px, 4px) + 2px);
+  /* Tighter, to stay clear of the text on the next line */
+  --height: calc(round(100% + 8px, 4px) + 2px);
+  content: "";
+  position: absolute;
+  top: round(50% - var(--height) / 2, 1px);
+  left: round(50% - var(--width) / 2, 1px);
+  width: var(--width);
+  height: var(--height);
+  background:
+    var(--dots-x) 0 0 / 4px 2px repeat-x,
+    var(--dots-x) 0 100% / 4px 2px repeat-x,
+    var(--dots-y) 0 0 / 2px 4px repeat-y,
+    var(--dots-y) 100% 0 / 2px 4px repeat-y;
+  pointer-events: none;
+}
+
+/* Heavy caps standing on a waterline, with a dot matrix reflection */
+.waterline {
+  border-bottom: 1px solid var(--ns-fg-faint);
+}
+
+.afloat {
+  position: relative;
+  display: block;
+  width: fit-content;
+  font-weight: 900;
+  /* Geist Mono's cap height, so the letters touch the bottom of the box */
+  line-height: 0.71;
+  text-transform: uppercase;
+}
+
+.afloat::after {
+  content: attr(data-text);
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: calc(100% + 1px) 0 auto;
+  transform: scaleY(-1);
+  filter: url(#water-dots);
+  /* A dot matrix: 1px dots on a 2px grid, thinning out to a 4px grid with depth */
+  mask:
+    conic-gradient(at 3px 1px, #000 25%, transparent 0) 0 100% / 4px 4px,
+    conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 100% / 2px 2px,
+    linear-gradient(to top, #000 60%, transparent 0);
+  mask-composite: add, intersect;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.nav-link {
+  color: var(--ns-fg-muted);
+}
+
+.nav-link:hover,
+.nav-link[aria-current] {
+  color: var(--ns-accent);
+}
+
+.nav-link:not([aria-current], :hover, :focus-visible) .afloat::after {
+  opacity: 0;
+}
+
+/* Lines the arrow up with the top of the caps */
+.nav-link svg {
+  margin-bottom: 4px;
+}
+
+.nav-link .tag,
+.out-link .tag {
+  --tag: var(--ns-fg-muted);
+}
+
+.nav-link:hover .tag,
+.out-link:hover .tag,
+.nav-link[aria-current] .tag {
+  --tag: var(--ns-accent);
+}
+
+/* A low sun: a solid block with its dithered reflection in the water below */
+.tag {
+  --tag: var(--ns-accent);
+  position: relative;
+  flex-shrink: 0;
+  padding: 0 6px;
+  color: var(--ns-accent-fg);
+  background: var(--tag);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 14px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 200ms ease;
+}
+
+.tag::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% + 1px) 0 auto;
+  height: 8px;
+  background: var(--tag);
+  filter: url(#water);
+  /* The wordmark's Bayer pattern, thinning out with depth */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E");
+  pointer-events: none;
+  transition: background 200ms ease;
 }

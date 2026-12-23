@@ -1,5 +1,7 @@
 ---
 import "@fontsource-variable/geist-mono";
+import Footer from "../components/Footer.astro";
+import Glow from "../components/Glow.astro";
 import Header from "../components/Header.astro";
 import "../styles/global.css";
 ---
@@ -15,11 +17,46 @@ import "../styles/global.css";
   </head>
 
   <body class="px-2">
-    <main class="mx-auto max-w-100">
-      <Header />
-      <article class="py-4">
-        <slot />
-      </article>
-    </main>
+    <svg class="absolute" width="0" height="0" aria-hidden="true">
+      <filter id="water" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0 0.16" seed="3">
+        </feTurbulence>
+        <feColorMatrix values="1 0 0 0 0  0 0 0 0 0.5  0 0 0 0 0  0 0 0 0 1">
+        </feColorMatrix>
+        <feDisplacementMap
+          in="SourceGraphic"
+          scale="10"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        >
+        </feDisplacementMap>
+      </filter>
+      <filter id="water-dots" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0 0.16" seed="3">
+        </feTurbulence>
+        <feColorMatrix values="1 0 0 0 0  0 0 0 0 0.5  0 0 0 0 0  0 0 0 0 1">
+        </feColorMatrix>
+        <feDisplacementMap
+          in="SourceGraphic"
+          scale="10"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        >
+        </feDisplacementMap>
+        <feComponentTransfer>
+          <feFuncA type="discrete" tableValues="0 1"></feFuncA>
+        </feComponentTransfer>
+      </filter>
+    </svg>
+    <Glow />
+    <div class="mx-auto flex min-h-dvh max-w-100 flex-col">
+      <main>
+        <Header />
+        <article class="py-4">
+          <slot />
+        </article>
+      </main>
+      <Footer />
+    </div>
   </body>
 </html>

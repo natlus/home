@@ -1,0 +1,30 @@
+---
+import { BAYER } from "../scripts/wordmark";
+
+const RADIUS = 10;
+const COLS = 32;
+const ROWS = 16;
+
+// A small version of the wordmark's sun: solid core, dithered edge and glow
+let path = "";
+for (let y = 0; y < ROWS; y++) {
+  for (let x = 0; x < COLS; x++) {
+    const distance = Math.hypot(x + 0.5 - COLS / 2, ROWS - y - 0.5) / RADIUS;
+    const density =
+      distance < 1 ? 1.5 - distance * 0.75 : 0.35 - (distance - 1) * 0.6;
+    if (density > BAYER[(y % 8) * 8 + (x % 8)]) path += `M${x} ${y}h1v1h-1z`;
+  }
+}
+---
+
+<svg
+  class="sun"
+  width={COLS}
+  height={ROWS}
+  viewBox={`0 0 ${COLS} ${ROWS}`}
+  fill="var(--ns-accent)"
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  <path d={path}></path>
+</svg>

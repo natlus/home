@@ -1,0 +1,52 @@
+---
+import { accents } from "../data/accents";
+import { BAYER } from "../scripts/wordmark";
+
+const CELL = 2;
+const SIZE = 96;
+const RADIUS = 30;
+const RED = "#e5262d";
+
+// Stable per-dot noise, 0..1
+const noise = (x: number, y: number) => {
+  const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+  return n - Math.floor(n);
+};
+
+// Drawn like the wordmark's sun: solid lines, a dithered core and glow.
+// Away from the ring, the glow scatters into the accent presets.
+const paths: Record<string, string> = {};
+for (let y = 0; y < SIZE; y++) {
+  for (let x = 0; x < SIZE; x++) {
+    const dx = x + 0.5 - SIZE / 2;
+    const dy = y + 0.5 - SIZE / 2;
+    const distance = Math.hypot(dx, dy) / RADIUS;
+    const across = Math.min(Math.abs(dx), Math.abs(dy));
+
+    const ring = Math.abs(distance - 1) < 0.085;
+    const tick = across < 2 && distance > 0.62 && distance < 1.4;
+    const core = 1.7 - distance * 4;
+    const glow = 0.34 - Math.abs(distance - 1) * 0.6;
+    const density = ring || tick ? 1 : Math.max(core, glow);
+    if (density <= BAYER[(y % 8) * 8 + (x % 8)]) continue;
+
+    let color = RED;
+    if (!tick && (distance - 1.1) / 0.2 > noise(x, y)) {
+      const turn = Math.atan2(dy, dx) / (Math.PI * 2) + 1;
+      const step = turn * accents.length + noise(y, x) * 0.8;
+      color = accents[Math.floor(step) % accents.length].hex;
+    }
+    paths[color] = (paths[color] ?? "") + `M${x} ${y}h1v1h-1z`;
+  }
+}
+---
+
+<svg
+  width={SIZE * CELL}
+  height={SIZE * CELL}
+  viewBox={`0 0 ${SIZE} ${SIZE}`}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  {Object.entries(paths).map(([color, d]) => <path fill={color} d={d} />)}
+</svg>

@@ -1,0 +1,109 @@
+---
+// x is where each drip hangs under the word, in px
+const drips = [
+  { x: 5, length: 7, seconds: 5.2, delay: 1.1 },
+  { x: 12, length: 4, seconds: 6.1, delay: 4.2 },
+  { x: 16, length: 9, seconds: 6.8, delay: 3.4 },
+  { x: 24, length: 5, seconds: 4.6, delay: 0.4 },
+  { x: 34, length: 8, seconds: 7.4, delay: 5.3 },
+  { x: 43, length: 5, seconds: 5.7, delay: 2.6 },
+];
+
+// Wide where it leaves the letter, narrowing to a thread
+const stem = (x: number, length: number) =>
+  `M${x - 2.4} 0Q${x - 0.6} 0.6 ${x - 0.6} 3V${length}h1.2V3Q${x + 0.6} 0.6 ${x + 2.4} 0z`;
+
+const drop = (x: number, length: number) =>
+  `M${x} ${length - 3.5}Q${x - 1.5} ${length - 1} ${x - 1.5} ${length}a1.5 1.5 0 0 0 3 0Q${x + 1.5} ${length - 1} ${x} ${length - 3.5}z`;
+---
+
+<span class="blood">
+  <slot />
+  <svg
+    width="48"
+    height="16"
+    viewBox="0 0 48 16"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    {
+      drips.map(({ x, length, seconds, delay }) => (
+        <g
+          style={`--length: ${length}px; --seconds: ${seconds}s; --delay: -${delay}s`}
+        >
+          <path class="stem" d={stem(x, length)} />
+          <path class="drop" d={drop(x, length)} />
+        </g>
+      ))
+    }
+  </svg>
+</span>
+
+<style>
+  .blood {
+    --blood: #e5262d;
+    position: relative;
+    color: var(--blood);
+    font-weight: 600;
+  }
+
+  svg {
+    position: absolute;
+    /* The baseline of the word, so the drips come out of the letters */
+    top: calc(50% + 0.355em - 1px);
+    left: 0;
+    overflow: hidden;
+    pointer-events: none;
+    mask: conic-gradient(#000 25%, #000b 0 50%, #000 0 75%, #0007 0) 0 0 / 2px
+      2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stem,
+    .drop {
+      animation: var(--seconds) var(--delay) infinite ease-in-out;
+    }
+
+    .stem {
+      animation-name: stem;
+    }
+
+    .drop {
+      animation-name: drop;
+    }
+  }
+
+  /* Fills up, lets go of its drop, then draws back towards the letter */
+  @keyframes stem {
+    0%,
+    100% {
+      transform: translateY(calc(var(--length) * -0.6));
+    }
+    60%,
+    75% {
+      transform: none;
+    }
+  }
+
+  @keyframes drop {
+    0% {
+      transform: translateY(calc(var(--length) * -1 - 3px));
+      opacity: 1;
+    }
+    60%,
+    75% {
+      transform: none;
+      opacity: 1;
+      animation-timing-function: ease-in;
+    }
+    82% {
+      transform: translateY(4px);
+      opacity: 0;
+    }
+    83%,
+    100% {
+      transform: translateY(calc(var(--length) * -1 - 3px));
+      opacity: 0;
+    }
+  }
+</style>

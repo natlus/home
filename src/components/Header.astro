@@ -1,39 +1,32 @@
 ---
 import NavLink from "./nav-link";
-import { ArrowUpRight } from "@lucide/astro";
+import Logo from "./Logo.astro";
+import PixelArrow from "./PixelArrow.astro";
 
-const isHome = Astro.url.pathname === "/";
+const { pathname } = Astro.url;
+const isHome = pathname === "/";
+const isProjects = pathname.startsWith("/projects");
 ---
 
-<header class="flex flex-wrap items-center justify-between gap-2 py-3">
+<header class="waterline flex flex-wrap items-end justify-between gap-2 pt-4">
   <nav class="flex flex-row gap-3">
-    <NavLink client:load href="/" shortcut="h">
-      <span>[h]</span><span>home</span>
-    </NavLink>
-    <NavLink client:load href="/projects" shortcut="p">
-      <span>[p]</span><span>projects</span>
-    </NavLink>
+    <NavLink client:load href="/" shortcut="h" label="home" current={isHome} />
+    <NavLink
+      client:load
+      href="/projects"
+      shortcut="p"
+      label="projects"
+      current={isProjects}
+    />
     <NavLink
       client:load
       href="https://github.com/natlus"
       target="_blank"
       shortcut="g"
+      label="github"
     >
-      <span>[g]</span><span>github</span><ArrowUpRight size={16} />
+      <PixelArrow />
     </NavLink>
   </nav>
-  {
-    !isHome && (
-      <a
-        href="/"
-        aria-label="natlus, home"
-        class="flex items-center gap-1 font-black uppercase max-sm:order-first max-sm:w-full"
-      >
-        <svg width="24" height="20" viewBox="0 0 24 20" fill="currentColor">
-          <path d="M2 11a10 10 0 0 1 20 0zM3 13h18v2H3zM7 16h10v1H7zM10 18h4v1h-4z" />
-        </svg>
-        natlus
-      </a>
-    )
-  }
+  {!isHome && <Logo class="max-sm:order-first max-sm:mb-2 max-sm:w-full" />}
 </header>
