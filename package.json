@@ -11,11 +11,9 @@
   "dependencies": {
     "@astrojs/react": "^7.1.11",
     "@fontsource-variable/geist-mono": "^5.3.1",
-    "@lucide/astro": "^1.95.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@uidotdev/usehooks": "^2.4.1",
     "astro": "^7.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
