@@ -13,7 +13,9 @@
 <style>
   .wordmark {
     position: relative;
-    aspect-ratio: 2.9;
+    aspect-ratio: 2.67;
+    /* Stops the canvas's default 2:1 shape from stretching the box */
+    min-height: 0;
     container-type: inline-size;
   }
 

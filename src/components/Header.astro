@@ -8,7 +8,7 @@ const isHome = pathname === "/";
 const isProjects = pathname.startsWith("/projects");
 ---
 
-<header class="waterline flex flex-wrap items-end justify-between gap-2 pt-4">
+<header class="waterline flex flex-wrap items-end justify-between gap-2 pt-3">
   <nav class="flex flex-row gap-3">
     <NavLink client:load href="/" shortcut="h" label="home" current={isHome} />
     <NavLink

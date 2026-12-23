@@ -1,7 +1,8 @@
 const CELL = 2;
 const FRAME_MS = 1000 / 30;
 const FONT = '"Geist Mono Variable"';
-const HORIZON = 0.74;
+// Leaves enough sky above the letters for the whole glow of the resting sun
+const HORIZON = 0.76;
 const REST = { x: 0.765, y: 0.35 };
 const RIPPLE_SECONDS = 2.5;
 const MAX_RIPPLES = 16;
