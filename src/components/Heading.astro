@@ -8,7 +8,9 @@ const { text, as: Tag = "h2" } = Astro.props;
 ---
 
 <Tag class="heading waterline">
-  <span class="afloat" data-text={text}>{text}</span>
+  <span class="afloat" data-text={text}>
+    {text}
+  </span>
 </Tag>
 
 <style>

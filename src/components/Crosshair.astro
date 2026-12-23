@@ -48,5 +48,7 @@ for (let y = 0; y < SIZE; y++) {
   shape-rendering="crispEdges"
   aria-hidden="true"
 >
-  {Object.entries(paths).map(([color, d]) => <path fill={color} d={d} />)}
+  {Object.entries(paths).map(([color, d]) => (
+    <path fill={color} d={d} />
+  ))}
 </svg>

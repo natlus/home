@@ -26,16 +26,14 @@ const drop = (x: number, length: number) =>
     fill="currentColor"
     aria-hidden="true"
   >
-    {
-      drips.map(({ x, length, seconds, delay }) => (
-        <g
-          style={`--length: ${length}px; --seconds: ${seconds}s; --delay: -${delay}s`}
-        >
-          <path class="stem" d={stem(x, length)} />
-          <path class="drop" d={drop(x, length)} />
-        </g>
-      ))
-    }
+    {drips.map(({ x, length, seconds, delay }) => (
+      <g
+        style={`--length: ${length}px; --seconds: ${seconds}s; --delay: -${delay}s`}
+      >
+        <path class="stem" d={stem(x, length)} />
+        <path class="drop" d={drop(x, length)} />
+      </g>
+    ))}
   </svg>
 </span>
 

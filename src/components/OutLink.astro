@@ -10,7 +10,9 @@ const { href } = Astro.props;
 
 <a href={href} class="out-link" target="_blank" rel="noopener noreferrer">
   <slot />
-  <span class="tag tile"><PixelArrow /></span>
+  <span class="tag tile">
+    <PixelArrow />
+  </span>
 </a>
 
 <style>

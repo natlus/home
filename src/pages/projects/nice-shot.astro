@@ -50,8 +50,11 @@ const tools = [
           accent is saved for functions, types, tags and whatever has focus.
         </p>
         <p>
-          written in <a href="https://blood-lang.org/"><Blood>blood</Blood></a>,
-          so one palette generates the theme for every tool. this site uses it
+          written in{" "}
+          <a href="https://blood-lang.org/">
+            <Blood>blood</Blood>
+          </a>
+          , so one palette generates the theme for every tool. this site uses it
           too, with the default öresund accent.
         </p>
       </div>
@@ -61,36 +64,32 @@ const tools = [
       <Heading text="palette" />
       <div class="flex flex-col gap-3">
         <div class="border-border flex h-6 border" aria-hidden="true">
-          {
-            neutrals.map((hex) => (
-              <div class="flex-1" style={{ background: hex }} />
-            ))
-          }
+          {neutrals.map((hex) => (
+            <div class="flex-1" style={{ background: hex }} />
+          ))}
         </div>
         <p>
           the neutrals never change. pick one of the accents below, or bring
           your own hex color.
         </p>
         <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {
-            accents.map(({ name, hex, isDefault }) => (
-              <li
-                class:list={[
-                  "flex items-center gap-1",
-                  isDefault && "col-span-full",
-                ]}
-              >
-                <span
-                  class="size-2 shrink-0"
-                  style={{ background: hex }}
-                  aria-hidden="true"
-                />
-                <span class="text-bright">{name}</span>
-                <span class="text-muted text-sm">{hex}</span>
-                {isDefault && <Tag>default</Tag>}
-              </li>
-            ))
-          }
+          {accents.map(({ name, hex, isDefault }) => (
+            <li
+              class:list={[
+                "flex items-center gap-1",
+                isDefault && "col-span-full",
+              ]}
+            >
+              <span
+                class="size-2 shrink-0"
+                style={{ background: hex }}
+                aria-hidden="true"
+              />
+              <span class="text-bright">{name}</span>
+              <span class="text-muted text-sm">{hex}</span>
+              {isDefault && <Tag>default</Tag>}
+            </li>
+          ))}
         </ul>
       </div>
     </section>

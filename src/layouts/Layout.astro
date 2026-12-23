@@ -19,30 +19,32 @@ import "../styles/global.css";
   <body class="px-2">
     <svg class="absolute" width="0" height="0" aria-hidden="true">
       <filter id="water" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0 0.16" seed="3">
-        </feTurbulence>
-        <feColorMatrix values="1 0 0 0 0  0 0 0 0 0.5  0 0 0 0 0  0 0 0 0 1">
-        </feColorMatrix>
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0 0.16"
+          seed="3"
+        ></feTurbulence>
+        <feColorMatrix values="1 0 0 0 0  0 0 0 0 0.5  0 0 0 0 0  0 0 0 0 1"></feColorMatrix>
         <feDisplacementMap
           in="SourceGraphic"
           scale="10"
           xChannelSelector="R"
           yChannelSelector="G"
-        >
-        </feDisplacementMap>
+        ></feDisplacementMap>
       </filter>
       <filter id="water-dots" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0 0.16" seed="3">
-        </feTurbulence>
-        <feColorMatrix values="1 0 0 0 0  0 0 0 0 0.5  0 0 0 0 0  0 0 0 0 1">
-        </feColorMatrix>
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0 0.16"
+          seed="3"
+        ></feTurbulence>
+        <feColorMatrix values="1 0 0 0 0  0 0 0 0 0.5  0 0 0 0 0  0 0 0 0 1"></feColorMatrix>
         <feDisplacementMap
           in="SourceGraphic"
           scale="10"
           xChannelSelector="R"
           yChannelSelector="G"
-        >
-        </feDisplacementMap>
+        ></feDisplacementMap>
         <feComponentTransfer>
           <feFuncA type="discrete" tableValues="0 1"></feFuncA>
         </feComponentTransfer>

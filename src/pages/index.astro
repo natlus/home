@@ -27,18 +27,16 @@ const jobs = [
     <section>
       <Heading text="work" />
       <div class="flex flex-col gap-2">
-        {
-          jobs.map(({ company, role, years, current }) => (
-            <div class="row flex items-center gap-1">
-              <div class="flex flex-col sm:flex-row sm:gap-2">
-                <span class="text-bright font-bold">{company}</span>
-                <span class="text-muted">{role}</span>
-              </div>
-              <Horizon up={current} />
-              <span class="text-muted shrink-0 text-right">{years}</span>
+        {jobs.map(({ company, role, years, current }) => (
+          <div class="row flex items-center gap-1">
+            <div class="flex flex-col sm:flex-row sm:gap-2">
+              <span class="text-bright font-bold">{company}</span>
+              <span class="text-muted">{role}</span>
             </div>
-          ))
-        }
+            <Horizon up={current} />
+            <span class="text-muted shrink-0 text-right">{years}</span>
+          </div>
+        ))}
       </div>
     </section>
   </div>
