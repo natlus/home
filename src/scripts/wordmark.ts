@@ -4,6 +4,9 @@ const FONT = '"Geist Mono Variable"';
 // Leaves enough sky above the letters for the whole glow of the resting sun
 const HORIZON = 0.76;
 const REST = { x: 0.765, y: 0.35 };
+// The letters' glow: how dense it is at their edges, and how bright its dots are
+const GLOW = 0.5;
+const GLOW_ALPHA = 0.25;
 const RIPPLE_SECONDS = 2.5;
 const MAX_RIPPLES = 16;
 const KEY_STRENGTH = 7;
@@ -50,13 +53,16 @@ export async function mountWordmark(root: HTMLElement) {
   const line = readColor("--ns-fg-faint");
 
   let width = 0;
+  // Room for the glow on each side of the letters
+  let bleed = 0;
   let height = 0;
   let horizon = 0;
   let cap = 0;
   let letters = new Uint8Array();
+  let glow = new Float32Array();
   let image: ImageData;
 
-  // Sun position: x as a fraction of the width, y in cap heights above the horizon
+  // Sun position: x as a fraction of the letters' width, y in cap heights above the horizon
   const sun = { x: REST.x, y: -0.8 };
   let ripples: Ripple[] = [];
   let visible = true;
@@ -64,7 +70,8 @@ export async function mountWordmark(root: HTMLElement) {
   let last = 0;
 
   function layout() {
-    width = Math.round(root.clientWidth / CELL);
+    width = Math.round(canvas.clientWidth / CELL);
+    bleed = Math.round((canvas.clientWidth - root.clientWidth) / 2 / CELL);
     height = Math.round(root.clientHeight / CELL);
     if (!width || !height) return false;
 
@@ -80,9 +87,14 @@ export async function mountWordmark(root: HTMLElement) {
     m.font = `900 100px ${FONT}`;
     const box = m.measureText("NATLUS");
     const size =
-      (100 * width) / (box.actualBoundingBoxLeft + box.actualBoundingBoxRight);
+      (100 * (width - bleed * 2)) /
+      (box.actualBoundingBoxLeft + box.actualBoundingBoxRight);
     m.font = `900 ${size}px ${FONT}`;
-    m.fillText("NATLUS", (box.actualBoundingBoxLeft * size) / 100, horizon);
+    m.fillText(
+      "NATLUS",
+      bleed + (box.actualBoundingBoxLeft * size) / 100,
+      horizon,
+    );
     cap = m.measureText("N").actualBoundingBoxAscent;
 
     const pixels = m.getImageData(0, 0, width, height).data;
@@ -90,13 +102,44 @@ export async function mountWordmark(root: HTMLElement) {
     for (let i = 0; i < letters.length; i++) {
       letters[i] = pixels[i * 4 + 3] > 127 ? 1 : 0;
     }
+
+    // Distance to the nearest letter, swept down the canvas and back up
+    glow = new Float32Array(width * height).fill(Infinity);
+    const spread = (x: number, y: number, step: number) => {
+      const i = y * width + x;
+      if (letters[i]) glow[i] = 0;
+      for (const [dx, dy] of [
+        [-1, 0],
+        [0, -1],
+        [-1, -1],
+        [1, -1],
+      ]) {
+        const nx = x + dx * step;
+        const ny = y + dy * step;
+        if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+        glow[i] = Math.min(glow[i], glow[ny * width + nx] + Math.hypot(dx, dy));
+      }
+    };
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) spread(x, y, 1);
+    }
+    for (let y = height - 1; y >= 0; y--) {
+      for (let x = width - 1; x >= 0; x--) spread(x, y, -1);
+    }
+    glow = glow.map((d) =>
+      d === 0 ? 0 : GLOW * Math.max(0, 1 - d / bleed) ** 1.5,
+    );
     return true;
+  }
+
+  function sunX() {
+    return bleed + sun.x * (width - bleed * 2);
   }
 
   // How much ink a point above the horizon holds, 0..1
   function sample(x: number, y: number) {
     const radius = cap * 0.68;
-    const dx = x - sun.x * width;
+    const dx = x - sunX();
     const dy = y - (horizon - sun.y * cap);
     const distance = Math.sqrt(dx * dx + dy * dy) / radius;
     const letter =
@@ -109,11 +152,11 @@ export async function mountWordmark(root: HTMLElement) {
     return letter ? 1 : Math.max(0, 0.3 - (distance - 1) * 0.55);
   }
 
-  function put(i: number, color: number[]) {
+  function put(i: number, color: number[], alpha = 1) {
     image.data[i] = color[0];
     image.data[i + 1] = color[1];
     image.data[i + 2] = color[2];
-    image.data[i + 3] = 255;
+    image.data[i + 3] = alpha * 255;
   }
 
   function draw(seconds: number) {
@@ -130,7 +173,7 @@ export async function mountWordmark(root: HTMLElement) {
         if (depth < 0) {
           density = sample(x, y);
         } else if (depth === 0) {
-          put(i, line);
+          if (x >= bleed && x < width - bleed) put(i, line);
           continue;
         } else {
           let shift =
@@ -163,7 +206,9 @@ export async function mountWordmark(root: HTMLElement) {
             Math.min(CURSOR_GLINT, glint);
         }
 
-        if (density > BAYER[(y % 8) * 8 + (x % 8)]) put(i, ink);
+        const threshold = BAYER[(y % 8) * 8 + (x % 8)];
+        if (density > threshold) put(i, ink);
+        else if (depth < 0 && glow[i / 4] > threshold) put(i, ink, GLOW_ALPHA);
       }
     }
 
@@ -216,7 +261,7 @@ export async function mountWordmark(root: HTMLElement) {
   });
   window.addEventListener("keydown", (event) => {
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key.length === 1) ripple(sun.x * width);
+    if (event.key.length === 1) ripple(sunX());
   });
 
   reducedMotion.addEventListener("change", update);
@@ -226,5 +271,5 @@ export async function mountWordmark(root: HTMLElement) {
   }).observe(canvas);
   new ResizeObserver(() => {
     if (layout()) update();
-  }).observe(root);
+  }).observe(canvas);
 }
