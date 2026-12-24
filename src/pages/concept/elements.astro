@@ -1,6 +1,7 @@
 ---
 import AccentStrip from "../../components/AccentStrip.astro";
 import Blood from "../../components/Blood.astro";
+import Button from "../../components/Button.astro";
 import ConceptNav from "../../components/ConceptNav.astro";
 import Glow from "../../components/Glow.astro";
 import Heading from "../../components/Heading.astro";
@@ -128,6 +129,22 @@ import Layout from "../../layouts/Layout.astro";
           </div>
           <p class="text-muted text-sm">
             interactive 10-band accent switcher with tooltip readouts. the active band casts a reflection.
+          </p>
+        </article>
+
+        <article class="component-card">
+          <PixelStage class="min-h-32 p-6">
+            <div class="flex items-center gap-5">
+              <Button text="transmit" />
+              <Button text="lost" disabled />
+            </div>
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">Button</h3>
+            <span class="text-muted text-xs">desync</span>
+          </div>
+          <p class="text-muted text-sm">
+            button that loses its signal on hover and focus, and stays torn while held.
           </p>
         </article>
       </div>

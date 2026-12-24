@@ -1,0 +1,59 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import DesyncText from "./DesyncText.astro";
+
+interface Props extends Omit<HTMLAttributes<"button">, "class"> {
+  text: string;
+  class?: string;
+}
+
+const { text, type = "button", class: className, ...rest } = Astro.props;
+---
+
+<button type={type} class:list={["button desync", className]} {...rest}>
+  <DesyncText text={text} />
+</button>
+
+<style>
+  /* Slips on hover, stays torn while held */
+  .button {
+    --btn: var(--ns-accent);
+    position: relative;
+    padding: 0 14px;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 30px;
+    color: var(--btn);
+    text-transform: uppercase;
+    white-space: nowrap;
+    user-select: none;
+    box-shadow: inset 0 0 0 1px var(--btn);
+    animation: none;
+  }
+
+  .button:disabled {
+    --btn: var(--ns-fg-faint);
+    color: var(--ns-fg-muted);
+    cursor: not-allowed;
+  }
+
+  .button:enabled:is(:hover, :focus-visible) {
+    animation: desync 1.4s steps(1) -1s infinite;
+  }
+
+  .button:enabled:active {
+    --cut-a: 8px;
+    --top-x: 3px;
+    --middle-x: -5px;
+    --bottom-x: 1px;
+    --ghost-x: 5px;
+    --ghost: 0.5;
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button:enabled:is(:hover, :focus-visible) {
+      animation: none;
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import Blood from "../../components/Blood.astro";
+import Button from "../../components/Button.astro";
 import ConceptNav from "../../components/ConceptNav.astro";
 import DesyncText from "../../components/DesyncText.astro";
 import Heading from "../../components/Heading.astro";
@@ -435,6 +436,84 @@ const smolderSmoke = [
             <p class="text-sm">{text}</p>
           </div>
         ))}
+      </div>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-base! font-bold">buttons</h2>
+      <p class="text-muted mb-4">hover, then press and hold.</p>
+      <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+        <div>
+          <div class="button-stage">
+            <div class="button-row waterline">
+              <button type="button" class="btn btn-reflection reflection-box">
+                <span class="btn-hull"><span>submerge</span></span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-reflection reflection-box"
+                disabled
+              >
+                <span class="btn-hull"><span>sunk</span></span>
+              </button>
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">reflection</h3>
+          <p class="text-sm">
+            a block standing on the waterline. press it and it goes under.
+          </p>
+        </div>
+
+        <div>
+          <div class="button-stage">
+            <div class="button-row">
+              <button type="button" class="btn btn-specimen viewfinder">
+                <span class="btn-dot" aria-hidden="true"></span>capture
+              </button>
+              <button type="button" class="btn btn-specimen viewfinder" disabled>
+                <span class="btn-dot" aria-hidden="true"></span>escaped
+              </button>
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">specimen</h3>
+          <p class="text-sm">
+            a viewfinder closes in when you get near. press and it has you.
+          </p>
+        </div>
+
+        <div>
+          <div class="button-stage">
+            <div class="button-row">
+              <button type="button" class="btn btn-eclipse">
+                <span class="btn-corona" aria-hidden="true"></span>
+                <span class="btn-sun" aria-hidden="true"></span>
+                <span class="btn-label">occlude</span>
+              </button>
+              <button type="button" class="btn btn-eclipse" disabled>
+                <span class="btn-corona" aria-hidden="true"></span>
+                <span class="btn-sun" aria-hidden="true"></span>
+                <span class="btn-label">void</span>
+              </button>
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">eclipse</h3>
+          <p class="text-sm">
+            a moon slides over the whole thing until only the corona is left.
+          </p>
+        </div>
+
+        <div>
+          <div class="button-stage">
+            <div class="button-row">
+              <Button text="transmit" />
+              <Button text="lost" disabled />
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">desync</h3>
+          <p class="text-sm">
+            loses its signal when you hover. hold it down and it stays broken.
+          </p>
+        </div>
       </div>
     </section>
 
@@ -1116,6 +1195,210 @@ const smolderSmoke = [
     gap: 8px;
     height: 48px;
     margin-bottom: 8px;
+  }
+
+  /* Button concepts. The focus viewfinder owns button::before, so effects use
+     ::after or inner spans. */
+  .button-stage {
+    display: flex;
+    align-items: center;
+    height: 96px;
+    margin-bottom: 8px;
+  }
+
+  .button-row {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+  }
+
+  .btn {
+    --btn: var(--ns-accent);
+    position: relative;
+    padding: 0 14px;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 30px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .btn:disabled {
+    --btn: var(--ns-fg-faint);
+    cursor: not-allowed;
+  }
+
+  /* 1. reflection: sinks below the waterline, which clips it */
+  .btn-reflection {
+    --reflection: var(--btn);
+    padding: 0;
+    color: var(--ns-accent-fg);
+  }
+
+  .btn-hull {
+    display: block;
+    overflow: hidden;
+  }
+
+  .btn-hull > span {
+    display: block;
+    padding: 0 14px;
+    background: var(--btn);
+    transition:
+      transform 220ms ease,
+      background 200ms ease;
+  }
+
+  .btn-reflection:enabled:hover {
+    --btn: var(--ns-accent-bright);
+  }
+
+  .btn-reflection:enabled:active .btn-hull > span {
+    transform: translateY(40%);
+  }
+
+  .btn-reflection:disabled .btn-hull > span {
+    transform: translateY(40%);
+  }
+
+  /* 2. specimen: the viewfinder closes in, then clamps on. It shares ::before
+     with the focus ring, so the two never double up. */
+  .btn-specimen {
+    color: var(--ns-fg-bright);
+    background: var(--ns-bg-recessed);
+    box-shadow: inset 0 0 0 1px var(--ns-fg-faint);
+    transition:
+      color 120ms ease,
+      background 120ms ease;
+  }
+
+  .btn-specimen:disabled {
+    color: var(--ns-fg-muted);
+  }
+
+  .btn-specimen:not(:focus-visible)::before {
+    --viewfinder: var(--btn);
+    inset: -14px;
+    opacity: 0;
+    transition:
+      inset 160ms ease-out,
+      opacity 160ms ease-out;
+  }
+
+  .btn-specimen:enabled:hover::before {
+    inset: -6px;
+    opacity: 1;
+  }
+
+  .btn-specimen:enabled:active {
+    color: var(--ns-accent-fg);
+    background: var(--btn);
+    box-shadow: none;
+  }
+
+  .btn-specimen:enabled:active::before {
+    inset: -3px;
+    opacity: 1;
+  }
+
+  .btn-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    vertical-align: 1px;
+    background: var(--btn);
+  }
+
+  .btn-specimen:enabled:hover .btn-dot {
+    animation: tt-blink 0.9s steps(1) infinite;
+  }
+
+  .btn-specimen:enabled:active .btn-dot {
+    background: currentColor;
+    animation: none;
+  }
+
+  /* 3. eclipse: the moon crosses the sun and leaves a corona */
+  .btn-eclipse {
+    color: var(--ns-accent-fg);
+    isolation: isolate;
+  }
+
+  .btn-sun {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--btn);
+    border: 1px solid var(--btn);
+  }
+
+  .btn-sun::after {
+    content: "";
+    position: absolute;
+    inset: -50% -25%;
+    background: var(--ns-bg-recessed);
+    border-radius: 50%;
+    transform: translateX(-86%);
+    transition: transform 420ms ease;
+  }
+
+  .btn-label {
+    position: relative;
+    transition: color 200ms ease 120ms;
+  }
+
+  .btn-corona {
+    position: absolute;
+    inset: -12px -14px;
+    z-index: -1;
+    background: var(--btn);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      radial-gradient(closest-side, #000 50%, transparent 100%);
+    mask-composite: intersect;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .btn-eclipse:enabled:is(:hover, :focus-visible, :active) .btn-sun::after,
+  .btn-eclipse:disabled .btn-sun::after {
+    transform: none;
+  }
+
+  .btn-eclipse:enabled:is(:hover, :focus-visible, :active) .btn-label {
+    color: var(--ns-fg-bright);
+  }
+
+  .btn-eclipse:disabled .btn-label {
+    color: var(--ns-fg-muted);
+  }
+
+  .btn-eclipse:enabled:is(:hover, :focus-visible, :active) .btn-corona {
+    opacity: 0.75;
+    animation: corona-lick 3.2s steps(6) 300ms infinite;
+  }
+
+  .btn-eclipse:enabled:active .btn-corona {
+    animation-duration: 0.9s;
+  }
+
+  /* 4. desync: lives in Button */
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-hull > span,
+    .btn-specimen,
+    .btn-specimen:not(:focus-visible)::before,
+    .btn-sun::after,
+    .btn-label {
+      transition: none;
+    }
+
+    .btn-specimen:enabled:hover .btn-dot,
+    .btn-eclipse:enabled:is(:hover, :focus-visible, :active) .btn-corona {
+      animation: none;
+    }
   }
 
   .badge-stage {
