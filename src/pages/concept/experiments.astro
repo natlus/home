@@ -207,7 +207,7 @@ const smolderSmoke = [
           <h3 class="text-base! font-bold">vessel</h3>
           <p class="text-sm">
             ten glass slits standing on the waterline. the active one fills to
-            the brim and bleeds into the dark below.
+            the brim and seeps into the dark below.
           </p>
         </div>
 
@@ -440,7 +440,7 @@ const smolderSmoke = [
 
     <section class="mb-8">
       <h2 class="text-base! font-bold">badges</h2>
-      <p class="text-muted mb-4">the existing one, and three worse ones.</p>
+      <p class="text-muted mb-4">the existing one, and two worse ones.</p>
       <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
         <div>
           <div class="badge-stage">
@@ -450,17 +450,6 @@ const smolderSmoke = [
           <h3 class="text-base! font-bold">reflection</h3>
           <p class="text-sm">
             the one on this site. a low sun with its reflection in the water.
-          </p>
-        </div>
-
-        <div>
-          <div class="badge-stage">
-            <span class="badge badge-bleed">seeping</span>
-            <span class="badge badge-bleed badge-muted">dried</span>
-          </div>
-          <h3 class="text-base! font-bold">bleed</h3>
-          <p class="text-sm">
-            leaks dithered ink past its own edge. something is still running.
           </p>
         </div>
 
@@ -1154,45 +1143,6 @@ const smolderSmoke = [
     --badge: var(--ns-fg-muted);
   }
 
-  /* Leaks dithered ink downward past its own bottom edge */
-  .badge-bleed {
-    color: var(--ns-bg-recessed);
-    background: var(--badge);
-    box-shadow: 0 0 0 1px var(--badge);
-  }
-
-  .badge-bleed::after {
-    content: "";
-    position: absolute;
-    inset: 100% -2px auto;
-    height: 16px;
-    background: var(--badge);
-    filter: url(#water);
-    mask:
-      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
-      linear-gradient(to bottom, #000 10%, transparent 100%);
-    mask-composite: intersect;
-    transform-origin: top;
-    animation: bleed-drip 4s ease-in-out infinite;
-    pointer-events: none;
-  }
-
-  .badge-bleed:hover::after {
-    animation-duration: 1.6s;
-  }
-
-  @keyframes bleed-drip {
-    0%,
-    100% {
-      transform: scaleY(0.75);
-      opacity: 0.65;
-    }
-    55% {
-      transform: scaleY(1.35);
-      opacity: 1;
-    }
-  }
-
   /* Pitch-black void core with a restless, flickering dithered corona */
   .badge-eclipse {
     color: var(--ns-fg-bright);
@@ -1262,7 +1212,6 @@ const smolderSmoke = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .badge-bleed::after,
     .badge-eclipse::before,
     .badge-eclipse::after {
       animation: none;

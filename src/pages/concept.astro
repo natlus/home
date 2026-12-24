@@ -3,6 +3,7 @@ import ConceptNav from "../components/ConceptNav.astro";
 import Heading from "../components/Heading.astro";
 import Horizon from "../components/Horizon.astro";
 import PixelStage from "../components/PixelStage.astro";
+import Exposure from "../components/Exposure.astro";
 import Layout from "../layouts/Layout.astro";
 
 const styles = [
@@ -31,10 +32,10 @@ const styles = [
     usedIn: "tooltip (reticle & index family)",
   },
   {
-    id: "bleed",
-    name: "bleed",
-    rule: "solid block that leaks dithered ink downward past its own bottom edge.",
-    usedIn: "badge",
+    id: "exposure",
+    name: "exposure",
+    rule: "a subject caught in uneven light. one side stays fully exposed, the rest falls through dither into shadow, with holes where it's darkest.",
+    usedIn: "not used yet",
   },
 ];
 
@@ -80,7 +81,7 @@ const primitives = [
 
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         {styles.map(({ id, name, rule, usedIn }) => (
-          <article class="swatch-card">
+          <article class:list={["swatch-card", { "sm:col-span-2": id === "exposure" }]}>
             <PixelStage class={`h-28 swatch-${id}`} aria-hidden="true">
               {id === "reflection" && (
                 <div class="demo-reflection waterline">
@@ -112,10 +113,17 @@ const primitives = [
                   <span class="demo-specimen-bars" />
                 </div>
               )}
-              {id === "bleed" && (
-                <div class="demo-bleed">
-                  <div class="demo-bleed-block" />
-                  <div class="demo-bleed-drip" />
+              {id === "exposure" && (
+                <div class="demo-exposure">
+                  <Exposure>
+                    <div class="demo-exposure-box" />
+                  </Exposure>
+                  <Exposure>
+                    <span class="demo-exposure-text">text</span>
+                  </Exposure>
+                  <Exposure>
+                    <div class="demo-exposure-disc" />
+                  </Exposure>
                 </div>
               )}
             </PixelStage>
@@ -340,42 +348,34 @@ const primitives = [
     }
   }
 
-  /* 5. bleed */
-  .demo-bleed {
+  /* 5. exposure */
+  .demo-exposure {
     display: flex;
-    flex-direction: column;
     align-items: center;
+    justify-content: space-evenly;
+    width: 100%;
   }
 
-  .demo-bleed-block {
-    width: 68px;
-    height: 18px;
+  .demo-exposure-box {
+    width: 96px;
+    height: 56px;
     background: var(--ns-accent);
   }
 
-  .demo-bleed-drip {
+  .demo-exposure-text {
+    display: block;
+    color: var(--ns-accent);
+    font-size: 60px;
+    font-weight: 900;
+    line-height: 44px;
+    text-transform: uppercase;
+  }
+
+  .demo-exposure-disc {
     width: 72px;
-    height: 24px;
+    height: 72px;
     background: var(--ns-accent);
-    filter: url(#water);
-    mask:
-      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
-      linear-gradient(to bottom, #000 10%, transparent 100%);
-    mask-composite: intersect;
-    transform-origin: top;
-    animation: codex-drip 4s ease-in-out infinite;
-  }
-
-  @keyframes codex-drip {
-    0%,
-    100% {
-      transform: scaleY(0.75);
-      opacity: 0.65;
-    }
-    55% {
-      transform: scaleY(1.3);
-      opacity: 1;
-    }
+    border-radius: 50%;
   }
 
   /* Primitive pixel tiles */
@@ -428,11 +428,7 @@ const primitives = [
 
   @media (prefers-reduced-motion: reduce) {
     .demo-eclipse::before,
-    .demo-faultline,
-    .demo-faultline-top,
-    .demo-faultline-bottom,
-    .demo-specimen-dot,
-    .demo-bleed-drip {
+    .demo-specimen-dot {
       animation: none;
     }
   }
