@@ -20,7 +20,7 @@ const {
   id={id}
   role={ariaHidden ? undefined : "tooltip"}
   aria-hidden={ariaHidden}
-  class:list={["tooltip", { "tooltip-end": align === "end", "tooltip-open": open }]}
+  class:list={["tooltip fallout", { "tooltip-end": align === "end", "tooltip-open": open }]}
   style={color ? `--tooltip-color: ${color}` : undefined}
 >
   <slot />
@@ -29,6 +29,7 @@ const {
 <style>
   .tooltip {
     --tip: var(--tooltip-color, var(--swatch, var(--ns-accent)));
+    --fallout: var(--tip);
     position: absolute;
     bottom: calc(100% + 12px);
     left: 50%;
@@ -53,21 +54,6 @@ const {
       opacity 180ms ease,
       transform 180ms ease,
       visibility 180ms ease;
-  }
-
-  .tooltip::after {
-    content: "";
-    position: absolute;
-    inset: calc(100% + 1px) 0 auto;
-    height: 14px;
-    background: var(--tip);
-    filter: url(#water);
-    mask:
-      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
-      linear-gradient(to bottom, #000 10%, transparent 100%);
-    mask-composite: intersect;
-    opacity: 0.75;
-    pointer-events: none;
   }
 
   .tooltip-open,

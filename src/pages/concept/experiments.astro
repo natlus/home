@@ -628,22 +628,22 @@ const smolderSmoke = [
               <button
                 type="button"
                 class="tt-trigger"
-                aria-describedby="tt-waterline"
+                aria-describedby="tt-fallout"
               >
                 depth 04
               </button>
               <span
-                id="tt-waterline"
+                id="tt-fallout"
                 role="tooltip"
-                class="tt-box tt-waterline"
+                class="tt-box tt-fallout fallout"
               >
                 something moved below the waterline.
               </span>
             </span>
           </div>
-          <h3 class="text-base! font-bold">waterline</h3>
+          <h3 class="text-base! font-bold">fallout</h3>
           <p class="text-sm">
-            rises off the waterline with a dithered reflection bleeding
+            surfaces with a lit bottom edge, fallout thinning out
             underneath.
           </p>
         </div>
@@ -1628,29 +1628,14 @@ const smolderSmoke = [
     transform: translate(-50%, 0);
   }
 
-  /* 1. waterline: rises off the waterline with a dithered reflection */
-  .tt-waterline {
+  /* 1. fallout: thins out below a lit bottom edge */
+  .tt-fallout {
     border: 1px solid var(--ns-border);
     border-bottom: 1px solid var(--ns-accent);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
   }
 
-  .tt-waterline::after {
-    content: "";
-    position: absolute;
-    inset: calc(100% + 1px) 0 auto;
-    height: 14px;
-    background: var(--ns-accent);
-    filter: url(#water);
-    mask:
-      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
-      linear-gradient(to bottom, #000 10%, transparent 100%);
-    mask-composite: intersect;
-    opacity: 0.75;
-    pointer-events: none;
-  }
-
-  /* 2. specimen: corner brackets snap shut around a dark readout */
+  /* 2. specimen: a viewfinder snaps into focus around a dark readout */
   .tt-specimen {
     display: flex;
     flex-direction: column;
