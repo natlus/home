@@ -19,7 +19,6 @@ interface Concept {
 
 interface TextConcept {
   effect: TextEffectName;
-  word: string;
   name: string;
   text: string;
 }
@@ -89,25 +88,21 @@ const loaders: Concept[] = [
 const textEffects: TextConcept[] = [
   {
     effect: "umbra",
-    word: "umbra",
     name: "umbra",
     text: "a dark disc drifts across the letters. only the eaten edge still burns.",
   },
   {
     effect: "undertow",
-    word: "beneath",
     name: "undertow",
     text: "half-submerged, dragged sideways by a slow current underneath.",
   },
   {
     effect: "cinder",
-    word: "hollow",
     name: "cinder",
     text: "eaten from the edges by a slow burn, then reforms out of the ash.",
   },
   {
     effect: "signal",
-    word: "watching",
     name: "signal",
     text: "a dead channel that almost resolves. scanlines tear it apart.",
   },
@@ -430,10 +425,10 @@ const smolderSmoke = [
       <h2 class="text-base! font-bold">text effects</h2>
       <p class="text-muted mb-4">hover to disturb.</p>
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-        {textEffects.map(({ effect, word, name, text }) => (
-          <div data-text-effect={effect} data-word={word}>
+        {textEffects.map(({ effect, name, text }) => (
+          <div data-text-effect={effect}>
             <div class="text-stage">
-              <canvas aria-label={word} />
+              <canvas aria-label={name} />
             </div>
             <h3 class="text-base! font-bold">{name}</h3>
             <p class="text-sm">{text}</p>

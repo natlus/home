@@ -299,7 +299,7 @@ export type TextEffectName = keyof typeof effects;
 
 export async function mountTextEffect(root: HTMLElement) {
   const name = root.dataset.textEffect as TextEffectName;
-  const word = (root.dataset.word || name).toUpperCase();
+  const word = name.toUpperCase();
   const effect = effects[name];
   const canvas = root.querySelector("canvas");
   if (!effect || !canvas) return;
