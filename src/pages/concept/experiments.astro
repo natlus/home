@@ -1,0 +1,1810 @@
+---
+import Blood from "../../components/Blood.astro";
+import ConceptNav from "../../components/ConceptNav.astro";
+import Heading from "../../components/Heading.astro";
+import Tag from "../../components/Tag.astro";
+import { accents } from "../../data/accents";
+import Layout from "../../layouts/Layout.astro";
+import type { SceneName } from "../../scripts/eclipse";
+import type { TextEffectName } from "../../scripts/text-effects";
+
+interface Concept {
+  scene: SceneName;
+  name: string;
+  text: string;
+  // Canvas sizes in dots. Large is drawn with 2px dots, small with 1px dots.
+  large: [number, number];
+  small: [number, number];
+}
+
+interface TextConcept {
+  effect: TextEffectName;
+  word: string;
+  name: string;
+  text: string;
+}
+
+const toggles: Concept[] = [
+  {
+    scene: "transit",
+    name: "transit",
+    text: "the moon slides over the sun, then out the other side.",
+    large: [56, 56],
+    small: [32, 32],
+  },
+  {
+    scene: "tide",
+    name: "tide",
+    text: "the sun sets and the moon rises.",
+    large: [56, 56],
+    small: [32, 32],
+  },
+  {
+    scene: "slider",
+    name: "switch",
+    text: "the sun is the knob. the moon waits at the far end.",
+    large: [66, 34],
+    small: [48, 24],
+  },
+  {
+    scene: "burnout",
+    name: "burnout",
+    text: "burns from the middle until only the corona is left.",
+    large: [56, 56],
+    small: [32, 32],
+  },
+];
+
+const loaders: Concept[] = [
+  {
+    scene: "orbit",
+    name: "orbit",
+    text: "the bright edge runs around the moon.",
+    large: [56, 56],
+    small: [24, 24],
+  },
+  {
+    scene: "flicker",
+    name: "corona",
+    text: "totality, with the corona licking outwards.",
+    large: [56, 56],
+    small: [24, 24],
+  },
+  {
+    scene: "cycle",
+    name: "cycle",
+    text: "sun, eclipse, sun, for as long as it takes.",
+    large: [56, 56],
+    small: [24, 24],
+  },
+  {
+    scene: "phases",
+    name: "phases",
+    text: "three loading dots, but they're five suns.",
+    large: [70, 14],
+    small: [50, 10],
+  },
+];
+
+const textEffects: TextConcept[] = [
+  {
+    effect: "umbra",
+    word: "umbra",
+    name: "umbra",
+    text: "a dark disc drifts across the letters. only the eaten edge still burns.",
+  },
+  {
+    effect: "undertow",
+    word: "beneath",
+    name: "undertow",
+    text: "half-submerged, dragged sideways by a slow current underneath.",
+  },
+  {
+    effect: "cinder",
+    word: "hollow",
+    name: "cinder",
+    text: "eaten from the edges by a slow burn, then reforms out of the ash.",
+  },
+  {
+    effect: "signal",
+    word: "watching",
+    name: "signal",
+    text: "a dead channel that almost resolves. scanlines tear it apart.",
+  },
+];
+
+const ashFlakes = [
+  { x: 2, y: 18, size: 2.8, drift: 9, seconds: 3.1, delay: 0.2, hot: true },
+  { x: 6, y: 16, size: 2.2, drift: -7, seconds: 3.8, delay: 1.7, hot: false },
+  { x: 10, y: 19, size: 3.2, drift: 11, seconds: 4.1, delay: 0.9, hot: false },
+  { x: 14, y: 15, size: 2.0, drift: -9, seconds: 2.9, delay: 2.4, hot: true },
+  { x: 18, y: 18, size: 3.0, drift: 8, seconds: 3.6, delay: 1.3, hot: false },
+  { x: 22, y: 16, size: 2.4, drift: -6, seconds: 3.3, delay: 0.5, hot: false },
+  { x: 26, y: 19, size: 2.6, drift: 10, seconds: 3.9, delay: 2.8, hot: true },
+  { x: 29, y: 17, size: 3.2, drift: -8, seconds: 4.2, delay: 1.9, hot: false },
+  { x: 8, y: 14, size: 2.5, drift: 6, seconds: 2.7, delay: 3.1, hot: false },
+  { x: 20, y: 14, size: 2.2, drift: -10, seconds: 3.4, delay: 0.7, hot: true },
+];
+
+const acidBubbles = [
+  { x: 5, r: 1.6, seconds: 2.4, delay: 0.2 },
+  { x: 13, r: 1.2, seconds: 1.9, delay: 1.1 },
+  { x: 21, r: 1.8, seconds: 2.8, delay: 0.7 },
+  { x: 29, r: 1.3, seconds: 2.1, delay: 1.6 },
+  { x: 35, r: 1.5, seconds: 2.6, delay: 0.4 },
+];
+
+const smolderCoals = [
+  { x: 2, w: 3, hot: true, seconds: 3.1, delay: 0.3 },
+  { x: 9, w: 2, hot: false, seconds: 2.6, delay: 1.4 },
+  { x: 15, w: 4, hot: true, seconds: 3.8, delay: 0.8 },
+  { x: 23, w: 2, hot: false, seconds: 2.9, delay: 2.2 },
+  { x: 30, w: 3, hot: true, seconds: 3.5, delay: 1.1 },
+  { x: 37, w: 2, hot: false, seconds: 2.4, delay: 0.5 },
+  { x: 43, w: 4, hot: true, seconds: 4.1, delay: 2.6 },
+  { x: 52, w: 2, hot: false, seconds: 3.2, delay: 1.7 },
+  { x: 58, w: 3, hot: true, seconds: 2.8, delay: 0.9 },
+  { x: 65, w: 2, hot: false, seconds: 3.6, delay: 2.0 },
+];
+
+const smolderEmbers = [
+  { x: 5, y: 25, size: 2, drift: 4, rise: 20, hot: true, seconds: 2.7, delay: 0.2 },
+  { x: 14, y: 24, size: 1.5, drift: -5, rise: 18, hot: false, seconds: 3.3, delay: 1.5 },
+  { x: 22, y: 25, size: 2, drift: 6, rise: 22, hot: true, seconds: 3.0, delay: 0.9 },
+  { x: 31, y: 24, size: 1.5, drift: -4, rise: 17, hot: false, seconds: 2.5, delay: 2.1 },
+  { x: 40, y: 25, size: 2, drift: 5, rise: 21, hot: true, seconds: 3.6, delay: 0.5 },
+  { x: 49, y: 24, size: 1.5, drift: -6, rise: 19, hot: false, seconds: 2.9, delay: 1.8 },
+  { x: 57, y: 25, size: 2, drift: 3, rise: 20, hot: true, seconds: 3.2, delay: 1.1 },
+  { x: 63, y: 24, size: 1.5, drift: -3, rise: 16, hot: false, seconds: 2.8, delay: 2.4 },
+];
+
+const smolderSmoke = [
+  { x: 10, y: 21, size: 3, drift: -6, seconds: 4.8, delay: 0.4 },
+  { x: 25, y: 20, size: 4, drift: 7, seconds: 5.4, delay: 2.1 },
+  { x: 42, y: 21, size: 3, drift: -5, seconds: 4.5, delay: 1.2 },
+  { x: 56, y: 20, size: 4, drift: 6, seconds: 5.1, delay: 3.3 },
+];
+---
+
+<Layout>
+  <div class="pt-4">
+    <Heading as="h1" text="experiments">
+      <ConceptNav />
+    </Heading>
+
+    <section class="mb-8">
+      <h2 class="text-base! font-bold">accent theme toggle</h2>
+      <p class="text-muted mb-4">
+        click any of them. they hotswap the site live across all ten nice-shot
+        presets.
+      </p>
+      <div class="flex flex-col gap-6">
+        <div data-accent-concept="vessel">
+          <div class="accent-stage">
+            <div class="accent-readout">
+              <span class="text-bright font-bold" data-readout-name>
+                {accents[0].name}
+              </span>
+              <span class="text-muted text-xs" data-readout-hex>
+                {accents[0].hex}
+              </span>
+            </div>
+            <div
+              class="vessel-rack"
+              role="group"
+              aria-label="accent preset, vessel"
+            >
+              {accents.map((preset) => (
+                <button
+                  type="button"
+                  class="vessel-vial"
+                  data-accent-pick={preset.id}
+                  aria-pressed={preset.isDefault ? "true" : "false"}
+                  aria-label={`${preset.name} (${preset.hex})`}
+                  style={`--swatch: ${preset.base}`}
+                >
+                  <span class="vessel-fill" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">vessel</h3>
+          <p class="text-sm">
+            ten glass slits standing on the waterline. the active one fills to
+            the brim and bleeds into the dark below.
+          </p>
+        </div>
+
+        <div data-accent-concept="reticle">
+          <div class="accent-stage">
+            <div class="reticle-chamber" data-reticle-chamber>
+              <button
+                type="button"
+                class="reticle-step"
+                data-accent-prev
+                aria-label="previous accent preset"
+              >
+                &lt;
+              </button>
+              <button
+                type="button"
+                class="reticle-core-btn"
+                data-accent-cycle
+                aria-label="cycle accent preset"
+              >
+                <span class="reticle-orb" aria-hidden="true" />
+                <span class="reticle-meta">
+                  <span
+                    class="text-bright text-xs font-bold uppercase"
+                    data-readout-name
+                  >
+                    {accents[0].name}
+                  </span>
+                  <span class="text-muted text-xs" data-readout-hex>
+                    {accents[0].hex}
+                  </span>
+                </span>
+              </button>
+              <button
+                type="button"
+                class="reticle-step"
+                data-accent-next
+                aria-label="next accent preset"
+              >
+                &gt;
+              </button>
+            </div>
+            <div
+              class="reticle-pips"
+              role="group"
+              aria-label="accent preset, reticle"
+            >
+              {accents.map((preset) => (
+                <button
+                  type="button"
+                  class="reticle-pip"
+                  data-accent-pick={preset.id}
+                  aria-pressed={preset.isDefault ? "true" : "false"}
+                  aria-label={`${preset.name} (${preset.hex})`}
+                  style={`--swatch: ${preset.base}`}
+                />
+              ))}
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">reticle</h3>
+          <p class="text-sm">
+            an eclipsed specimen locked in crosshairs. step through the chamber
+            or jump straight to a pip.
+          </p>
+        </div>
+
+        <div data-accent-concept="index">
+          <div class="accent-stage accent-stage-index">
+            <button
+              type="button"
+              class="index-trigger"
+              data-index-trigger
+              aria-expanded="false"
+            >
+              <span class="index-dot" aria-hidden="true" />
+              <span class="text-muted text-xs">accent //</span>
+              <span class="text-bright text-xs font-bold" data-readout-name>
+                {accents[0].name}
+              </span>
+              <span class="text-muted ml-auto text-xs" data-readout-hex>
+                {accents[0].hex}
+              </span>
+              <span class="index-caret" aria-hidden="true">▾</span>
+            </button>
+            <div
+              class="index-panel"
+              data-index-panel
+              hidden
+              role="group"
+              aria-label="accent preset, index"
+            >
+              {accents.map((preset) => (
+                <button
+                  type="button"
+                  class="index-row"
+                  data-accent-pick={preset.id}
+                  aria-pressed={preset.isDefault ? "true" : "false"}
+                  style={`--swatch: ${preset.base}`}
+                >
+                  <span class="index-mark" aria-hidden="true">▸</span>
+                  <span class="index-swatch" aria-hidden="true" />
+                  <span class="index-name">{preset.name}</span>
+                  <span class="index-hex">{preset.hex}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">index</h3>
+          <p class="text-sm">
+            a sealed containment manifest. unseals into a dark dossier of all
+            ten presets when you need it.
+          </p>
+        </div>
+
+        <div data-accent-concept="waterline">
+          <div class="accent-stage">
+            <div class="accent-readout">
+              <span class="text-bright font-bold" data-readout-name>
+                {accents[0].name}
+              </span>
+              <span class="text-muted text-xs" data-readout-hex>
+                {accents[0].hex}
+              </span>
+            </div>
+            <div
+              class="waterline-strip"
+              role="group"
+              aria-label="accent preset, waterline"
+            >
+              {accents.map((preset) => (
+                <button
+                  type="button"
+                  class="waterline-band"
+                  data-accent-pick={preset.id}
+                  aria-pressed={preset.isDefault ? "true" : "false"}
+                  aria-label={`${preset.name} (${preset.hex})`}
+                  style={`--swatch: ${preset.base}`}
+                />
+              ))}
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">waterline</h3>
+          <p class="text-sm">
+            a ten-part spectrum cut along the waterline. dormant bands stay
+            submerged; the chosen one rises and casts a reflection.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-base! font-bold">dark mode toggle</h2>
+      <p class="text-muted mb-4">
+        click them. they don't change the theme yet.
+      </p>
+      <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
+        {toggles.map(({ scene, name, text, large, small }) => (
+          <div data-toggle data-scene={scene}>
+            <div class="stage">
+              <button
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label={`dark mode, ${name}`}
+              >
+                <canvas
+                  width={large[0]}
+                  height={large[1]}
+                  style={{ width: `${large[0] * 2}px` }}
+                />
+              </button>
+            </div>
+            <div class="sample">
+              <button
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label={`dark mode, ${name}, small`}
+              >
+                <canvas width={small[0]} height={small[1]} />
+              </button>
+            </div>
+            <h3 class="text-base! font-bold">{name}</h3>
+            <p class="text-sm">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-base! font-bold">loading indicator</h2>
+      <p class="text-muted mb-4">big for a page, small for a line of text.</p>
+      <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
+        {loaders.map(({ scene, name, text, large, small }) => (
+          <div data-loader data-scene={scene}>
+            <div class="stage">
+              <canvas
+                width={large[0]}
+                height={large[1]}
+                style={{ width: `${large[0] * 2}px` }}
+                aria-hidden="true"
+              />
+            </div>
+            <div class="sample text-muted text-sm">
+              <canvas width={small[0]} height={small[1]} aria-hidden="true" />
+              loading
+            </div>
+            <h3 class="text-base! font-bold">{name}</h3>
+            <p class="text-sm">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-base! font-bold">text effects</h2>
+      <p class="text-muted mb-4">hover to disturb.</p>
+      <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+        {textEffects.map(({ effect, word, name, text }) => (
+          <div data-text-effect={effect} data-word={word}>
+            <div class="text-stage">
+              <canvas aria-label={word} />
+            </div>
+            <h3 class="text-base! font-bold">{name}</h3>
+            <p class="text-sm">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-base! font-bold">badges</h2>
+      <p class="text-muted mb-4">the existing one, and three worse ones.</p>
+      <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
+        <div>
+          <div class="badge-stage">
+            <Tag>adrift</Tag>
+            <span class="tag" style="--tag: var(--ns-fg-muted)">sunk</span>
+          </div>
+          <h3 class="text-base! font-bold">waterline</h3>
+          <p class="text-sm">
+            the one on this site. a low sun with its reflection in the water.
+          </p>
+        </div>
+
+        <div>
+          <div class="badge-stage">
+            <span class="badge badge-bleed">seeping</span>
+            <span class="badge badge-bleed badge-muted">dried</span>
+          </div>
+          <h3 class="text-base! font-bold">bleed</h3>
+          <p class="text-sm">
+            leaks dithered ink past its own edge. something is still running.
+          </p>
+        </div>
+
+        <div>
+          <div class="badge-stage">
+            <span class="badge badge-eclipse">totality</span>
+            <span class="badge badge-eclipse badge-muted">void</span>
+          </div>
+          <h3 class="text-base! font-bold">eclipse</h3>
+          <p class="text-sm">
+            a black hole with a restless corona. it does not sit still.
+          </p>
+        </div>
+
+        <div>
+          <div class="badge-stage">
+            <span class="badge badge-faultline" data-text="breach">breach</span>
+            <span class="badge badge-faultline badge-muted" data-text="lost">
+              lost
+            </span>
+          </div>
+          <h3 class="text-base! font-bold">faultline</h3>
+          <p class="text-sm">
+            a failing warning light. splits along a scanline when you look.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-base! font-bold">particles</h2>
+      <p class="text-muted mb-4">inline words that shed.</p>
+      <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
+        <div>
+          <div class="particle-stage">
+            <Blood>blood</Blood>
+          </div>
+          <h3 class="text-base! font-bold">blood</h3>
+          <p class="text-sm">
+            the one on this site. slow drips that swell, let go, and pull back.
+          </p>
+        </div>
+
+        <div>
+          <div class="particle-stage">
+            <span class="particle-acid">
+              acid
+              <svg
+                width="40"
+                height="22"
+                viewBox="0 0 40 22"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <rect x="0" y="18" width="40" height="2" opacity="0.65" />
+                {acidBubbles.map(({ x, r, seconds, delay }) => (
+                  <circle
+                    class="acid-bubble"
+                    cx={x}
+                    cy={19}
+                    r={r}
+                    style={`--seconds: ${seconds}s; --delay: -${delay}s`}
+                  />
+                ))}
+              </svg>
+            </span>
+          </div>
+          <h3 class="text-base! font-bold">acid</h3>
+          <p class="text-sm">
+            corrosive. bubbles rise through the letters as it eats the baseline.
+          </p>
+        </div>
+
+        <div>
+          <div class="particle-stage">
+            <span class="particle-ash">
+              ash
+              <svg
+                width="36"
+                height="28"
+                viewBox="0 0 36 28"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                {ashFlakes.map(({ x, y, size, drift, seconds, delay, hot }) => (
+                  <rect
+                    class:list={["ash-flake", { "ash-hot": hot }]}
+                    x={x}
+                    y={y}
+                    width={size}
+                    height={size}
+                    style={`--drift: ${drift}px; --seconds: ${seconds}s; --delay: -${delay}s`}
+                  />
+                ))}
+              </svg>
+            </span>
+          </div>
+          <h3 class="text-base! font-bold">ash</h3>
+          <p class="text-sm">
+            dead grey flakes and live embers lifting off the letters.
+          </p>
+        </div>
+
+        <div>
+          <div class="particle-stage">
+            <span class="particle-smolder">
+              <span class="smolder-word">smolder</span>
+              <svg
+                width="70"
+                height="30"
+                viewBox="0 0 70 30"
+                shape-rendering="crispEdges"
+                aria-hidden="true"
+              >
+                {smolderSmoke.map(({ x, y, size, drift, seconds, delay }) => (
+                  <rect
+                    class="smolder-smoke"
+                    x={x}
+                    y={y}
+                    width={size}
+                    height={size}
+                    style={`--drift: ${drift}px; --seconds: ${seconds}s; --delay: -${delay}s`}
+                  />
+                ))}
+                {smolderCoals.map(({ x, w, hot, seconds, delay }) => (
+                  <rect
+                    class:list={["smolder-coal", { "smolder-hot": hot }]}
+                    x={x}
+                    y={28}
+                    width={w}
+                    height="2"
+                    style={`--seconds: ${seconds}s; --delay: -${delay}s`}
+                  />
+                ))}
+                {smolderEmbers.map(
+                  ({ x, y, size, drift, rise, hot, seconds, delay }) => (
+                    <rect
+                      class:list={["smolder-ember", { "smolder-hot": hot }]}
+                      x={x}
+                      y={y}
+                      width={size}
+                      height={size}
+                      style={`--drift: ${drift}px; --rise: -${rise}px; --seconds: ${seconds}s; --delay: -${delay}s`}
+                    />
+                  ),
+                )}
+              </svg>
+            </span>
+          </div>
+          <h3 class="text-base! font-bold">smolder</h3>
+          <p class="text-sm">
+            charred letters over pulsing coals, shedding sparks that cool as
+            smoke curls up.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-base! font-bold">tooltips</h2>
+      <p class="text-muted mb-4">hover or focus to surface.</p>
+      <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+        <div>
+          <div class="tooltip-stage">
+            <span class="tt-anchor">
+              <button
+                type="button"
+                class="tt-trigger"
+                aria-describedby="tt-waterline"
+              >
+                depth 04
+              </button>
+              <span
+                id="tt-waterline"
+                role="tooltip"
+                class="tt-box tt-waterline"
+              >
+                something moved below the waterline.
+              </span>
+            </span>
+          </div>
+          <h3 class="text-base! font-bold">waterline</h3>
+          <p class="text-sm">
+            rises off the waterline with a dithered reflection bleeding
+            underneath.
+          </p>
+        </div>
+
+        <div>
+          <div class="tooltip-stage">
+            <span class="tt-anchor">
+              <button
+                type="button"
+                class="tt-trigger"
+                aria-describedby="tt-specimen"
+              >
+                sector 09
+              </button>
+              <span id="tt-specimen" role="tooltip" class="tt-box tt-specimen">
+                <span class="tt-specimen-head" aria-hidden="true">
+                  <span class="tt-specimen-dot" />
+                  <span>// 0x4f</span>
+                </span>
+                containment intact. do not tap the glass.
+              </span>
+            </span>
+          </div>
+          <h3 class="text-base! font-bold">specimen</h3>
+          <p class="text-sm">
+            corner brackets snap shut around a dark readout. feels like it is
+            looking back.
+          </p>
+        </div>
+
+        <div>
+          <div class="tooltip-stage">
+            <span class="tt-anchor">
+              <button
+                type="button"
+                class="tt-trigger"
+                aria-describedby="tt-eclipse"
+              >
+                totality
+              </button>
+              <span id="tt-eclipse" role="tooltip" class="tt-box tt-eclipse">
+                do not look directly at the rim.
+              </span>
+            </span>
+          </div>
+          <h3 class="text-base! font-bold">eclipse</h3>
+          <p class="text-sm">
+            a void card ringed by a restless dithered corona. the halo never
+            settles.
+          </p>
+        </div>
+
+        <div>
+          <div class="tooltip-stage">
+            <span class="tt-anchor">
+              <button
+                type="button"
+                class="tt-trigger"
+                aria-describedby="tt-faultline"
+              >
+                ch. 00
+              </button>
+              <span
+                id="tt-faultline"
+                role="tooltip"
+                class="tt-box tt-faultline"
+                data-text="signal lost 14 hours ago."
+              >
+                signal lost 14 hours ago.
+              </span>
+            </span>
+          </div>
+          <h3 class="text-base! font-bold">faultline</h3>
+          <p class="text-sm">
+            catches like a dead channel. scanlines, a nervous flicker, and a
+            failing frame.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  import { mountAccentConcepts } from "../../scripts/accent-concepts";
+  import { mountLoader, mountToggle } from "../../scripts/eclipse";
+  import { mountTextEffect } from "../../scripts/text-effects";
+
+  mountAccentConcepts();
+  document
+    .querySelectorAll<HTMLElement>("[data-toggle]")
+    .forEach((root) => mountToggle(root));
+  document
+    .querySelectorAll<HTMLElement>("[data-loader]")
+    .forEach((root) => mountLoader(root));
+  document
+    .querySelectorAll<HTMLElement>("[data-text-effect]")
+    .forEach((root) => mountTextEffect(root));
+</script>
+
+<style>
+  canvas {
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  .stage {
+    display: flex;
+    align-items: center;
+    height: 128px;
+  }
+
+  /* Accent theme toggle concepts */
+  .accent-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    min-height: 76px;
+    margin-bottom: 8px;
+    padding: 8px 0;
+  }
+
+  .accent-stage-index {
+    justify-content: flex-start;
+  }
+
+  .accent-readout {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+
+  /* 1. vessel: ten glass slits on a waterline */
+  .vessel-rack {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ns-fg-faint);
+  }
+
+  .vessel-vial {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 36px;
+    padding: 2px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+    transition: border-color 180ms ease;
+  }
+
+  .vessel-vial:hover {
+    border-color: var(--swatch);
+  }
+
+  .vessel-vial[data-active="true"] {
+    border-color: var(--swatch);
+  }
+
+  .vessel-fill {
+    display: block;
+    width: 100%;
+    height: 28%;
+    background: var(--swatch);
+    opacity: 0.45;
+    transition:
+      height 220ms ease,
+      opacity 220ms ease;
+  }
+
+  .vessel-vial:hover .vessel-fill {
+    height: 55%;
+    opacity: 0.8;
+  }
+
+  .vessel-vial[data-active="true"] .vessel-fill {
+    height: 100%;
+    opacity: 1;
+  }
+
+  .vessel-vial[data-active="true"]::after {
+    content: "";
+    position: absolute;
+    inset: calc(100% + 11px) 0 auto;
+    height: 12px;
+    background: var(--swatch);
+    filter: url(#water);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(to bottom, #000 10%, transparent 100%);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+
+  /* 2. reticle: eclipsed specimen locked in crosshairs */
+  .reticle-chamber {
+    position: relative;
+    display: grid;
+    grid-template-columns: 32px 1fr 32px;
+    align-items: center;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+  }
+
+  .reticle-chamber[data-locking="true"] {
+    border-color: var(--ns-accent);
+  }
+
+  .reticle-chamber[data-locking="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      color-mix(in srgb, var(--ns-accent) 18%, transparent) 2px 3px
+    );
+    pointer-events: none;
+  }
+
+  .reticle-step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    color: var(--ns-fg-muted);
+    font-size: 13px;
+    transition:
+      color 150ms ease,
+      background 150ms ease;
+  }
+
+  .reticle-step:hover {
+    color: var(--ns-accent);
+    background: var(--ns-bg-surface);
+  }
+
+  .reticle-core-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 40px;
+    padding: 0 10px;
+    border-inline: 1px solid var(--ns-border);
+  }
+
+  .reticle-orb {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-accent);
+    border-radius: 999px;
+    box-shadow: 0 0 8px color-mix(in srgb, var(--ns-accent) 55%, transparent);
+  }
+
+  .reticle-orb::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 999px;
+    background: var(--ns-accent);
+    opacity: 0.4;
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      radial-gradient(closest-side, transparent 48%, #000 65%, transparent 100%);
+    mask-composite: intersect;
+    animation: corona-lick 3.2s steps(6) infinite;
+    pointer-events: none;
+  }
+
+  .reticle-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .reticle-pips {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+  }
+
+  .reticle-pip {
+    height: 6px;
+    background: var(--ns-bg-raised);
+    border: 1px solid var(--ns-border);
+    transition:
+      background 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .reticle-pip:hover {
+    border-color: var(--swatch);
+    background: color-mix(in srgb, var(--swatch) 45%, var(--ns-bg-recessed));
+  }
+
+  .reticle-pip[data-active="true"] {
+    background: var(--swatch);
+    border-color: var(--swatch);
+  }
+
+  /* 3. index: sealed containment manifest */
+  .index-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+    text-align: left;
+    transition: border-color 160ms ease;
+  }
+
+  .index-trigger:hover,
+  .index-trigger[aria-expanded="true"] {
+    border-color: var(--ns-accent);
+  }
+
+  .index-dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    background: var(--ns-accent);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--ns-accent) 60%, transparent);
+  }
+
+  .index-caret {
+    color: var(--ns-fg-muted);
+    font-size: 11px;
+    transition: transform 160ms ease;
+  }
+
+  .index-trigger[aria-expanded="true"] .index-caret {
+    transform: rotate(180deg);
+    color: var(--ns-accent);
+  }
+
+  .index-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    padding: 4px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+    border-top: 0;
+  }
+
+  .index-panel[hidden] {
+    display: none;
+  }
+
+  .index-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    font-size: 12px;
+    color: var(--ns-fg-muted);
+    text-align: left;
+    transition:
+      background 120ms ease,
+      color 120ms ease;
+  }
+
+  .index-row:hover {
+    background: var(--ns-bg-surface);
+    color: var(--ns-fg-bright);
+  }
+
+  .index-row[data-active="true"] {
+    background: var(--ns-bg-raised);
+    color: var(--ns-fg-bright);
+  }
+
+  .index-mark {
+    width: 8px;
+    color: var(--swatch);
+    opacity: 0;
+  }
+
+  .index-row[data-active="true"] .index-mark {
+    opacity: 1;
+  }
+
+  .index-swatch {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    background: var(--swatch);
+  }
+
+  .index-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .index-hex {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--ns-fg-comment);
+  }
+
+  /* 4. waterline: segmented spectrum cut along the waterline */
+  .waterline-strip {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    align-items: end;
+    gap: 2px;
+    height: 28px;
+    padding-bottom: 1px;
+    border-bottom: 1px solid var(--ns-fg-faint);
+  }
+
+  .waterline-band {
+    position: relative;
+    height: 7px;
+    background: color-mix(in srgb, var(--swatch) 35%, var(--ns-bg-recessed));
+    transition:
+      height 200ms ease,
+      background 200ms ease;
+  }
+
+  .waterline-band:hover {
+    height: 14px;
+    background: color-mix(in srgb, var(--swatch) 75%, var(--ns-bg-recessed));
+  }
+
+  .waterline-band[data-active="true"] {
+    height: 24px;
+    background: var(--swatch);
+  }
+
+  .waterline-band[data-active="true"]::after {
+    content: "";
+    position: absolute;
+    inset: calc(100% + 2px) 0 auto;
+    height: 12px;
+    background: var(--swatch);
+    filter: url(#water);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(to bottom, #000 10%, transparent 100%);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reticle-orb::after {
+      animation: none;
+    }
+  }
+
+  .text-stage {
+    height: 128px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--ns-fg-faint);
+  }
+
+  .text-stage canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .sample {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    margin-bottom: 8px;
+  }
+
+  .badge-stage {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 64px;
+    margin-bottom: 8px;
+  }
+
+  .badge {
+    --badge: var(--ns-accent);
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 14px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .badge-muted {
+    --badge: var(--ns-fg-muted);
+  }
+
+  /* Leaks dithered ink downward past its own bottom edge */
+  .badge-bleed {
+    color: var(--ns-bg-recessed);
+    background: var(--badge);
+    box-shadow: 0 0 0 1px var(--badge);
+  }
+
+  .badge-bleed::after {
+    content: "";
+    position: absolute;
+    inset: 100% -2px auto;
+    height: 16px;
+    background: var(--badge);
+    filter: url(#water);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(to bottom, #000 10%, transparent 100%);
+    mask-composite: intersect;
+    transform-origin: top;
+    animation: bleed-drip 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .badge-bleed:hover::after {
+    animation-duration: 1.6s;
+  }
+
+  @keyframes bleed-drip {
+    0%,
+    100% {
+      transform: scaleY(0.75);
+      opacity: 0.65;
+    }
+    55% {
+      transform: scaleY(1.35);
+      opacity: 1;
+    }
+  }
+
+  /* Pitch-black void core with a restless, flickering dithered corona */
+  .badge-eclipse {
+    color: var(--ns-fg-bright);
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--badge);
+    isolation: isolate;
+    text-shadow: 0 0 6px var(--badge);
+  }
+
+  .badge-eclipse::before {
+    content: "";
+    position: absolute;
+    inset: -7px -8px;
+    z-index: -1;
+    background: var(--badge);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      radial-gradient(closest-side, #000 45%, transparent 100%);
+    mask-composite: intersect;
+    animation: corona-lick 3.2s steps(6) infinite;
+    pointer-events: none;
+  }
+
+  .badge-eclipse::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 6px;
+    height: 6px;
+    background: var(--ns-fg-bright);
+    mask: radial-gradient(circle at 100% 0, #000 30%, transparent 75%);
+    animation: flare-pulse 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes corona-lick {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(0.96);
+    }
+    33% {
+      opacity: 0.9;
+      transform: scale(1.06, 1.12);
+    }
+    66% {
+      opacity: 0.65;
+      transform: scale(1.02, 0.94);
+    }
+  }
+
+  @keyframes flare-pulse {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    45% {
+      opacity: 1;
+    }
+  }
+
+  /* Failing warning light: splits along a horizontal scanline tear */
+  .badge-faultline {
+    color: var(--badge);
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-fg-faint);
+    overflow: visible;
+    animation: faultline-flicker 5s steps(1) infinite;
+  }
+
+  .badge-faultline::before,
+  .badge-faultline::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: -1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--badge);
+    pointer-events: none;
+  }
+
+  .badge-faultline::before {
+    color: var(--ns-fg-bright);
+    clip-path: inset(0 0 52% 0);
+    animation: faultline-top 3.6s steps(1) infinite;
+  }
+
+  .badge-faultline::after {
+    color: var(--badge);
+    clip-path: inset(48% 0 0 0);
+    animation: faultline-bottom 3.6s steps(1) infinite;
+  }
+
+  @keyframes faultline-flicker {
+    0%,
+    88%,
+    92%,
+    100% {
+      opacity: 1;
+    }
+    89%,
+    91% {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes faultline-top {
+    0%,
+    78%,
+    84%,
+    100% {
+      transform: translateX(0);
+    }
+    79% {
+      transform: translateX(-3px);
+    }
+    81% {
+      transform: translateX(2px);
+    }
+    83% {
+      transform: translateX(-1px);
+    }
+  }
+
+  @keyframes faultline-bottom {
+    0%,
+    78%,
+    84%,
+    100% {
+      transform: translateX(0);
+    }
+    79% {
+      transform: translateX(3px);
+    }
+    81% {
+      transform: translateX(-2px);
+    }
+    83% {
+      transform: translateX(1px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .badge-bleed::after,
+    .badge-eclipse::before,
+    .badge-eclipse::after,
+    .badge-faultline,
+    .badge-faultline::before,
+    .badge-faultline::after {
+      animation: none;
+    }
+  }
+
+  .particle-stage {
+    display: flex;
+    align-items: center;
+    height: 64px;
+    margin-bottom: 8px;
+  }
+
+  .particle-acid,
+  .particle-ash,
+  .particle-smolder {
+    position: relative;
+    font-weight: 600;
+  }
+
+  .particle-acid {
+    color: var(--ns-green-300);
+  }
+
+  .particle-ash {
+    color: var(--ns-fg-base);
+    text-shadow: 0 1px 6px color-mix(in srgb, var(--ns-accent) 35%, transparent);
+  }
+
+  .ash-hot {
+    fill: var(--ns-accent);
+  }
+
+  .particle-smolder {
+    display: inline-block;
+  }
+
+  .smolder-word {
+    display: inline-block;
+    background: linear-gradient(
+      to top,
+      var(--ns-accent-300) 0%,
+      var(--ns-accent-500) 36%,
+      var(--ns-fg-base) 70%,
+      var(--ns-fg-comment) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(
+      0 2px 5px color-mix(in srgb, var(--ns-accent-400) 45%, transparent)
+    );
+  }
+
+  .smolder-coal {
+    fill: var(--ns-accent-600);
+  }
+
+  .smolder-coal.smolder-hot {
+    fill: var(--ns-accent-300);
+  }
+
+  .smolder-ember {
+    fill: var(--ns-accent-400);
+  }
+
+  .smolder-ember.smolder-hot {
+    fill: var(--ns-accent-100);
+  }
+
+  .smolder-smoke {
+    fill: var(--ns-fg-faint);
+    opacity: 0;
+  }
+
+  .particle-acid svg,
+  .particle-ash svg,
+  .particle-smolder svg {
+    position: absolute;
+    bottom: calc(50% - 0.355em - 3px);
+    left: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .particle-acid svg,
+  .particle-ash svg {
+    mask: conic-gradient(#000 25%, #000b 0 50%, #000 0 75%, #0007 0) 0 0 / 2px
+      2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .acid-bubble {
+      animation: acid-rise var(--seconds) var(--delay) infinite ease-in;
+    }
+
+    .ash-flake {
+      animation: ash-drift var(--seconds) var(--delay) infinite ease-out;
+    }
+
+    .smolder-word {
+      animation: smolder-breathe 3.6s ease-in-out infinite;
+    }
+
+    .smolder-coal {
+      animation: coal-glow var(--seconds) var(--delay) infinite steps(4);
+    }
+
+    .smolder-ember {
+      animation: ember-rise var(--seconds) var(--delay) infinite steps(8);
+    }
+
+    .smolder-smoke {
+      animation: smoke-curl var(--seconds) var(--delay) infinite steps(10);
+    }
+  }
+
+  @keyframes acid-rise {
+    0% {
+      transform: translateY(0) scale(0.5);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.95;
+    }
+    80% {
+      transform: translateY(-16px) scale(1.15);
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateY(-20px) scale(1.5);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ash-drift {
+    0% {
+      transform: translate(0, 0) rotate(0deg);
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    75% {
+      opacity: 0.75;
+    }
+    100% {
+      transform: translate(var(--drift), -28px) rotate(135deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes smolder-breathe {
+    0%,
+    100% {
+      filter: drop-shadow(
+        0 2px 4px color-mix(in srgb, var(--ns-accent-500) 35%, transparent)
+      );
+    }
+    50% {
+      filter: drop-shadow(
+        0 2px 8px color-mix(in srgb, var(--ns-accent-300) 65%, transparent)
+      );
+    }
+  }
+
+  @keyframes coal-glow {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+    45% {
+      opacity: 0.95;
+    }
+    70% {
+      opacity: 0.55;
+    }
+  }
+
+  @keyframes ember-rise {
+    0% {
+      transform: translate(0, 0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    55% {
+      fill: var(--ns-accent-400);
+      opacity: 0.85;
+    }
+    85% {
+      fill: var(--ns-accent-600);
+      opacity: 0.4;
+    }
+    100% {
+      transform: translate(var(--drift), var(--rise));
+      fill: var(--ns-accent-700);
+      opacity: 0;
+    }
+  }
+
+  @keyframes smoke-curl {
+    0% {
+      transform: translate(0, 0) scale(0.75);
+      opacity: 0;
+    }
+    20% {
+      opacity: 0.22;
+    }
+    65% {
+      opacity: 0.14;
+    }
+    100% {
+      transform: translate(var(--drift), -24px) scale(1.6);
+      opacity: 0;
+    }
+  }
+
+  /* Tooltip concepts */
+  .tooltip-stage {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 112px;
+    padding-bottom: 16px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--ns-fg-faint);
+  }
+
+  .tt-anchor {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tt-trigger {
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ns-fg-muted);
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+    transition:
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .tt-trigger:hover,
+  .tt-trigger:focus-visible {
+    color: var(--ns-accent);
+    border-color: var(--ns-accent);
+  }
+
+  .tt-box {
+    position: absolute;
+    bottom: calc(100% + 14px);
+    left: 50%;
+    z-index: 10;
+    width: max-content;
+    max-width: 230px;
+    padding: 6px 9px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--ns-fg-bright);
+    background: var(--ns-bg-recessed);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 6px);
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease,
+      visibility 180ms ease;
+  }
+
+  .tt-anchor:hover .tt-box,
+  .tt-anchor:focus-within .tt-box {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+
+  /* 1. waterline: rises off the waterline with a dithered reflection */
+  .tt-waterline {
+    border: 1px solid var(--ns-border);
+    border-bottom: 1px solid var(--ns-accent);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  }
+
+  .tt-waterline::after {
+    content: "";
+    position: absolute;
+    inset: calc(100% + 1px) 0 auto;
+    height: 14px;
+    background: var(--ns-accent);
+    filter: url(#water);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(to bottom, #000 10%, transparent 100%);
+    mask-composite: intersect;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  /* 2. specimen: corner brackets snap shut around a dark readout */
+  .tt-specimen {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 10px;
+    border: 1px solid var(--ns-fg-faint);
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 2px,
+        color-mix(in srgb, var(--ns-accent) 7%, transparent) 2px 3px
+      ),
+      var(--ns-bg-recessed);
+    transform: translate(-50%, 4px) scale(0.97);
+  }
+
+  .tt-specimen::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    background:
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 0 0 / 8px 1px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 0 0 / 1px 8px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 100% 0 / 8px 1px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 100% 0 / 1px 8px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 0 100% / 8px 1px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 0 100% / 1px 8px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 100% 100% / 8px 1px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 100% 100% / 1px 8px no-repeat;
+    opacity: 0;
+    transform: scale(1.12);
+    transition:
+      transform 160ms steps(4),
+      opacity 140ms ease;
+    pointer-events: none;
+  }
+
+  .tt-anchor:hover .tt-specimen::before,
+  .tt-anchor:focus-within .tt-specimen::before {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .tt-specimen-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ns-accent);
+  }
+
+  .tt-specimen-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--ns-accent);
+    animation: tt-blink 1.8s steps(1) infinite;
+  }
+
+  @keyframes tt-blink {
+    0%,
+    60%,
+    100% {
+      opacity: 1;
+    }
+    65%,
+    85% {
+      opacity: 0.15;
+    }
+  }
+
+  /* 3. eclipse: pitch-black void ringed by a restless dithered corona */
+  .tt-eclipse {
+    border: 1px solid var(--ns-accent);
+    isolation: isolate;
+    text-shadow: 0 0 6px color-mix(in srgb, var(--ns-accent) 65%, transparent);
+  }
+
+  .tt-eclipse::before {
+    content: "";
+    position: absolute;
+    inset: -10px -12px;
+    z-index: -1;
+    background: var(--ns-accent);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      radial-gradient(closest-side, #000 50%, transparent 100%);
+    mask-composite: intersect;
+    animation: corona-lick 3.2s steps(6) infinite;
+    pointer-events: none;
+  }
+
+  /* 4. faultline: dead-channel flicker with scanlines */
+  .tt-faultline {
+    color: var(--ns-accent);
+    border: 1px solid var(--ns-accent);
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 2px,
+        color-mix(in srgb, var(--ns-fg-bright) 5%, transparent) 2px 3px
+      ),
+      var(--ns-bg-recessed);
+    transform: translate(-50%, 0);
+    transition: none;
+  }
+
+  .tt-anchor:hover .tt-faultline,
+  .tt-anchor:focus-within .tt-faultline {
+    animation:
+      tt-catch 260ms steps(1) forwards,
+      faultline-flicker 4.4s steps(1) 260ms infinite;
+  }
+
+  @keyframes tt-catch {
+    0% {
+      opacity: 0;
+      transform: translate(calc(-50% - 3px), 0);
+    }
+    25% {
+      opacity: 0.85;
+      transform: translate(calc(-50% + 2px), 0);
+    }
+    45% {
+      opacity: 0.2;
+      transform: translate(-50%, 0);
+    }
+    70% {
+      opacity: 1;
+      transform: translate(calc(-50% - 1px), 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tt-box,
+    .tt-specimen::before {
+      transition: none;
+    }
+
+    .tt-specimen-dot,
+    .tt-eclipse::before,
+    .tt-anchor:hover .tt-faultline,
+    .tt-anchor:focus-within .tt-faultline {
+      animation: none;
+    }
+  }
+</style>
