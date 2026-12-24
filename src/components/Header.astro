@@ -6,7 +6,7 @@ import PixelArrow from "./PixelArrow.astro";
 const { pathname } = Astro.url;
 const isHome = pathname === "/";
 const isProjects = pathname.startsWith("/projects");
-const isConcepts = pathname.startsWith("/concepts");
+const isConcept = pathname.startsWith("/concept");
 ---
 
 <header class="waterline flex flex-wrap items-end justify-between gap-2 pt-3">
@@ -21,10 +21,10 @@ const isConcepts = pathname.startsWith("/concepts");
     />
     <NavLink
       client:load
-      href="/concepts"
+      href="/concept"
       shortcut="c"
-      label="concepts"
-      current={isConcepts}
+      label="the concept"
+      current={isConcept}
     />
     <NavLink
       client:load

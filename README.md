@@ -25,7 +25,7 @@ The dev server runs at `localhost:4321`.
 
 ## Structure
 
-- `src/pages`: home, projects, concepts, the nice-shot theme page and the 404
+- `src/pages`: home, projects, the concept, the nice-shot theme page and the 404
 - `src/components`: shared components
 - `src/layouts`: the page layout
 - `src/styles`: global and nice-shot styles

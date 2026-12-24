@@ -1,0 +1,551 @@
+---
+import ConceptNav from "../components/ConceptNav.astro";
+import Heading from "../components/Heading.astro";
+import Horizon from "../components/Horizon.astro";
+import PixelStage from "../components/PixelStage.astro";
+import Layout from "../layouts/Layout.astro";
+
+const styles = [
+  {
+    id: "afloat",
+    name: "afloat",
+    rule: "heavy uppercase text standing on a 1px waterline, mirroring the letters upside-down through a dot-matrix fade.",
+    usedIn: "headings, nav items",
+  },
+  {
+    id: "waterline",
+    name: "waterline",
+    rule: "solid block or frame standing on a 1px line, casting an abstract dithered reflection into the dark below.",
+    usedIn: "tags, hotkeys, accent strip, tooltip",
+  },
+  {
+    id: "eclipse",
+    name: "eclipse",
+    rule: "pitch-black void core ringed by a restless, flickering dithered corona.",
+    usedIn: "badge, tooltip",
+  },
+  {
+    id: "faultline",
+    name: "faultline",
+    rule: "dead-channel surface: scanlines, horizontal tear, and a nervous flicker.",
+    usedIn: "badge, tooltip",
+  },
+  {
+    id: "specimen",
+    name: "specimen",
+    rule: "containment readout: recessed dark frame, corner brackets, blinking dot, // metadata.",
+    usedIn: "tooltip (reticle & index family)",
+  },
+  {
+    id: "bleed",
+    name: "bleed",
+    rule: "solid block that leaks dithered ink downward past its own bottom edge.",
+    usedIn: "badge",
+  },
+];
+
+const primitives = [
+  {
+    id: "dither",
+    name: "bayer dither",
+    note: "1px dots on a 2px–4px grid, thinning with depth.",
+  },
+  {
+    id: "ring",
+    name: "dot-matrix ring",
+    note: "2px dots on a 4px grid. keyboard focus rings.",
+  },
+  {
+    id: "scanlines",
+    name: "scanlines",
+    note: "1px horizontal bands every 3px over a recessed ground.",
+  },
+  {
+    id: "brackets",
+    name: "corner brackets",
+    note: "1px L-ticks snapping around a specimen frame.",
+  },
+];
+---
+
+<Layout>
+  <div class="pt-4">
+    <Heading as="h1" text="codex">
+      <ConceptNav />
+    </Heading>
+    <p class="text-muted mb-8 text-sm">
+      a pixel-grid palette of the shared visual treatments used across the
+      concept.
+    </p>
+
+    <section class="mb-10">
+      <h2 class="text-base! font-bold">styles</h2>
+      <p class="text-muted mb-4 text-sm">
+        reusable surface treatments. if two components share a name, they share
+        the look.
+      </p>
+
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        {styles.map(({ id, name, rule, usedIn }) => (
+          <article class="swatch-card">
+            <PixelStage class={`h-28 swatch-${id}`} aria-hidden="true">
+              {id === "afloat" && (
+                <div class="demo-afloat">
+                  <div class="waterline flex w-full justify-center">
+                    <span class="afloat text-accent text-2xl" data-text="afloat">
+                      afloat
+                    </span>
+                  </div>
+                </div>
+              )}
+              {id === "waterline" && (
+                <div class="demo-waterline">
+                  <div class="demo-waterline-top" />
+                  <div class="demo-waterline-line" />
+                  <div class="demo-waterline-reflect" />
+                </div>
+              )}
+              {id === "eclipse" && (
+                <div class="demo-eclipse">
+                  <div class="demo-eclipse-core" />
+                </div>
+              )}
+              {id === "faultline" && (
+                <div class="demo-faultline">
+                  <div class="demo-faultline-top" />
+                  <div class="demo-faultline-bottom" />
+                </div>
+              )}
+              {id === "specimen" && (
+                <div class="demo-specimen">
+                  <span class="demo-specimen-head">
+                    <span class="demo-specimen-dot" />
+                    <span>// 0x04</span>
+                  </span>
+                  <span class="demo-specimen-bars" />
+                </div>
+              )}
+              {id === "bleed" && (
+                <div class="demo-bleed">
+                  <div class="demo-bleed-block" />
+                  <div class="demo-bleed-drip" />
+                </div>
+              )}
+            </PixelStage>
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="text-base! mb-0! font-bold">{name}</h3>
+              <span class="text-muted text-xs">{usedIn}</span>
+            </div>
+            <p class="text-sm">{rule}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="text-base! font-bold">primitives</h2>
+      <p class="text-muted mb-4 text-sm">
+        the recurring pixel textures and framing marks the styles are built
+        from.
+      </p>
+
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {primitives.map(({ id, name, note }) => (
+          <div class="flex flex-col gap-2">
+            <div class={`pixel-tile tile-${id}`} aria-hidden="true" />
+            <h3 class="text-sm! mb-0! font-bold">{name}</h3>
+            <p class="text-muted text-xs">{note}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-base! font-bold">site-only terms</h2>
+      <p class="text-muted mb-4 text-sm">
+        reserved for specific mechanics so they don't collide with surface
+        styles.
+      </p>
+
+      <div class="flex flex-col gap-3 text-sm">
+        <div class="row flex items-center gap-3">
+          <span class="text-bright font-bold">horizon</span>
+          <Horizon up />
+          <span class="text-muted text-xs">
+            rising dithered sun over a 1px divider
+          </span>
+        </div>
+        <div class="flex items-baseline justify-between gap-4 border-t border-border pt-3">
+          <span class="text-bright font-bold">transit / tide / switch / burnout</span>
+          <span class="text-muted text-xs">sun-and-moon toggle motions</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-4 border-t border-border pt-3">
+          <span class="text-bright font-bold">orbit / corona / cycle / phases</span>
+          <span class="text-muted text-xs">eclipse loader motions</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-4 border-t border-border pt-3">
+          <span class="text-bright font-bold">umbra / undertow / cinder / signal</span>
+          <span class="text-muted text-xs">canvas text-effect mechanics</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-4 border-t border-border pt-3">
+          <span class="text-bright font-bold">blood / acid / ash / smolder</span>
+          <span class="text-muted text-xs">inline shedding particles</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .swatch-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* 0. afloat */
+  .demo-afloat {
+    width: 100%;
+    padding-bottom: 18px;
+  }
+
+  /* 1. waterline */
+  .demo-waterline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .demo-waterline-top {
+    width: 72px;
+    height: 20px;
+    background: var(--ns-accent);
+  }
+
+  .demo-waterline-line {
+    width: 100%;
+    height: 1px;
+    background: var(--ns-fg-faint);
+  }
+
+  .demo-waterline-reflect {
+    width: 72px;
+    height: 22px;
+    margin-top: 1px;
+    background: var(--ns-accent);
+    filter: url(#water);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(to bottom, #000 10%, transparent 100%);
+    mask-composite: intersect;
+    opacity: 0.85;
+  }
+
+  /* 2. eclipse */
+  .demo-eclipse {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+  }
+
+  .demo-eclipse::before {
+    content: "";
+    position: absolute;
+    inset: -14px -18px;
+    z-index: -1;
+    background: var(--ns-accent);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      radial-gradient(closest-side, #000 48%, transparent 100%);
+    mask-composite: intersect;
+    animation: codex-corona 3.2s steps(6) infinite;
+  }
+
+  .demo-eclipse-core {
+    width: 64px;
+    height: 28px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-accent);
+  }
+
+  @keyframes codex-corona {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(0.96);
+    }
+    33% {
+      opacity: 0.95;
+      transform: scale(1.06, 1.12);
+    }
+    66% {
+      opacity: 0.65;
+      transform: scale(1.02, 0.94);
+    }
+  }
+
+  /* 3. faultline */
+  .demo-faultline {
+    position: relative;
+    width: 84px;
+    height: 32px;
+    border: 1px solid var(--ns-accent);
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 2px,
+        color-mix(in srgb, var(--ns-fg-bright) 7%, transparent) 2px 3px
+      ),
+      var(--ns-bg-recessed);
+    animation: codex-flicker 4.6s steps(1) infinite;
+  }
+
+  .demo-faultline-top,
+  .demo-faultline-bottom {
+    position: absolute;
+    inset: 6px 10px;
+    background: var(--ns-accent);
+  }
+
+  .demo-faultline-top {
+    clip-path: inset(0 0 54% 0);
+    animation: codex-tear-top 3.6s steps(1) infinite;
+  }
+
+  .demo-faultline-bottom {
+    clip-path: inset(48% 0 0 0);
+    opacity: 0.7;
+    animation: codex-tear-bottom 3.6s steps(1) infinite;
+  }
+
+  @keyframes codex-flicker {
+    0%,
+    88%,
+    92%,
+    100% {
+      opacity: 1;
+    }
+    89%,
+    91% {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes codex-tear-top {
+    0%,
+    78%,
+    84%,
+    100% {
+      transform: translateX(0);
+    }
+    79% {
+      transform: translateX(-4px);
+    }
+    81% {
+      transform: translateX(3px);
+    }
+    83% {
+      transform: translateX(-1px);
+    }
+  }
+
+  @keyframes codex-tear-bottom {
+    0%,
+    78%,
+    84%,
+    100% {
+      transform: translateX(0);
+    }
+    79% {
+      transform: translateX(4px);
+    }
+    81% {
+      transform: translateX(-3px);
+    }
+    83% {
+      transform: translateX(1px);
+    }
+  }
+
+  /* 4. specimen */
+  .demo-specimen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 96px;
+    padding: 8px 10px;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 2px,
+        color-mix(in srgb, var(--ns-accent) 7%, transparent) 2px 3px
+      ),
+      var(--ns-bg-recessed);
+    border: 1px solid var(--ns-fg-faint);
+  }
+
+  .demo-specimen::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    background:
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 0 0 / 8px 1px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 0 0 / 1px 8px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 100% 0 / 8px 1px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 100% 0 / 1px 8px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 0 100% / 8px 1px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 0 100% / 1px 8px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 100% 100% / 8px 1px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 100% 100% / 1px 8px no-repeat;
+  }
+
+  .demo-specimen-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--ns-accent);
+  }
+
+  .demo-specimen-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--ns-accent);
+    animation: codex-blink 1.8s steps(1) infinite;
+  }
+
+  .demo-specimen-bars {
+    display: block;
+    height: 10px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--ns-fg-muted) 0 2px,
+      transparent 2px 5px
+    );
+    opacity: 0.6;
+  }
+
+  @keyframes codex-blink {
+    0%,
+    60%,
+    100% {
+      opacity: 1;
+    }
+    65%,
+    85% {
+      opacity: 0.15;
+    }
+  }
+
+  /* 5. bleed */
+  .demo-bleed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .demo-bleed-block {
+    width: 68px;
+    height: 18px;
+    background: var(--ns-accent);
+  }
+
+  .demo-bleed-drip {
+    width: 72px;
+    height: 24px;
+    background: var(--ns-accent);
+    filter: url(#water);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(to bottom, #000 10%, transparent 100%);
+    mask-composite: intersect;
+    transform-origin: top;
+    animation: codex-drip 4s ease-in-out infinite;
+  }
+
+  @keyframes codex-drip {
+    0%,
+    100% {
+      transform: scaleY(0.75);
+      opacity: 0.65;
+    }
+    55% {
+      transform: scaleY(1.3);
+      opacity: 1;
+    }
+  }
+
+  /* Primitive pixel tiles */
+  .pixel-tile {
+    position: relative;
+    height: 64px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+  }
+
+  .tile-dither::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    background: var(--ns-accent);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(to bottom, #000 15%, transparent 100%);
+    mask-composite: intersect;
+  }
+
+  .tile-ring::after {
+    --dots-x: linear-gradient(90deg, var(--ns-accent) 2px, transparent 0);
+    --dots-y: linear-gradient(var(--ns-accent) 2px, transparent 0);
+    content: "";
+    position: absolute;
+    inset: 12px;
+    background:
+      var(--dots-x) 0 0 / 4px 2px repeat-x,
+      var(--dots-x) 0 100% / 4px 2px repeat-x,
+      var(--dots-y) 0 0 / 2px 4px repeat-y,
+      var(--dots-y) 100% 0 / 2px 4px repeat-y;
+  }
+
+  .tile-scanlines::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      color-mix(in srgb, var(--ns-accent) 45%, transparent) 2px 3px
+    );
+  }
+
+  .tile-brackets::after {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    background:
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 0 0 / 8px 1px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 0 0 / 1px 8px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 100% 0 / 8px 1px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 100% 0 / 1px 8px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 0 100% / 8px 1px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 0 100% / 1px 8px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 100% 100% / 8px 1px no-repeat,
+      linear-gradient(var(--ns-accent), var(--ns-accent)) 100% 100% / 1px 8px no-repeat;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .demo-eclipse::before,
+    .demo-faultline,
+    .demo-faultline-top,
+    .demo-faultline-bottom,
+    .demo-specimen-dot,
+    .demo-bleed-drip {
+      animation: none;
+    }
+  }
+</style>
