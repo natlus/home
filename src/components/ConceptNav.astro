@@ -1,0 +1,17 @@
+---
+const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
+
+const links = [
+  { href: "/concept", label: "codex" },
+  { href: "/concept/elements", label: "elements" },
+  { href: "/concept/experiments", label: "experiments" },
+].filter((link) => link.href !== pathname);
+---
+
+<nav aria-label="the concept" class="flex items-end gap-2.5 text-sm font-normal">
+  {links.map(({ href, label }) => (
+    <a href={href} class="nav-link">
+      <span class="afloat" data-text={label}>{label}</span>
+    </a>
+  ))}
+</nav>

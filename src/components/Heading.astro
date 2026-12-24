@@ -11,10 +11,15 @@ const { text, as: Tag = "h2" } = Astro.props;
   <span class="afloat" data-text={text}>
     {text}
   </span>
+  <slot />
 </Tag>
 
 <style>
   .heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
     margin: 0 0 40px;
     color: var(--ns-accent);
     font-size: 32px;
