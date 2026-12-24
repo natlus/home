@@ -87,39 +87,57 @@ a:hover {
 a:focus-visible,
 button:focus-visible {
   position: relative;
-  /* Only shows in forced colors mode, where the dots may not */
+  /* Only shows in forced colors mode, where the corners may not */
   outline: 1px solid transparent;
   outline-offset: 4px;
 }
 
-/* A dot matrix ring: 2px dots on a 4px grid, like the wordmark's pixels */
+/* Viewfinder: four corners that snap into focus around something */
 a:focus-visible::before,
-button:focus-visible::before {
-  --dots-x: linear-gradient(90deg, var(--ns-focus-ring) 2px, transparent 0);
-  --dots-y: linear-gradient(var(--ns-focus-ring) 2px, transparent 0);
-  /* Whole grid steps plus the closing dot, so the corners always line up */
-  --width: calc(round(up, 100% + 10px, 4px) + 2px);
-  /* Tighter, to stay clear of the text on the next line */
-  --height: calc(round(100% + 8px, 4px) + 2px);
+button:focus-visible::before,
+.viewfinder::before {
+  --viewfinder: var(--ns-focus-ring);
   content: "";
   position: absolute;
-  top: round(50% - var(--height) / 2, 1px);
-  left: round(50% - var(--width) / 2, 1px);
-  width: var(--width);
-  height: var(--height);
+  inset: -6px;
   background:
-    var(--dots-x) 0 0 / 4px 2px repeat-x,
-    var(--dots-x) 0 100% / 4px 2px repeat-x,
-    var(--dots-y) 0 0 / 2px 4px repeat-y,
-    var(--dots-y) 100% 0 / 2px 4px repeat-y;
+    linear-gradient(var(--viewfinder) 0 0) 0 0 / 8px 1px,
+    linear-gradient(var(--viewfinder) 0 0) 0 0 / 1px 8px,
+    linear-gradient(var(--viewfinder) 0 0) 100% 0 / 8px 1px,
+    linear-gradient(var(--viewfinder) 0 0) 100% 0 / 1px 8px,
+    linear-gradient(var(--viewfinder) 0 0) 0 100% / 8px 1px,
+    linear-gradient(var(--viewfinder) 0 0) 0 100% / 1px 8px,
+    linear-gradient(var(--viewfinder) 0 0) 100% 100% / 8px 1px,
+    linear-gradient(var(--viewfinder) 0 0) 100% 100% / 1px 8px;
+  background-repeat: no-repeat;
   pointer-events: none;
 }
 
-/* Heavy caps standing on a waterline, with a dot matrix reflection */
+a:focus-visible::before,
+button:focus-visible::before {
+  animation: viewfinder-snap 160ms ease-out;
+}
+
+@keyframes viewfinder-snap {
+  from {
+    opacity: 0;
+    inset: -12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a:focus-visible::before,
+  button:focus-visible::before {
+    animation: none;
+  }
+}
+
+/* The line things rest on */
 .waterline {
   border-bottom: 1px solid var(--waterline);
 }
 
+/* Heavy caps standing on a waterline, with a dot matrix reflection */
 .afloat {
   position: relative;
   display: block;
