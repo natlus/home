@@ -14,6 +14,16 @@ import "../styles/global.css";
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>natlus</title>
+    <script is:inline>
+      (() => {
+        try {
+          const accent = localStorage.getItem("ns-accent");
+          if (accent && accent !== "oresund") {
+            document.documentElement.dataset.accent = accent;
+          }
+        } catch {}
+      })();
+    </script>
   </head>
 
   <body class="px-2">

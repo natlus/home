@@ -1,3 +1,4 @@
+import { onAccentChange } from "./accent";
 import { BAYER, readColor } from "./wordmark";
 
 const FRAME_MS = 1000 / 30;
@@ -71,11 +72,19 @@ function moon(x: number, y: number, threshold: number) {
   const r2 = x * x + y * y;
   if (r2 >= 1) return NONE;
   const z = Math.sqrt(1 - r2);
-  // Sunlight from the upper-right, slightly behind the moon (waxing crescent)
-  const lit = x * 0.85 - y * 0.35 - z * 0.39;
-  if (lit > 0) return dither(clamp(lit * 1.6), threshold, HOT);
-  // Faint earthshine on the unlit lunar disc
-  return dither(0.14, threshold, FAINT);
+  // Sunlight from below the horizon (lower-right, slightly behind the moon):
+  // a crescent leans toward the sunken sun with its horns pointing up
+  const lit = x * 0.84 + y * 0.48 - z * 0.26;
+  // Subtle lunar maria across the disc
+  const maria =
+    0.88 +
+    0.12 * Math.sin(x * 3.8 + y * 2.1 + 0.6) * Math.cos(x * 2.4 - y * 3.5);
+  if (lit > 0) {
+    const shade = clamp(0.18 + (lit / 0.55) ** 0.75) * maria;
+    if (shade > threshold) return HOT;
+  }
+  // Faint earthshine on the unlit lunar disc, softening toward the limb
+  return dither((0.18 + 0.1 * z) * maria, threshold, FAINT);
 }
 
 // The moon crosses the sun, and carries on out the other side
@@ -255,6 +264,9 @@ function createRenderer(canvas: HTMLCanvasElement, scene: Scene) {
   const colors = ["--ns-accent", "--ns-fg-bright", "--ns-fg-faint"].map(
     readColor,
   );
+  onAccentChange(() => {
+    colors[0] = readColor("--ns-accent");
+  });
   const cell = 1 / (height * (scene.radius ?? 0.3));
 
   return (phase: number, seconds: number) => {
@@ -319,6 +331,7 @@ export function mountToggle(root: HTMLElement) {
   }
 
   for (const button of buttons) button.addEventListener("click", toggle);
+  onAccentChange(() => draw(performance.now()));
   draw(0);
 }
 

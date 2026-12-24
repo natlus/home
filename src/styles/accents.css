@@ -1,0 +1,217 @@
+/* Accent preset overrides derived in OKLCH from nice-shot (default: öresund in nice-shot.css) */
+
+[data-accent="vesper"] {
+  --ns-accent-base: #ffc799;
+  --ns-accent-bright: #ffdfc6;
+  --ns-accent-muted: #ba906f;
+  --ns-accent-subtle: #26201c;
+  --ns-accent-fg: #101010;
+  --ns-accent-100: #ffdfc6;
+  --ns-accent-200: #ffd7b6;
+  --ns-accent-300: #ffcfa9;
+  --ns-accent-400: #ffc799;
+  --ns-accent-500: #ba906f;
+  --ns-accent-600: #7c5839;
+  --ns-accent-700: #503319;
+  --ns-accent-800: #26201c;
+  --ns-accent-900: #1c1917;
+  --ns-syntax-function: var(--ns-accent-base);
+  --ns-syntax-method: var(--ns-accent-base);
+  --ns-syntax-type: var(--ns-accent-base);
+  --ns-syntax-tag: var(--ns-accent-base);
+  --ns-syntax-string: var(--ns-accent-muted);
+  --ns-syntax-escape: var(--ns-accent-base);
+  --ns-syntax-regex: var(--ns-accent-muted);
+}
+
+[data-accent="amber"] {
+  --ns-accent-base: #f0c078;
+  --ns-accent-bright: #f4d6ab;
+  --ns-accent-muted: #b7935e;
+  --ns-accent-subtle: #242019;
+  --ns-accent-fg: #101010;
+  --ns-accent-100: #f4d6ab;
+  --ns-accent-200: #f3ce99;
+  --ns-accent-300: #f1c88a;
+  --ns-accent-400: #f0c078;
+  --ns-accent-500: #b7935e;
+  --ns-accent-600: #7a5a27;
+  --ns-accent-700: #4e3507;
+  --ns-accent-800: #242019;
+  --ns-accent-900: #1b1915;
+  --ns-syntax-function: var(--ns-accent-base);
+  --ns-syntax-method: var(--ns-accent-base);
+  --ns-syntax-type: var(--ns-accent-base);
+  --ns-syntax-tag: var(--ns-accent-base);
+  --ns-syntax-string: var(--ns-accent-muted);
+  --ns-syntax-escape: var(--ns-accent-base);
+  --ns-syntax-regex: var(--ns-accent-muted);
+}
+
+[data-accent="sage"] {
+  --ns-accent-base: #93d4a8;
+  --ns-accent-bright: #bbe3c7;
+  --ns-accent-muted: #77a786;
+  --ns-accent-subtle: #1c221e;
+  --ns-accent-fg: #101010;
+  --ns-accent-100: #bbe3c7;
+  --ns-accent-200: #addebc;
+  --ns-accent-300: #a1d9b3;
+  --ns-accent-400: #93d4a8;
+  --ns-accent-500: #77a786;
+  --ns-accent-600: #406c4f;
+  --ns-accent-700: #1f432c;
+  --ns-accent-800: #1c221e;
+  --ns-accent-900: #171a18;
+  --ns-syntax-function: var(--ns-accent-base);
+  --ns-syntax-method: var(--ns-accent-base);
+  --ns-syntax-type: var(--ns-accent-base);
+  --ns-syntax-tag: var(--ns-accent-base);
+  --ns-syntax-string: var(--ns-accent-muted);
+  --ns-syntax-escape: var(--ns-accent-base);
+  --ns-syntax-regex: var(--ns-accent-muted);
+}
+
+[data-accent="mint"] {
+  --ns-accent-base: #8ad4c8;
+  --ns-accent-bright: #b6e2da;
+  --ns-accent-muted: #70a69d;
+  --ns-accent-subtle: #1b2221;
+  --ns-accent-fg: #101010;
+  --ns-accent-100: #b6e2da;
+  --ns-accent-200: #a7ddd4;
+  --ns-accent-300: #99d9ce;
+  --ns-accent-400: #8ad4c8;
+  --ns-accent-500: #70a69d;
+  --ns-accent-600: #386b63;
+  --ns-accent-700: #17433d;
+  --ns-accent-800: #1b2221;
+  --ns-accent-900: #161a19;
+  --ns-syntax-function: var(--ns-accent-base);
+  --ns-syntax-method: var(--ns-accent-base);
+  --ns-syntax-type: var(--ns-accent-base);
+  --ns-syntax-tag: var(--ns-accent-base);
+  --ns-syntax-string: var(--ns-accent-muted);
+  --ns-syntax-escape: var(--ns-accent-base);
+  --ns-syntax-regex: var(--ns-accent-muted);
+}
+
+[data-accent="ice"] {
+  --ns-accent-base: #8fc4f5;
+  --ns-accent-bright: #bbdcfb;
+  --ns-accent-muted: #779ec3;
+  --ns-accent-subtle: #1b2025;
+  --ns-accent-fg: #101010;
+  --ns-accent-100: #bbdcfb;
+  --ns-accent-200: #acd4f9;
+  --ns-accent-300: #9eccf7;
+  --ns-accent-400: #8fc4f5;
+  --ns-accent-500: #779ec3;
+  --ns-accent-600: #406485;
+  --ns-accent-700: #203d57;
+  --ns-accent-800: #1b2025;
+  --ns-accent-900: #16191b;
+  --ns-syntax-function: var(--ns-accent-base);
+  --ns-syntax-method: var(--ns-accent-base);
+  --ns-syntax-type: var(--ns-accent-base);
+  --ns-syntax-tag: var(--ns-accent-base);
+  --ns-syntax-string: var(--ns-accent-muted);
+  --ns-syntax-escape: var(--ns-accent-base);
+  --ns-syntax-regex: var(--ns-accent-muted);
+}
+
+[data-accent="lavender"] {
+  --ns-accent-base: #c2a8f5;
+  --ns-accent-bright: #ddceff;
+  --ns-accent-muted: #a18ec8;
+  --ns-accent-subtle: #201e25;
+  --ns-accent-fg: #101010;
+  --ns-accent-100: #ddceff;
+  --ns-accent-200: #d4c1fc;
+  --ns-accent-300: #cbb5f9;
+  --ns-accent-400: #c2a8f5;
+  --ns-accent-500: #a18ec8;
+  --ns-accent-600: #675589;
+  --ns-accent-700: #40315a;
+  --ns-accent-800: #201e25;
+  --ns-accent-900: #19181b;
+  --ns-syntax-function: var(--ns-accent-base);
+  --ns-syntax-method: var(--ns-accent-base);
+  --ns-syntax-type: var(--ns-accent-base);
+  --ns-syntax-tag: var(--ns-accent-base);
+  --ns-syntax-string: var(--ns-accent-muted);
+  --ns-syntax-escape: var(--ns-accent-base);
+  --ns-syntax-regex: var(--ns-accent-muted);
+}
+
+[data-accent="rose"] {
+  --ns-accent-base: #f2a0b8;
+  --ns-accent-bright: #fcc7d5;
+  --ns-accent-muted: #c38597;
+  --ns-accent-subtle: #241d1f;
+  --ns-accent-fg: #101010;
+  --ns-accent-100: #fcc7d5;
+  --ns-accent-200: #f9b9cb;
+  --ns-accent-300: #f6aec2;
+  --ns-accent-400: #f2a0b8;
+  --ns-accent-500: #c38597;
+  --ns-accent-600: #844d5e;
+  --ns-accent-700: #562b39;
+  --ns-accent-800: #241d1f;
+  --ns-accent-900: #1b1718;
+  --ns-syntax-function: var(--ns-accent-base);
+  --ns-syntax-method: var(--ns-accent-base);
+  --ns-syntax-type: var(--ns-accent-base);
+  --ns-syntax-tag: var(--ns-accent-base);
+  --ns-syntax-string: var(--ns-accent-muted);
+  --ns-syntax-escape: var(--ns-accent-base);
+  --ns-syntax-regex: var(--ns-accent-muted);
+}
+
+[data-accent="coral"] {
+  --ns-accent-base: #f39d91;
+  --ns-accent-bright: #ffc8c0;
+  --ns-accent-muted: #c8867d;
+  --ns-accent-subtle: #241d1c;
+  --ns-accent-fg: #101010;
+  --ns-accent-100: #ffc8c0;
+  --ns-accent-200: #fbb9b0;
+  --ns-accent-300: #f7aca1;
+  --ns-accent-400: #f39d91;
+  --ns-accent-500: #c8867d;
+  --ns-accent-600: #884e47;
+  --ns-accent-700: #592b26;
+  --ns-accent-800: #241d1c;
+  --ns-accent-900: #1b1716;
+  --ns-syntax-function: var(--ns-accent-base);
+  --ns-syntax-method: var(--ns-accent-base);
+  --ns-syntax-type: var(--ns-accent-base);
+  --ns-syntax-tag: var(--ns-accent-base);
+  --ns-syntax-string: var(--ns-accent-muted);
+  --ns-syntax-escape: var(--ns-accent-base);
+  --ns-syntax-regex: var(--ns-accent-muted);
+}
+
+[data-accent="mono"] {
+  --ns-accent-base: #c8c8c8;
+  --ns-accent-bright: #dadada;
+  --ns-accent-muted: #9a9a9a;
+  --ns-accent-subtle: #212121;
+  --ns-accent-fg: #101010;
+  --ns-accent-100: #dadada;
+  --ns-accent-200: #d4d4d4;
+  --ns-accent-300: #cecece;
+  --ns-accent-400: #c8c8c8;
+  --ns-accent-500: #9a9a9a;
+  --ns-accent-600: #606060;
+  --ns-accent-700: #3a3a3a;
+  --ns-accent-800: #212121;
+  --ns-accent-900: #191919;
+  --ns-syntax-function: var(--ns-accent-base);
+  --ns-syntax-method: var(--ns-accent-base);
+  --ns-syntax-type: var(--ns-accent-base);
+  --ns-syntax-tag: var(--ns-accent-base);
+  --ns-syntax-string: var(--ns-accent-muted);
+  --ns-syntax-escape: var(--ns-accent-base);
+  --ns-syntax-regex: var(--ns-accent-muted);
+}

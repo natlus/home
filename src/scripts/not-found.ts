@@ -1,3 +1,4 @@
+import { onAccentChange } from "./accent";
 import { clamp, corona, ease, mix, sunlight } from "./eclipse";
 import { BAYER, readColor } from "./wordmark";
 
@@ -29,9 +30,12 @@ export async function mountNotFound(canvas: HTMLCanvasElement) {
 
   await document.fonts.load(`900 100px ${FONT}`, "4").catch(() => {});
 
-  const ink = readColor("--ns-accent");
+  let ink = readColor("--ns-accent");
   const bright = readColor("--ns-fg-bright");
   const ash = readColor("--ns-fg-faint");
+  onAccentChange(() => {
+    ink = readColor("--ns-accent");
+  });
 
   let width = 0;
   let height = 0;

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./nice-shot.css";
+@import "./accents.css";
 
 @theme inline {
   --font-mono: "Geist Mono Variable", "monospace";

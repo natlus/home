@@ -1,3 +1,5 @@
+import { onAccentChange } from "./accent";
+
 const CELL = 2;
 const FRAME_MS = 1000 / 30;
 const FONT = '"Geist Mono Variable"';
@@ -49,8 +51,12 @@ export async function mountWordmark(root: HTMLElement) {
 
   await document.fonts.load(`900 100px ${FONT}`, "NATLUS").catch(() => {});
 
-  const ink = readColor("--ns-accent");
+  let ink = readColor("--ns-accent");
   const line = readColor("--ns-fg-faint");
+  onAccentChange(() => {
+    ink = readColor("--ns-accent");
+    if (width && height) draw(performance.now());
+  });
 
   let width = 0;
   // Room for the glow on each side of the letters
