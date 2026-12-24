@@ -44,6 +44,40 @@ export function readColor(name: string) {
   return [hex >> 16, (hex >> 8) & 255, hex & 255];
 }
 
+// Each cell's distance to the nearest filled one, swept down the grid and back up
+export function distanceField(
+  filled: Uint8Array,
+  width: number,
+  height: number,
+) {
+  const field = new Float32Array(width * height).fill(Infinity);
+  const spread = (x: number, y: number, step: number) => {
+    const i = y * width + x;
+    if (filled[i]) field[i] = 0;
+    for (const [dx, dy] of [
+      [-1, 0],
+      [0, -1],
+      [-1, -1],
+      [1, -1],
+    ]) {
+      const nx = x + dx * step;
+      const ny = y + dy * step;
+      if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+      field[i] = Math.min(
+        field[i],
+        field[ny * width + nx] + Math.hypot(dx, dy),
+      );
+    }
+  };
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) spread(x, y, 1);
+  }
+  for (let y = height - 1; y >= 0; y--) {
+    for (let x = width - 1; x >= 0; x--) spread(x, y, -1);
+  }
+  return field;
+}
+
 export async function mountWordmark(root: HTMLElement) {
   const canvas = root.querySelector("canvas")!;
   const ctx = canvas.getContext("2d")!;
@@ -109,29 +143,7 @@ export async function mountWordmark(root: HTMLElement) {
       letters[i] = pixels[i * 4 + 3] > 127 ? 1 : 0;
     }
 
-    // Distance to the nearest letter, swept down the canvas and back up
-    glow = new Float32Array(width * height).fill(Infinity);
-    const spread = (x: number, y: number, step: number) => {
-      const i = y * width + x;
-      if (letters[i]) glow[i] = 0;
-      for (const [dx, dy] of [
-        [-1, 0],
-        [0, -1],
-        [-1, -1],
-        [1, -1],
-      ]) {
-        const nx = x + dx * step;
-        const ny = y + dy * step;
-        if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
-        glow[i] = Math.min(glow[i], glow[ny * width + nx] + Math.hypot(dx, dy));
-      }
-    };
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) spread(x, y, 1);
-    }
-    for (let y = height - 1; y >= 0; y--) {
-      for (let x = width - 1; x >= 0; x--) spread(x, y, -1);
-    }
+    glow = distanceField(letters, width, height);
     glow = glow.map((d) =>
       d === 0 ? 0 : GLOW * Math.max(0, 1 - d / bleed) ** 1.5,
     );

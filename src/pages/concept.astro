@@ -34,7 +34,7 @@ const styles = [
   {
     id: "exposure",
     name: "exposure",
-    rule: "a subject caught in uneven light. one side stays fully exposed, the rest falls through dither into shadow, with holes where it's darkest.",
+    rule: "a solid subject in slowly drifting light. the far side breaks into dither, and a dim halo of fallout spills off its edges.",
     usedIn: "not used yet",
   },
 ];
@@ -120,15 +120,13 @@ const primitives = [
               )}
               {id === "exposure" && (
                 <div class="demo-exposure">
-                  <Exposure>
-                    <div class="demo-exposure-box" />
-                  </Exposure>
-                  <Exposure>
-                    <span class="demo-exposure-text">text</span>
-                  </Exposure>
-                  <Exposure>
-                    <div class="demo-exposure-disc" />
-                  </Exposure>
+                  <Exposure path="M0 0h96v56h-96z" width={96} height={56} />
+                  <Exposure text="TEXT" size={60} />
+                  <Exposure
+                    path="M36 0a36 36 0 0 1 0 72a36 36 0 0 1 0-72z"
+                    width={72}
+                    height={72}
+                  />
                 </div>
               )}
             </PixelStage>
@@ -359,28 +357,6 @@ const primitives = [
     align-items: center;
     justify-content: space-evenly;
     width: 100%;
-  }
-
-  .demo-exposure-box {
-    width: 96px;
-    height: 56px;
-    background: var(--ns-accent);
-  }
-
-  .demo-exposure-text {
-    display: block;
-    color: var(--ns-accent);
-    font-size: 60px;
-    font-weight: 900;
-    line-height: 44px;
-    text-transform: uppercase;
-  }
-
-  .demo-exposure-disc {
-    width: 72px;
-    height: 72px;
-    background: var(--ns-accent);
-    border-radius: 50%;
   }
 
   /* Primitive pixel tiles */

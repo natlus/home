@@ -1,88 +1,81 @@
 ---
-import { BAYER } from "../scripts/wordmark";
+type Props = { class?: string } & (
+  | { text: string; size: number }
+  // An SVG path, drawn in pixels within the width and height
+  | { path: string; width: number; height: number }
+);
 
-interface Props {
-  class?: string;
-}
-
-const { class: className } = Astro.props;
-
-const CELL = 2;
-const SIZE = 4;
-
-// Centre and radii in percent of the subject
-type Blob = [x: number, y: number, rx: number, ry: number];
-
-// Blobs of dither: solid out to `core` when `peak` is 1, then thinning to
-// nothing. The dots keep their size while the blobs stretch with the subject.
-function dither(blobs: Blob[], peak: number, core: number, invert = false) {
-  let patterns = "";
-  let shapes = "";
-  // One flat shape for the solid part, as tiled dots can show seams
-  if (peak === 1) {
-    for (const [cx, cy, rx, ry] of blobs) {
-      shapes += `<ellipse cx='${cx}%' cy='${cy}%' rx='${rx * core}%' ry='${ry * core}%'/>`;
-    }
-  }
-  for (let y = 0; y < SIZE; y++) {
-    for (let x = 0; x < SIZE; x++) {
-      const level = Math.floor(BAYER[y * 8 + x] * SIZE * SIZE);
-      const order = invert ? SIZE * SIZE - 1 - level : level;
-      const threshold = (order + 0.5) / (SIZE * SIZE);
-      if (threshold >= peak) continue;
-      const reach = 1 - (threshold / peak) * (1 - core);
-      patterns += `<pattern id='p${level}' width='${SIZE * CELL}' height='${SIZE * CELL}' patternUnits='userSpaceOnUse'><path d='M${x * CELL} ${y * CELL}h${CELL}v${CELL}h-${CELL}z'/></pattern>`;
-      for (const [cx, cy, rx, ry] of blobs) {
-        shapes += `<ellipse cx='${cx}%' cy='${cy}%' rx='${(rx * reach).toFixed(1)}%' ry='${(ry * reach).toFixed(1)}%' fill='url(#p${level})'/>`;
-      }
-    }
-  }
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' shape-rendering='crispEdges'>${patterns}${shapes}</svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-}
-
-// Lit from the upper right, with a faint glint low on the left that never turns
-// solid. The dim layer covers whatever they don't reach.
-const light = dither([[86, 6, 90, 104]], 1, 0.36);
-const glint = dither([[14, 106, 44, 62]], 0.65, 0);
-// Inverted, so the holes open up between the lit dots instead of on them
-const shade = dither([[-6, 36, 44, 64], [70, 122, 56, 44]], 0.5, 0, true);
+const { class: className, ...subject } = Astro.props;
 ---
 
-<span class:list={["exposure", className]}>
-  <slot />
-  <span
-    class="exposure-dim"
-    style={{ maskImage: `linear-gradient(#000 0 0), ${light}, ${glint}` }}
-    aria-hidden="true"
-  ></span>
-  <span class="exposure-shade" style={{ maskImage: shade }} aria-hidden="true"></span>
+<span
+  class:list={["exposure", className]}
+  data-exposure
+  data-text={"text" in subject ? subject.text : undefined}
+  data-path={"path" in subject ? subject.path : undefined}
+>
+  {"text" in subject ? (
+    <span
+      class="exposure-subject exposure-text"
+      style={{ fontSize: `${subject.size}px` }}
+      data-exposure-subject
+    >{subject.text}</span>
+  ) : (
+    <svg
+      class="exposure-subject"
+      width={subject.width}
+      height={subject.height}
+      aria-hidden="true"
+      data-exposure-subject
+    >
+      <path d={subject.path} fill="currentColor" />
+    </svg>
+  )}
+  <canvas aria-hidden="true"></canvas>
+  <noscript>
+    <style is:inline>
+      .exposure-subject {
+        opacity: 1 !important;
+      }
+    </style>
+  </noscript>
 </span>
 
 <style>
-  /* Darkened on black, then lightened onto the page, so only the subject shows and
-     the shade's dots are holes down to the real ground */
   .exposure {
     position: relative;
     display: inline-block;
-    background: #000;
-    mix-blend-mode: lighten;
+    color: var(--ns-accent);
   }
 
-  .exposure-dim,
-  .exposure-shade {
+  /* Sizes the box, while the canvas draws what's seen */
+  .exposure-subject {
+    display: block;
+    opacity: 0;
+  }
+
+  .exposure-text {
+    font-weight: 900;
+    /* Geist Mono's cap height, so the letters touch the bottom of the box */
+    line-height: 0.71;
+  }
+
+  .exposure canvas {
+    /* Lets the halo spill past the subject */
+    --bleed: 16px;
     position: absolute;
-    inset: 0;
+    top: calc(var(--bleed) * -1);
+    left: calc(var(--bleed) * -1);
+    max-width: none;
+    image-rendering: pixelated;
     pointer-events: none;
   }
-
-  .exposure-dim {
-    background: #6c6c6c;
-    mask-composite: subtract, add;
-    mix-blend-mode: multiply;
-  }
-
-  .exposure-shade {
-    background: #000;
-  }
 </style>
+
+<script>
+  import { mountExposure } from "../scripts/exposure";
+
+  document
+    .querySelectorAll<HTMLElement>("[data-exposure]")
+    .forEach((root) => mountExposure(root));
+</script>
