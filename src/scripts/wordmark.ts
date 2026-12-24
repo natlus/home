@@ -52,7 +52,7 @@ export async function mountWordmark(root: HTMLElement) {
   await document.fonts.load(`900 100px ${FONT}`, "NATLUS").catch(() => {});
 
   let ink = readColor("--ns-accent");
-  const line = readColor("--ns-fg-faint");
+  const line = readColor("--waterline");
   onAccentChange(() => {
     ink = readColor("--ns-accent");
     if (width && height) draw(performance.now());

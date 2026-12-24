@@ -10,6 +10,7 @@ const NONE = 0;
 const INK = 1;
 const HOT = 2;
 const FAINT = 3;
+const LINE = 4;
 
 // Fast deterministic 2D hash for static and organic noise
 function hash(x: number, y: number) {
@@ -130,7 +131,7 @@ const undertow: Effect = {
         if (depth === 0) {
           // Thin broken waterline
           const wave = 0.45 + 0.35 * Math.sin(x * 0.18 - seconds * 2.2);
-          if (wave > threshold) put(x, y, FAINT);
+          if (wave > threshold) put(x, y, LINE);
           continue;
         }
 
@@ -308,9 +309,12 @@ export async function mountTextEffect(root: HTMLElement) {
 
   await document.fonts.load(`900 64px ${FONT}`, word).catch(() => {});
 
-  const colors = ["--ns-accent", "--ns-fg-bright", "--ns-fg-faint"].map(
-    readColor,
-  );
+  const colors = [
+    "--ns-accent",
+    "--ns-fg-bright",
+    "--ns-fg-faint",
+    "--waterline",
+  ].map(readColor);
   onAccentChange(() => {
     colors[0] = readColor("--ns-accent");
     if (state.width && state.height && reducedMotion.matches) {

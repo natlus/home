@@ -33,6 +33,7 @@ export async function mountNotFound(canvas: HTMLCanvasElement) {
   let ink = readColor("--ns-accent");
   const bright = readColor("--ns-fg-bright");
   const ash = readColor("--ns-fg-faint");
+  const line = readColor("--waterline");
   onAccentChange(() => {
     ink = readColor("--ns-accent");
   });
@@ -158,7 +159,7 @@ export async function mountNotFound(canvas: HTMLCanvasElement) {
       for (let x = 0; x < width; x++) {
         const threshold = BAYER[(y % 8) * 8 + (x % 8)];
         if (y < horizon) drawSky(x, y, threshold);
-        else if (y === horizon) put(x, y, ash);
+        else if (y === horizon) put(x, y, line);
         else drawWater(x, y, threshold);
       }
     }

@@ -58,6 +58,7 @@ body {
   --drop-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   --spacing: 8px;
   --backdrop-filter: blur(1px);
+  --waterline: var(--ns-bg-selection);
 }
 
 html {
@@ -116,7 +117,7 @@ button:focus-visible::before {
 
 /* Heavy caps standing on a waterline, with a dot matrix reflection */
 .waterline {
-  border-bottom: 1px solid var(--ns-fg-faint);
+  border-bottom: 1px solid var(--waterline);
 }
 
 .afloat {
