@@ -137,8 +137,8 @@ button:focus-visible::before {
   border-bottom: 1px solid var(--waterline);
 }
 
-/* Heavy caps standing on a waterline, with a dot matrix reflection */
-.afloat {
+/* Heavy caps standing on a waterline, mirrored in fallout below it */
+.reflection {
   position: relative;
   display: block;
   width: fit-content;
@@ -148,7 +148,7 @@ button:focus-visible::before {
   text-transform: uppercase;
 }
 
-.afloat::after {
+.reflection::after {
   content: attr(data-text);
   content: attr(data-text) / "";
   position: absolute;
@@ -174,7 +174,7 @@ button:focus-visible::before {
   color: var(--ns-accent);
 }
 
-.nav-link:not([aria-current], :hover, :focus-visible) .afloat::after {
+.nav-link:not([aria-current], :hover, :focus-visible) .reflection::after {
   opacity: 0;
 }
 
@@ -194,9 +194,10 @@ button:focus-visible::before {
   --tag: var(--ns-accent);
 }
 
-/* A low sun: a solid block with its dithered reflection in the water below */
+/* A low sun: a solid block with its reflection in the water below */
 .tag {
   --tag: var(--ns-accent);
+  --reflection: var(--tag);
   position: relative;
   flex-shrink: 0;
   padding: 0 6px;
@@ -210,12 +211,14 @@ button:focus-visible::before {
   transition: background 200ms ease;
 }
 
-.tag::after {
+/* A block mirrors its colour, where text mirrors its letters */
+.tag::after,
+.reflection-box::after {
   content: "";
   position: absolute;
   inset: calc(100% + 1px) 0 auto;
   height: 8px;
-  background: var(--tag);
+  background: var(--reflection, var(--ns-accent));
   filter: url(#water);
   /* The wordmark's Bayer pattern, thinning out with depth */
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E");

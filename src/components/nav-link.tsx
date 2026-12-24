@@ -34,7 +34,7 @@ export default function NavLink({
       aria-current={current ? "page" : undefined}
     >
       <span className="tag max-sm:hidden">{shortcut}</span>
-      <span className="afloat" data-text={label}>
+      <span className="reflection" data-text={label}>
         {label}
       </span>
       {children}

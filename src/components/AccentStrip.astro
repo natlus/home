@@ -12,7 +12,7 @@ import Tooltip from "./Tooltip.astro";
   {accents.map((preset, index) => (
     <button
       type="button"
-      class="accent-band"
+      class="accent-band reflection-box"
       data-accent-pick={preset.id}
       aria-pressed={preset.isDefault ? "true" : "false"}
       aria-label={`${preset.name} (${preset.hex})`}
@@ -70,6 +70,7 @@ import Tooltip from "./Tooltip.astro";
   }
 
   .accent-band {
+    --reflection: var(--swatch);
     position: relative;
     display: flex;
     align-items: flex-end;
@@ -100,18 +101,8 @@ import Tooltip from "./Tooltip.astro";
     background: var(--swatch);
   }
 
-  .accent-band[data-active="true"]::after {
-    content: "";
-    position: absolute;
-    inset: calc(100% + 1px) 0 auto;
-    height: 12px;
-    background: var(--swatch);
-    filter: url(#water);
-    mask:
-      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
-      linear-gradient(to bottom, #000 10%, transparent 100%);
-    mask-composite: intersect;
-    pointer-events: none;
+  .accent-band:not([data-active="true"])::after {
+    content: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

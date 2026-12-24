@@ -7,16 +7,10 @@ import Layout from "../layouts/Layout.astro";
 
 const styles = [
   {
-    id: "afloat",
-    name: "afloat",
-    rule: "heavy uppercase text standing on a 1px waterline, mirroring the letters upside-down through a dot-matrix fade.",
-    usedIn: "headings, nav items",
-  },
-  {
-    id: "waterline",
-    name: "waterline",
-    rule: "solid block or frame standing on a 1px line, casting an abstract dithered reflection into the dark below.",
-    usedIn: "tags, hotkeys, accent strip, tooltip",
+    id: "reflection",
+    name: "reflection",
+    rule: "an object resting on the waterline, mirrored below it in fallout. text mirrors its letters, blocks mirror their colour.",
+    usedIn: "headings, nav, tags, accent strip",
   },
   {
     id: "eclipse",
@@ -88,20 +82,12 @@ const primitives = [
         {styles.map(({ id, name, rule, usedIn }) => (
           <article class="swatch-card">
             <PixelStage class={`h-28 swatch-${id}`} aria-hidden="true">
-              {id === "afloat" && (
-                <div class="demo-afloat">
-                  <div class="waterline flex w-full justify-center">
-                    <span class="afloat text-accent text-2xl" data-text="afloat">
-                      afloat
-                    </span>
-                  </div>
-                </div>
-              )}
-              {id === "waterline" && (
-                <div class="demo-waterline">
-                  <div class="demo-waterline-top" />
-                  <div class="demo-waterline-line" />
-                  <div class="demo-waterline-reflect" />
+              {id === "reflection" && (
+                <div class="demo-reflection waterline">
+                  <span class="reflection text-accent text-2xl" data-text="text">
+                    text
+                  </span>
+                  <div class="demo-reflection-block reflection-box" />
                 </div>
               )}
               {id === "eclipse" && (
@@ -205,43 +191,20 @@ const primitives = [
     gap: 8px;
   }
 
-  /* 0. afloat */
-  .demo-afloat {
-    width: 100%;
-    padding-bottom: 18px;
-  }
-
-  /* 1. waterline */
-  .demo-waterline {
+  /* 1. reflection */
+  .demo-reflection {
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 16px;
     width: 100%;
   }
 
-  .demo-waterline-top {
-    width: 72px;
-    height: 20px;
+  .demo-reflection-block {
+    position: relative;
+    width: 56px;
+    height: 17px;
     background: var(--ns-accent);
-  }
-
-  .demo-waterline-line {
-    width: 100%;
-    height: 1px;
-    background: var(--ns-fg-faint);
-  }
-
-  .demo-waterline-reflect {
-    width: 72px;
-    height: 22px;
-    margin-top: 1px;
-    background: var(--ns-accent);
-    filter: url(#water);
-    mask:
-      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
-      linear-gradient(to bottom, #000 10%, transparent 100%);
-    mask-composite: intersect;
-    opacity: 0.85;
   }
 
   /* 2. eclipse */
