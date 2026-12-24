@@ -1,0 +1,45 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout>
+  <div class="flex flex-col gap-3">
+    <h1 class="sr-only">404, page not found</h1>
+    <canvas data-not-found aria-hidden="true"></canvas>
+
+    <p class="text-bright m-0 text-center text-lg">this page has gone dark.</p>
+  </div>
+</Layout>
+
+<script>
+  import { mountNotFound } from "../scripts/not-found";
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-not-found]");
+  if (canvas) mountNotFound(canvas);
+</script>
+
+<style>
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.5;
+    image-rendering: pixelated;
+  }
+
+  /* The page's own glow goes out with the sun */
+  :global(.glow) {
+    animation: dusk 8s ease-in-out forwards;
+  }
+
+  @keyframes dusk {
+    to {
+      opacity: 0.25;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.glow) {
+      animation-duration: 1ms;
+    }
+  }
+</style>
