@@ -8,7 +8,7 @@ const links = [
 ].filter((link) => link.href !== pathname);
 ---
 
-<nav aria-label="the concept" class="flex items-end gap-2.5 text-sm font-normal">
+<nav aria-label="codex" class="flex items-end gap-2.5 text-sm font-normal">
   {links.map(({ href, label }) => (
     <a href={href} class="nav-link">
       <span class="reflection" data-text={label}>{label}</span>
