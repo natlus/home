@@ -1,0 +1,315 @@
+---
+import AccentStrip from "../../components/AccentStrip.astro";
+import Blood from "../../components/Blood.astro";
+import ConceptNav from "../../components/ConceptNav.astro";
+import Glow from "../../components/Glow.astro";
+import Heading from "../../components/Heading.astro";
+import Horizon from "../../components/Horizon.astro";
+import Logo from "../../components/Logo.astro";
+import NavLink from "../../components/nav-link";
+import OutLink from "../../components/OutLink.astro";
+import PixelArrow from "../../components/PixelArrow.astro";
+import PixelStage from "../../components/PixelStage.astro";
+import Sun from "../../components/Sun.astro";
+import Tag from "../../components/Tag.astro";
+import Tooltip from "../../components/Tooltip.astro";
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout>
+  <div class="pt-4">
+    <Heading as="h1" text="elements">
+      <ConceptNav />
+    </Heading>
+    <p class="text-muted mb-8 text-sm">
+      reusable components rendered live against the active accent.
+    </p>
+
+    <section class="mb-10">
+      <h2 class="text-base! font-bold">marks</h2>
+      <p class="text-muted mb-4 text-sm">
+        reusable emblems and dithered glyphs.
+      </p>
+
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <article class="component-card">
+          <PixelStage class="min-h-32 p-6">
+            <div class="waterline">
+              <Logo />
+            </div>
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">Logo</h3>
+            <span class="text-muted text-xs">afloat</span>
+          </div>
+          <p class="text-muted text-sm">
+            compact sun-and-afloat home link used in navigation chrome.
+          </p>
+        </article>
+
+        <article class="component-card">
+          <PixelStage class="min-h-32 p-6">
+            <Sun />
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">Sun</h3>
+            <span class="text-muted text-xs">bayer dither</span>
+          </div>
+          <p class="text-muted text-sm">
+            32×16 bayer-dithered rising sun svg in the active accent.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="text-base! font-bold">navigation &amp; controls</h2>
+      <p class="text-muted mb-4 text-sm">
+        hotkey links, external pointers, and interactive controls.
+      </p>
+
+      <div class="flex flex-col gap-6">
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <article class="component-card">
+            <PixelStage class="min-h-40 flex-col items-stretch justify-center gap-5 px-6 py-6">
+              <div class="flex items-end justify-between gap-4">
+                <span class="text-muted text-xs">default</span>
+                <div class="waterline">
+                  <NavLink href="/concept" shortcut="1" label="projects" />
+                </div>
+              </div>
+              <div class="flex items-end justify-between gap-4">
+                <span class="text-muted text-xs">current</span>
+                <div class="waterline">
+                  <NavLink href="/concept/elements" shortcut="2" label="the concept" current />
+                </div>
+              </div>
+              <div class="flex items-end justify-between gap-4">
+                <span class="text-muted text-xs">external</span>
+                <div class="waterline">
+                  <NavLink href="https://github.com/natlus" target="_blank" shortcut="3" label="github">
+                    <PixelArrow />
+                  </NavLink>
+                </div>
+              </div>
+            </PixelStage>
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="text-base! mb-0! font-bold">NavLink</h3>
+              <span class="text-muted text-xs">afloat · waterline</span>
+            </div>
+            <p class="text-muted text-sm">
+              keyboard-shortcut navigation link with afloat reflection states.
+            </p>
+          </article>
+
+          <article class="component-card">
+            <PixelStage class="min-h-40 p-6">
+              <OutLink href="https://github.com/natlus">github.com/natlus</OutLink>
+            </PixelStage>
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="text-base! mb-0! font-bold">OutLink</h3>
+              <span class="text-muted text-xs">waterline</span>
+            </div>
+            <p class="text-muted text-sm">
+              external link paired with a recessed pixel-arrow tile.
+            </p>
+          </article>
+        </div>
+
+        <article class="component-card">
+          <PixelStage class="min-h-32 px-6 pt-12 pb-6">
+            <div class="waterline flex w-full max-w-xs justify-center">
+              <AccentStrip />
+            </div>
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">AccentStrip</h3>
+            <span class="text-muted text-xs">waterline</span>
+          </div>
+          <p class="text-muted text-sm">
+            interactive 10-band accent switcher with tooltip readouts and waterline reflection.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="text-base! font-bold">typography &amp; inline</h2>
+      <p class="text-muted mb-4 text-sm">
+        headings, tags, tooltips, micro-icons, and inline text treatments.
+      </p>
+
+      <div class="flex flex-col gap-6">
+        <article class="component-card">
+          <PixelStage class="px-6 pt-8 pb-2">
+            <div class="w-full">
+              <Heading as="h2" text="section heading">
+                <span class="text-muted text-xs font-normal">trailing slot</span>
+              </Heading>
+            </div>
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">Heading</h3>
+            <span class="text-muted text-xs">afloat</span>
+          </div>
+          <p class="text-muted text-sm">
+            afloat waterline heading supporting h1/h2 and an optional right-aligned slot.
+          </p>
+        </article>
+
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <article class="component-card">
+            <PixelStage class="min-h-28 p-6">
+              <div class="waterline flex flex-wrap items-end justify-center gap-3">
+                <Tag>astro</Tag>
+                <Tag>typescript</Tag>
+                <Tag>dither</Tag>
+              </div>
+            </PixelStage>
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="text-base! mb-0! font-bold">Tag</h3>
+              <span class="text-muted text-xs">waterline</span>
+            </div>
+            <p class="text-muted text-sm">
+              waterline-reflected inline badge for labels and hotkeys.
+            </p>
+          </article>
+
+          <article class="component-card">
+            <PixelStage class="min-h-28 px-6 pt-14 pb-5">
+              <div class="flex items-center gap-8">
+                <button
+                  type="button"
+                  aria-describedby="elements-tip-open"
+                  class="relative border border-border px-2.5 py-1 text-xs text-bright"
+                >
+                  open
+                  <Tooltip id="elements-tip-open" open>
+                    <span class="font-bold">waterline</span>
+                    <span class="text-muted">active</span>
+                  </Tooltip>
+                </button>
+                <button
+                  type="button"
+                  aria-describedby="elements-tip-hover"
+                  class="relative cursor-pointer border border-border px-2.5 py-1 text-xs text-muted hover:text-bright"
+                >
+                  hover me
+                  <Tooltip id="elements-tip-hover">
+                    <span class="font-bold">tooltip</span>
+                    <span class="text-muted">on hover</span>
+                  </Tooltip>
+                </button>
+              </div>
+            </PixelStage>
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="text-base! mb-0! font-bold">Tooltip</h3>
+              <span class="text-muted text-xs">waterline</span>
+            </div>
+            <p class="text-muted text-sm">
+              floating readout with a dithered waterline reflection beneath its bottom edge.
+            </p>
+          </article>
+
+          <article class="component-card">
+            <PixelStage class="min-h-28 p-6">
+              <div class="flex items-center gap-6 text-accent">
+                <PixelArrow />
+                <span class="scale-200 inline-flex">
+                  <PixelArrow />
+                </span>
+                <span class="scale-300 inline-flex">
+                  <PixelArrow />
+                </span>
+              </div>
+            </PixelStage>
+            <h3 class="text-base! mb-0! font-bold">PixelArrow</h3>
+            <p class="text-muted text-sm">
+              7×7 crisp-edged north-east arrow shown at 1×, 2×, and 3×.
+            </p>
+          </article>
+
+          <article class="component-card">
+            <PixelStage class="min-h-28 p-6">
+              <p class="text-sm">
+                written in <Blood>blood</Blood>
+              </p>
+            </PixelStage>
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="text-base! mb-0! font-bold">Blood</h3>
+              <span class="text-muted text-xs">blood</span>
+            </div>
+            <p class="text-muted text-sm">
+              inline red text with animated dither-masked dripping stems.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-base! font-bold">atmosphere &amp; dividers</h2>
+      <p class="text-muted mb-4 text-sm">
+        ambient dither fields and horizon rules.
+      </p>
+
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <article class="component-card">
+          <PixelStage class="min-h-36 flex-col gap-5 px-6 py-6">
+            <div class="row flex w-full items-center gap-3 text-xs">
+              <span class="text-muted">hover</span>
+              <Horizon />
+              <span class="text-muted">sun rises</span>
+            </div>
+            <div class="row flex w-full items-center gap-3 text-xs">
+              <span class="text-bright">up</span>
+              <Horizon up />
+              <span class="text-muted">always risen</span>
+            </div>
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">Horizon</h3>
+            <span class="text-muted text-xs">horizon</span>
+          </div>
+          <p class="text-muted text-sm">
+            1px rule with a dithered sun that rises on row hover or when fixed up.
+          </p>
+        </article>
+
+        <article class="component-card">
+          <PixelStage class="glow-stage min-h-36 p-6">
+            <Glow />
+            <span class="text-muted relative z-10 text-xs">
+              bottom-anchored dithered ambient field
+            </span>
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">Glow</h3>
+            <span class="text-muted text-xs">bayer dither</span>
+          </div>
+          <p class="text-muted text-sm">
+            fixed bayer-dithered accent mist that thins upward from the bottom edge.
+          </p>
+        </article>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .component-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Containing block so Glow's position: fixed renders inside the preview card */
+  :global(.glow-stage) {
+    transform: translateZ(0);
+    isolation: isolate;
+  }
+
+  :global(.glow-stage .glow) {
+    z-index: 0;
+  }
+</style>
