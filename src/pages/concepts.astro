@@ -1,0 +1,182 @@
+---
+import Heading from "../components/Heading.astro";
+import Layout from "../layouts/Layout.astro";
+import type { SceneName } from "../scripts/eclipse";
+
+interface Concept {
+  scene: SceneName;
+  name: string;
+  text: string;
+  // Canvas sizes in dots. Large is drawn with 2px dots, small with 1px dots.
+  large: [number, number];
+  small: [number, number];
+}
+
+const toggles: Concept[] = [
+  {
+    scene: "transit",
+    name: "transit",
+    text: "the moon slides over the sun, then out the other side.",
+    large: [56, 56],
+    small: [32, 32],
+  },
+  {
+    scene: "tide",
+    name: "tide",
+    text: "the sun sets and comes back up eclipsed.",
+    large: [56, 56],
+    small: [32, 32],
+  },
+  {
+    scene: "slider",
+    name: "switch",
+    text: "the sun is the knob. the moon waits at the far end.",
+    large: [66, 34],
+    small: [48, 24],
+  },
+  {
+    scene: "burnout",
+    name: "burnout",
+    text: "burns from the middle until only the corona is left.",
+    large: [56, 56],
+    small: [32, 32],
+  },
+];
+
+const loaders: Concept[] = [
+  {
+    scene: "orbit",
+    name: "orbit",
+    text: "the bright edge runs around the moon.",
+    large: [56, 56],
+    small: [24, 24],
+  },
+  {
+    scene: "flicker",
+    name: "corona",
+    text: "totality, with the corona licking outwards.",
+    large: [56, 56],
+    small: [24, 24],
+  },
+  {
+    scene: "cycle",
+    name: "cycle",
+    text: "sun, eclipse, sun, for as long as it takes.",
+    large: [56, 56],
+    small: [24, 24],
+  },
+  {
+    scene: "phases",
+    name: "phases",
+    text: "three loading dots, but they're five suns.",
+    large: [70, 14],
+    small: [50, 10],
+  },
+];
+---
+
+<Layout>
+  <div class="pt-4">
+    <Heading as="h1" text="concepts" />
+
+    <section class="mb-8">
+      <h2 class="text-base! font-bold">dark mode toggle</h2>
+      <p class="text-muted mb-4">
+        click them. they don't change the theme yet.
+      </p>
+      <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
+        {toggles.map(({ scene, name, text, large, small }) => (
+          <div data-toggle data-scene={scene}>
+            <div class="stage">
+              <button
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label={`dark mode, ${name}`}
+              >
+                <canvas
+                  width={large[0]}
+                  height={large[1]}
+                  style={{ width: `${large[0] * 2}px` }}
+                />
+              </button>
+            </div>
+            <div class="sample">
+              <button
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label={`dark mode, ${name}, small`}
+              >
+                <canvas width={small[0]} height={small[1]} />
+              </button>
+            </div>
+            <h3 class="text-base! font-bold">{name}</h3>
+            <p class="text-sm">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-base! font-bold">loading indicator</h2>
+      <p class="text-muted mb-4">big for a page, small for a line of text.</p>
+      <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
+        {loaders.map(({ scene, name, text, large, small }) => (
+          <div data-loader data-scene={scene}>
+            <div class="stage">
+              <canvas
+                width={large[0]}
+                height={large[1]}
+                style={{ width: `${large[0] * 2}px` }}
+                aria-hidden="true"
+              />
+            </div>
+            <div class="sample text-muted text-sm">
+              <canvas width={small[0]} height={small[1]} aria-hidden="true" />
+              loading
+            </div>
+            <h3 class="text-base! font-bold">{name}</h3>
+            <p class="text-sm">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  import { mountLoader, mountToggle } from "../scripts/eclipse";
+
+  document
+    .querySelectorAll<HTMLElement>("[data-toggle]")
+    .forEach((root) => mountToggle(root));
+  document
+    .querySelectorAll<HTMLElement>("[data-loader]")
+    .forEach((root) => mountLoader(root));
+</script>
+
+<style>
+  canvas {
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  .stage {
+    display: flex;
+    align-items: center;
+    height: 128px;
+  }
+
+  .sample {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    margin-bottom: 8px;
+  }
+</style>

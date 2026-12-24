@@ -32,7 +32,7 @@ export const BAYER = (() => {
 // With a depth, a ripple is a ring around that point. Without, it crosses all the water.
 type Ripple = { x: number; depth?: number; start: number };
 
-function readColor(name: string) {
+export function readColor(name: string) {
   const ctx = document.createElement("canvas").getContext("2d")!;
   ctx.fillStyle = getComputedStyle(document.documentElement)
     .getPropertyValue(name)
