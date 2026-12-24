@@ -1,5 +1,6 @@
 ---
 import ConceptNav from "../components/ConceptNav.astro";
+import DesyncText from "../components/DesyncText.astro";
 import Heading from "../components/Heading.astro";
 import Horizon from "../components/Horizon.astro";
 import PixelStage from "../components/PixelStage.astro";
@@ -23,7 +24,7 @@ const styles = [
     id: "desync",
     name: "desync",
     rule: "dead-channel surface: scanlines, slices that tear at shifting heights, and a ghost of fallout. never quite realigns.",
-    usedIn: "badge, tooltip",
+    usedIn: "badge, tooltip, codex intro",
   },
   {
     id: "specimen",
@@ -74,8 +75,8 @@ const primitives = [
       <ConceptNav />
     </Heading>
     <p class="text-muted mb-8 text-sm">
-      a pixel-grid palette of the shared visual treatments used across the
-      concept.
+      a pixel-grid palette of the shared visual treatments used across{" "}
+      <span class="intro-desync desync"><DesyncText text="the concept" /></span>.
     </p>
 
     <section class="mb-10">
@@ -198,6 +199,15 @@ const primitives = [
 </Layout>
 
 <style>
+  .intro-desync {
+    display: inline-block;
+    /* Tucks the full stop in, which has space of its own around it */
+    margin-right: -3px;
+    padding-inline: 2px;
+    color: var(--ns-accent);
+    font-weight: 700;
+  }
+
   .swatch-card {
     display: flex;
     flex-direction: column;
