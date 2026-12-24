@@ -56,12 +56,26 @@ function isFlare(distance: number, angle: number, center = FLARE_ANGLE) {
   return distance < 1.2 && Math.cos(angle - center) > 0.55;
 }
 
-function eclipse(x: number, y: number, threshold: number) {
-  const distance = Math.hypot(x, y);
-  const angle = Math.atan2(y, x);
-  if (distance < 1) return NONE;
-  if (isFlare(distance, angle)) return HOT;
-  return dither(corona(distance, angle), threshold);
+function flare(
+  distance: number,
+  angle: number,
+  center = FLARE_ANGLE,
+  strength = 1,
+) {
+  const radial = clamp(1 - (distance - 1) / 0.18);
+  const angular = clamp((Math.cos(angle - center) - 0.65) / 0.35);
+  return radial * angular * strength;
+}
+
+function moon(x: number, y: number, threshold: number) {
+  const r2 = x * x + y * y;
+  if (r2 >= 1) return NONE;
+  const z = Math.sqrt(1 - r2);
+  // Sunlight from the upper-right, slightly behind the moon (waxing crescent)
+  const lit = x * 0.85 - y * 0.35 - z * 0.39;
+  if (lit > 0) return dither(clamp(lit * 1.6), threshold, HOT);
+  // Faint earthshine on the unlit lunar disc
+  return dither(0.14, threshold, FAINT);
 }
 
 // The moon crosses the sun, and carries on out the other side
@@ -74,14 +88,15 @@ const transit: Draw = ({ x, y, threshold }, phase) => {
   const distance = Math.hypot(x, y);
   const angle = Math.atan2(y, x);
   const totality = clamp(1 - Math.abs(away) / 0.6);
-  if (totality > 0.4 && isFlare(distance, angle)) return HOT;
+  const glow = ease(clamp((totality - 0.3) / 0.7)) * 0.75;
+  if (flare(distance, angle, FLARE_ANGLE, glow) > threshold) return HOT;
   return dither(
     mix(sunlight(distance), corona(distance, angle), totality),
     threshold,
   );
 };
 
-// The sun sets, and comes back up eclipsed
+// The sun sets, and the moon rises
 const tide: Draw = ({ x, y, cell, threshold }, phase, seconds) => {
   const depth = y - HORIZON;
   if (Math.abs(depth) <= cell / 2) return FAINT;
@@ -92,7 +107,7 @@ const tide: Draw = ({ x, y, cell, threshold }, phase, seconds) => {
   const body = (bx: number, by: number, limit: number) =>
     dark < 0.5
       ? dither(sunlight(Math.hypot(bx, by)), limit)
-      : eclipse(bx, by, limit);
+      : moon(bx, by, limit);
 
   if (depth < 0) return body(x, y - center, threshold);
   if (threshold > 0.6 - depth * 0.35) return NONE;
@@ -140,13 +155,27 @@ const burnout: Draw = ({ x, y, threshold }, phase) => {
 };
 
 // The bright edge runs around the moon with the corona trailing behind it
-const orbit: Draw = ({ x, y, threshold }, _phase, seconds) => {
+const orbit: Draw = ({ x, y, cell, threshold }, _phase, seconds) => {
   const distance = Math.hypot(x, y);
   if (distance < 1) return NONE;
   const angle = Math.atan2(y, x);
-  const turn = (seconds * 0.6 - angle / (Math.PI * 2) + 10) % 1;
-  if (distance < 1.2 && turn < 0.14) return HOT;
-  return dither(corona(distance, angle) * (1 - turn) ** 1.2, threshold);
+  const turn = (seconds * 0.55 - angle / (Math.PI * 2) + 10) % 1;
+
+  // Smooth leading edge and long trailing decay (no hard seam at turn = 0)
+  const trail = turn > 0.9 ? ease((turn - 0.9) / 0.1) : (1 - turn / 0.9) ** 1.6;
+
+  // Soft, dithered bright highlight along the lunar limb
+  const headRadial = clamp(1 - (distance - 1) / (0.18 + cell * 0.8));
+  const headAngular =
+    turn > 0.92 ? ease((turn - 0.92) / 0.08) : ease(clamp(1 - turn / 0.18));
+  if (headRadial * headAngular * 0.85 > threshold) return HOT;
+
+  // Ambient inner corona that swells as the bright edge sweeps past
+  const reach = 0.25 + 0.38 * trail;
+  return dither(
+    corona(distance, angle, reach) * (0.14 + 0.86 * trail),
+    threshold,
+  );
 };
 
 // Totality, with the corona licking outwards
@@ -169,18 +198,35 @@ const flicker: Draw = ({ x, y, cell, threshold }, _phase, seconds) => {
   );
 };
 
-// Five small suns, eclipsed one after the other
+// Five small suns progressing through the phases of a solar eclipse
 const phases: Draw = ({ x, y, threshold }, _phase, seconds) => {
-  const spacing = 2.6;
-  const index = Math.round(x / spacing);
+  const spacing = 2.9;
+  const index = Math.max(-2, Math.min(2, Math.round(x / spacing)));
   const localX = x - index * spacing;
-  if (Math.hypot(localX, y) > 1.05) return NONE;
-  const cycle = (((seconds * 0.55 - index * 0.12) % 1) + 1) % 1;
-  const away = (1 - clamp(cycle / 0.7) * 2) * 2.1;
-  if (Math.hypot(localX - away, y) < 1) {
-    return dither(0.3, threshold, FAINT);
-  }
-  return INK;
+  const distance = Math.hypot(localX, y);
+  if (distance > 1.48) return NONE;
+
+  const cycle = (((seconds * 0.45 - index * 0.14) % 1) + 1) % 1;
+  // Constant-velocity transit across the sun, with a brief pause as full sun
+  const away = (1 - clamp(cycle / 0.78) * 2) * MOON_REST;
+  const moonX = Math.cos(MOON_ANGLE) * away;
+  const moonY = Math.sin(MOON_ANGLE) * away;
+  const moonDist = Math.hypot(localX - moonX, y - moonY);
+  if (moonDist < 1) return NONE;
+
+  const angle = Math.atan2(y, localX);
+  const totality = clamp(1 - Math.abs(away) / 0.55);
+
+  // Diamond ring at 2nd and 3rd contact, on the limb opposite the moon's offset
+  const contact = Math.abs(away);
+  const ring = ease(clamp(1 - Math.abs(contact - 0.25) / 0.25)) * 0.75;
+  const ringAngle = MOON_ANGLE + (away > 0 ? Math.PI : 0);
+  if (flare(distance, angle, ringAngle, ring) > threshold) return HOT;
+
+  return dither(
+    mix(sunlight(distance), corona(distance, angle, 0.35), totality),
+    threshold,
+  );
 };
 
 // Rests on every sun and every eclipse before moving on
@@ -197,7 +243,7 @@ const scenes = {
   orbit: { draw: orbit, phase: () => 1, still: 0.2 },
   flicker: { draw: flicker, phase: () => 1, still: 0.4, radius: 0.28 },
   cycle: { draw: transit, phase: pausing(0.8), still: 1.25 },
-  phases: { draw: phases, phase: () => 1, still: 0.6, radius: 0.38 },
+  phases: { draw: phases, phase: () => 1, still: 0.85, radius: 0.33 },
 } satisfies Record<string, Scene>;
 
 export type SceneName = keyof typeof scenes;
