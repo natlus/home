@@ -1,0 +1,50 @@
+---
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const layers = ["ghost", "top", "middle", "bottom"];
+---
+
+<span class="desync-text">
+  <span class="desync-source">{text}</span>
+  {layers.map((layer) => (
+    <span class={`desync-layer desync-${layer}`} data-text={text} aria-hidden="true" />
+  ))}
+</span>
+
+<style>
+  .desync-text {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* Keeps the size and the accessible text, the layers do the drawing */
+  .desync-source {
+    opacity: 0;
+  }
+
+  /* 18px tall, which is what the cuts in the desync timeline are measured for */
+  .desync-layer {
+    position: absolute;
+    inset: calc(50% - 9px) 0 auto;
+    height: 18px;
+    line-height: 18px;
+    pointer-events: none;
+  }
+
+  /* Text has to stay readable, so it lines up at full strength between glitches */
+  :global(.desync:has(.desync-text)) {
+    --rest-x: 0px;
+  }
+
+  .desync-layer:not(.desync-ghost) {
+    opacity: 1;
+  }
+
+  .desync-layer::before {
+    content: attr(data-text);
+  }
+</style>

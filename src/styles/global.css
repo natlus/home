@@ -242,3 +242,130 @@ button:focus-visible::before {
   opacity: 0.75;
   pointer-events: none;
 }
+
+/* A dead channel: scanlines, and slices that never quite realign. One timeline
+   on the frame moves the cuts, the slices and their ghost of fallout together. */
+.desync {
+  /* How far the middle slice sits out of line between glitches */
+  --rest-x: 1px;
+  --cut-a: 7px;
+  --cut-b: 11px;
+  --top-x: 0px;
+  --middle-x: var(--rest-x);
+  --bottom-x: 0px;
+  --ghost-x: 0px;
+  --ghost: 0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      color-mix(in srgb, var(--ns-fg-bright) 7%, transparent) 2px 3px
+    ),
+    var(--ns-bg-recessed);
+  animation: desync 4.2s steps(1) infinite;
+}
+
+.desync-ghost {
+  mask: conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px;
+  opacity: var(--ghost);
+  transform: translateX(var(--ghost-x));
+}
+
+.desync-top {
+  clip-path: inset(0 0 calc(100% - var(--cut-a)) 0);
+  transform: translateX(var(--top-x));
+}
+
+.desync-middle {
+  clip-path: inset(var(--cut-a) 0 calc(100% - var(--cut-b)) 0);
+  opacity: 0.85;
+  transform: translateX(var(--middle-x));
+}
+
+.desync-bottom {
+  clip-path: inset(var(--cut-b) 0 0 0);
+  opacity: 0.7;
+  transform: translateX(var(--bottom-x));
+}
+
+@keyframes desync {
+  0%,
+  36%,
+  84%,
+  100% {
+    --cut-a: 7px;
+    --cut-b: 11px;
+    --top-x: 0px;
+    --middle-x: var(--rest-x);
+    --bottom-x: 0px;
+    --ghost-x: 0px;
+    --ghost: 0;
+    opacity: 1;
+  }
+  34% {
+    --cut-a: 5px;
+    --cut-b: 9px;
+    --top-x: 0px;
+    --middle-x: -2px;
+    --bottom-x: 0px;
+    --ghost-x: 0px;
+    --ghost: 0;
+    opacity: 1;
+  }
+  74% {
+    --cut-a: 5px;
+    --cut-b: 12px;
+    --top-x: -2px;
+    --middle-x: 4px;
+    --bottom-x: 0px;
+    --ghost-x: -4px;
+    --ghost: 0.4;
+    opacity: 1;
+  }
+  76% {
+    --cut-a: 8px;
+    --cut-b: 11px;
+    --top-x: 3px;
+    --middle-x: -5px;
+    --bottom-x: 1px;
+    --ghost-x: 5px;
+    --ghost: 0.5;
+    opacity: 1;
+  }
+  78% {
+    --cut-a: 4px;
+    --cut-b: 12px;
+    --top-x: -4px;
+    --middle-x: 2px;
+    --bottom-x: -2px;
+    --ghost-x: -5px;
+    --ghost: 0.5;
+    opacity: 0.6;
+  }
+  80% {
+    --cut-a: 7px;
+    --cut-b: 13px;
+    --top-x: 1px;
+    --middle-x: -3px;
+    --bottom-x: 4px;
+    --ghost-x: 4px;
+    --ghost: 0.4;
+    opacity: 1;
+  }
+  82% {
+    --cut-a: 9px;
+    --cut-b: 12px;
+    --top-x: 0px;
+    --middle-x: 3px;
+    --bottom-x: -1px;
+    --ghost-x: -3px;
+    --ghost: 0.3;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desync {
+    animation: none;
+  }
+}

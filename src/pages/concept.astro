@@ -19,9 +19,9 @@ const styles = [
     usedIn: "badge, tooltip",
   },
   {
-    id: "faultline",
-    name: "faultline",
-    rule: "dead-channel surface: scanlines, horizontal tear, and a nervous flicker.",
+    id: "desync",
+    name: "desync",
+    rule: "dead-channel surface: scanlines, slices that tear at shifting heights, and a ghost of fallout. never quite realigns.",
     usedIn: "badge, tooltip",
   },
   {
@@ -95,10 +95,12 @@ const primitives = [
                   <div class="demo-eclipse-core" />
                 </div>
               )}
-              {id === "faultline" && (
-                <div class="demo-faultline">
-                  <div class="demo-faultline-top" />
-                  <div class="demo-faultline-bottom" />
+              {id === "desync" && (
+                <div class="demo-desync desync">
+                  <div class="desync-ghost" />
+                  <div class="desync-top" />
+                  <div class="desync-middle" />
+                  <div class="desync-bottom" />
                 </div>
               )}
               {id === "specimen" && (
@@ -252,87 +254,18 @@ const primitives = [
     }
   }
 
-  /* 3. faultline */
-  .demo-faultline {
+  /* 3. desync */
+  .demo-desync {
     position: relative;
     width: 84px;
     height: 32px;
     border: 1px solid var(--ns-accent);
-    background:
-      repeating-linear-gradient(
-        to bottom,
-        transparent 0 2px,
-        color-mix(in srgb, var(--ns-fg-bright) 7%, transparent) 2px 3px
-      ),
-      var(--ns-bg-recessed);
-    animation: codex-flicker 4.6s steps(1) infinite;
   }
 
-  .demo-faultline-top,
-  .demo-faultline-bottom {
+  .demo-desync > * {
     position: absolute;
     inset: 6px 10px;
     background: var(--ns-accent);
-  }
-
-  .demo-faultline-top {
-    clip-path: inset(0 0 54% 0);
-    animation: codex-tear-top 3.6s steps(1) infinite;
-  }
-
-  .demo-faultline-bottom {
-    clip-path: inset(48% 0 0 0);
-    opacity: 0.7;
-    animation: codex-tear-bottom 3.6s steps(1) infinite;
-  }
-
-  @keyframes codex-flicker {
-    0%,
-    88%,
-    92%,
-    100% {
-      opacity: 1;
-    }
-    89%,
-    91% {
-      opacity: 0.25;
-    }
-  }
-
-  @keyframes codex-tear-top {
-    0%,
-    78%,
-    84%,
-    100% {
-      transform: translateX(0);
-    }
-    79% {
-      transform: translateX(-4px);
-    }
-    81% {
-      transform: translateX(3px);
-    }
-    83% {
-      transform: translateX(-1px);
-    }
-  }
-
-  @keyframes codex-tear-bottom {
-    0%,
-    78%,
-    84%,
-    100% {
-      transform: translateX(0);
-    }
-    79% {
-      transform: translateX(4px);
-    }
-    81% {
-      transform: translateX(-3px);
-    }
-    83% {
-      transform: translateX(1px);
-    }
   }
 
   /* 4. specimen */

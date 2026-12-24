@@ -1,6 +1,7 @@
 ---
 import Blood from "../../components/Blood.astro";
 import ConceptNav from "../../components/ConceptNav.astro";
+import DesyncText from "../../components/DesyncText.astro";
 import Heading from "../../components/Heading.astro";
 import Tag from "../../components/Tag.astro";
 import { accents } from "../../data/accents";
@@ -476,14 +477,16 @@ const smolderSmoke = [
 
         <div>
           <div class="badge-stage">
-            <span class="badge badge-faultline" data-text="breach">breach</span>
-            <span class="badge badge-faultline badge-muted" data-text="lost">
-              lost
+            <span class="badge badge-desync desync">
+              <DesyncText text="breach" />
+            </span>
+            <span class="badge badge-desync desync badge-muted">
+              <DesyncText text="lost" />
             </span>
           </div>
-          <h3 class="text-base! font-bold">faultline</h3>
+          <h3 class="text-base! font-bold">desync</h3>
           <p class="text-sm">
-            a failing warning light. splits along a scanline when you look.
+            a failing warning light. its slices slip, then snap back into line.
           </p>
         </div>
       </div>
@@ -702,24 +705,23 @@ const smolderSmoke = [
               <button
                 type="button"
                 class="tt-trigger"
-                aria-describedby="tt-faultline"
+                aria-describedby="tt-desync"
               >
                 ch. 00
               </button>
               <span
-                id="tt-faultline"
+                id="tt-desync"
                 role="tooltip"
-                class="tt-box tt-faultline"
-                data-text="signal lost 14 hours ago."
+                class="tt-box tt-desync desync"
               >
-                signal lost 14 hours ago.
+                <DesyncText text="signal lost 14 hours ago." />
               </span>
             </span>
           </div>
-          <h3 class="text-base! font-bold">faultline</h3>
+          <h3 class="text-base! font-bold">desync</h3>
           <p class="text-sm">
-            catches like a dead channel. scanlines, a nervous flicker, and a
-            failing frame.
+            catches like a dead channel, then keeps slipping out of line over its
+            own ghost.
           </p>
         </div>
       </div>
@@ -1253,97 +1255,16 @@ const smolderSmoke = [
     }
   }
 
-  /* Failing warning light: splits along a horizontal scanline tear */
-  .badge-faultline {
+  /* Failing warning light: slices slip, then snap back into line */
+  .badge-desync {
     color: var(--badge);
-    background: var(--ns-bg-recessed);
-    border: 1px solid var(--ns-fg-faint);
-    overflow: visible;
-    animation: faultline-flicker 5s steps(1) infinite;
-  }
-
-  .badge-faultline::before,
-  .badge-faultline::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: -1px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 6px;
-    background: var(--ns-bg-recessed);
     border: 1px solid var(--badge);
-    pointer-events: none;
-  }
-
-  .badge-faultline::before {
-    color: var(--ns-fg-bright);
-    clip-path: inset(0 0 52% 0);
-    animation: faultline-top 3.6s steps(1) infinite;
-  }
-
-  .badge-faultline::after {
-    color: var(--badge);
-    clip-path: inset(48% 0 0 0);
-    animation: faultline-bottom 3.6s steps(1) infinite;
-  }
-
-  @keyframes faultline-flicker {
-    0%,
-    88%,
-    92%,
-    100% {
-      opacity: 1;
-    }
-    89%,
-    91% {
-      opacity: 0.25;
-    }
-  }
-
-  @keyframes faultline-top {
-    0%,
-    78%,
-    84%,
-    100% {
-      transform: translateX(0);
-    }
-    79% {
-      transform: translateX(-3px);
-    }
-    81% {
-      transform: translateX(2px);
-    }
-    83% {
-      transform: translateX(-1px);
-    }
-  }
-
-  @keyframes faultline-bottom {
-    0%,
-    78%,
-    84%,
-    100% {
-      transform: translateX(0);
-    }
-    79% {
-      transform: translateX(3px);
-    }
-    81% {
-      transform: translateX(-2px);
-    }
-    83% {
-      transform: translateX(1px);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .badge-bleed::after,
     .badge-eclipse::before,
-    .badge-eclipse::after,
-    .badge-faultline,
-    .badge-faultline::before,
-    .badge-faultline::after {
+    .badge-eclipse::after {
       animation: none;
     }
   }
@@ -1729,26 +1650,20 @@ const smolderSmoke = [
     pointer-events: none;
   }
 
-  /* 4. faultline: dead-channel flicker with scanlines */
-  .tt-faultline {
+  /* 4. desync: catches like a dead channel, then keeps slipping */
+  .tt-desync {
     color: var(--ns-accent);
     border: 1px solid var(--ns-accent);
-    background:
-      repeating-linear-gradient(
-        to bottom,
-        transparent 0 2px,
-        color-mix(in srgb, var(--ns-fg-bright) 5%, transparent) 2px 3px
-      ),
-      var(--ns-bg-recessed);
     transform: translate(-50%, 0);
     transition: none;
+    animation: none;
   }
 
-  .tt-anchor:hover .tt-faultline,
-  .tt-anchor:focus-within .tt-faultline {
+  .tt-anchor:hover .tt-desync,
+  .tt-anchor:focus-within .tt-desync {
     animation:
       tt-catch 260ms steps(1) forwards,
-      faultline-flicker 4.4s steps(1) 260ms infinite;
+      desync 4.2s steps(1) 260ms infinite;
   }
 
   @keyframes tt-catch {
@@ -1782,8 +1697,8 @@ const smolderSmoke = [
 
     .tt-specimen-dot,
     .tt-eclipse::before,
-    .tt-anchor:hover .tt-faultline,
-    .tt-anchor:focus-within .tt-faultline {
+    .tt-anchor:hover .tt-desync,
+    .tt-anchor:focus-within .tt-desync {
       animation: none;
     }
   }
