@@ -150,18 +150,21 @@ const orbit: Draw = ({ x, y, threshold }, _phase, seconds) => {
 };
 
 // Totality, with the corona licking outwards
-const flicker: Draw = ({ x, y, threshold }, _phase, seconds) => {
+const flicker: Draw = ({ x, y, cell, threshold }, _phase, seconds) => {
   const distance = Math.hypot(x, y);
   if (distance < 1) return NONE;
   const angle = Math.atan2(y, x);
   const reach =
     0.38 +
-    0.16 * Math.sin(angle * 3 + seconds * 2.2) +
-    0.12 * Math.sin(angle * 5 - seconds * 3.1) +
-    0.08 * Math.sin(seconds * 2.6);
-  if (distance < 1.12) return reach > 0.5 ? HOT : INK;
+    0.16 * Math.sin(angle * 3 + seconds * 2.8) +
+    0.12 * Math.sin(angle * 5 - seconds * 4) +
+    0.08 * Math.sin(seconds * 3.4);
+  // Small sizes have few dots to spare, so the ring and flares get more solid
+  const ring = 1 + Math.max(0.12, cell * 1.2);
+  if (distance < ring) return reach > 0.5 ? HOT : INK;
+  const solid = 1 + cell * 4;
   return dither(
-    clamp(1 - (distance - 1.05) / Math.max(0.08, reach)),
+    solid * (1 - (distance - 1.05) / Math.max(0.08, reach * 1.2)),
     threshold,
   );
 };
@@ -192,7 +195,7 @@ const scenes = {
   slider: { draw: slider },
   burnout: { draw: burnout },
   orbit: { draw: orbit, phase: () => 1, still: 0.2 },
-  flicker: { draw: flicker, phase: () => 1, still: 0.4 },
+  flicker: { draw: flicker, phase: () => 1, still: 0.4, radius: 0.28 },
   cycle: { draw: transit, phase: pausing(0.8), still: 1.25 },
   phases: { draw: phases, phase: () => 1, still: 0.6, radius: 0.38 },
 } satisfies Record<string, Scene>;
