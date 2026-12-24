@@ -1,0 +1,98 @@
+---
+interface Props {
+  align?: "center" | "end";
+  open?: boolean;
+  color?: string;
+  id?: string;
+  "aria-hidden"?: boolean | "true" | "false";
+}
+
+const {
+  align = "center",
+  open = false,
+  color,
+  id,
+  "aria-hidden": ariaHidden,
+} = Astro.props;
+---
+
+<span
+  id={id}
+  role={ariaHidden ? undefined : "tooltip"}
+  aria-hidden={ariaHidden}
+  class:list={["tooltip", { "tooltip-end": align === "end", "tooltip-open": open }]}
+  style={color ? `--tooltip-color: ${color}` : undefined}
+>
+  <slot />
+</span>
+
+<style>
+  .tooltip {
+    --tip: var(--tooltip-color, var(--swatch, var(--ns-accent)));
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    z-index: 10;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    width: max-content;
+    padding: 4px 8px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--ns-fg-bright);
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+    border-bottom: 1px solid var(--tip);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 6px);
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease,
+      visibility 180ms ease;
+  }
+
+  .tooltip::after {
+    content: "";
+    position: absolute;
+    inset: calc(100% + 1px) 0 auto;
+    height: 14px;
+    background: var(--tip);
+    filter: url(#water);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(to bottom, #000 10%, transparent 100%);
+    mask-composite: intersect;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  .tooltip-open,
+  :global(:hover) > .tooltip,
+  :global(:focus-visible) > .tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+
+  .tooltip-end {
+    left: auto;
+    right: 0;
+    transform: translateY(6px);
+  }
+
+  .tooltip-end.tooltip-open,
+  :global(:hover) > .tooltip-end,
+  :global(:focus-visible) > .tooltip-end {
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tooltip {
+      transition: none;
+    }
+  }
+</style>
