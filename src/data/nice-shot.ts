@@ -80,13 +80,13 @@ export const samples = [
     minutes: «b u32» = «n 7»
 }
 
-«k pub fn» «f watch»(sun: «t Option»<«b str»>) -> «t Eclipse» {
+«k pub fn» «f watch»(sky: «t Sky») -> «t Eclipse» {
     «k let» limit = «n 42»
-    «k let» .«t Some»(name) = sun «k else» {
+    «k let» .«t Some»(sun) = sky.«f find»(«s "sun"») «k else» {
         «k return» «t Eclipse» { phase: .«t Partial» }
     }
 
-    «k let» minutes = «f cover»(name, limit)
+    «k let» minutes = sun.«f cover»(limit)
     «t Eclipse» { phase: .«t Total», minutes }
 }`,
   },
