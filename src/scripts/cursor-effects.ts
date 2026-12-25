@@ -556,7 +556,394 @@ function wither(): Effect {
   };
 }
 
-const effects = { lure, vigil, gaze, wither } satisfies Record<
+type Slice = {
+  // The rows it covers, counted up from the ground
+  from: number;
+  to: number;
+  // How far it's being torn from 0 to 1, and how far it has got
+  pull: number;
+  damage: number;
+  // Which way it slips and how far, from -1 to 1
+  roll: number;
+};
+
+type Light = Point & {
+  on: boolean;
+  // How close the cursor has to come, as a fraction of its reach
+  nerve: number;
+  // Seconds since the power failed, and how long it falters and stays dark
+  age: number;
+  falter: number;
+  dark: number;
+};
+
+type Shape = "slab" | "ribbed" | "stepped" | "spire";
+
+type Building = {
+  x: number;
+  wide: number;
+  tall: number;
+  shape: Shape;
+  far: boolean;
+  // How solid its walls are
+  shade: number;
+  columns: number;
+  slices: Slice[];
+  // Row by row from the ground up
+  lights: Light[];
+};
+
+// The skyline from left to right: x, width, height and shape. Only the
+// proportions matter, it's scaled to fit.
+const SKYLINE_WIDTH = 527;
+const SKYLINE_HEIGHT = 125;
+const FAR_BUILDINGS: [number, number, number, Shape][] = [
+  [64, 20, 47, "slab"],
+  [84, 15, 41, "slab"],
+  [99, 10, 28, "slab"],
+  [172, 28, 50, "slab"],
+  [219, 14, 43, "slab"],
+  [250, 22, 46, "slab"],
+  [270, 12, 60, "slab"],
+  [317, 12, 55, "stepped"],
+  [386, 20, 35, "slab"],
+  [406, 22, 28, "stepped"],
+  [435, 14, 38, "stepped"],
+  [478, 16, 24, "slab"],
+];
+const NEAR_BUILDINGS: [number, number, number, Shape][] = [
+  [0, 12, 39, "slab"],
+  [17, 7, 19, "slab"],
+  [25, 8, 30, "stepped"],
+  [36, 12, 21, "slab"],
+  [49, 8, 24, "slab"],
+  [59, 15, 20, "slab"],
+  [77, 18, 14, "slab"],
+  [107, 24, 48, "ribbed"],
+  [133, 21, 74, "slab"],
+  [155, 13, 45, "slab"],
+  [173, 26, 40, "stepped"],
+  [201, 17, 125, "spire"],
+  [230, 22, 117, "slab"],
+  [253, 16, 40, "slab"],
+  [270, 14, 30, "slab"],
+  [297, 22, 75, "slab"],
+  [320, 12, 28, "slab"],
+  [336, 49, 51, "ribbed"],
+  [391, 12, 22, "slab"],
+  [407, 19, 24, "stepped"],
+  [428, 8, 15, "slab"],
+  [461, 16, 45, "slab"],
+  [480, 11, 20, "slab"],
+  [494, 8, 30, "slab"],
+  [504, 8, 15, "slab"],
+  [515, 12, 39, "slab"],
+];
+
+// How many cells a building loses on each side, `up` rows from the ground
+function taper({ wide, tall, shape }: Building, up: number) {
+  if (shape === "stepped") {
+    return up > tall - 2 ? Math.floor(wide * 0.3) : up > tall - 4 ? 1 : 0;
+  }
+  if (shape === "spire") {
+    const above = (up / tall - 0.54) / 0.46;
+    if (above <= 0) return 0;
+    const half = (wide / 2) * 0.8 * (1 - above) ** 1.8;
+    return Math.min(Math.floor((wide - 1) / 2), Math.round(wide / 2 - half));
+  }
+  return 0;
+}
+
+// How far a point is from the line between two others
+function distanceToPath(point: Point, from: Point, to: Point) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const length = dx * dx + dy * dy;
+  const along = length
+    ? clamp(((point.x - from.x) * dx + (point.y - from.y) * dy) / length)
+    : 0;
+  return Math.hypot(
+    point.x - from.x - dx * along,
+    point.y - from.y - dy * along,
+  );
+}
+
+// A distant city on the water. Near the cursor it loses power and slips out of
+// line, and otherwise only the water moves.
+function outage(): Effect {
+  const HORIZON = 0.68;
+  const REACH = 18;
+  const SLIP = 2.4;
+  // How far the cursor travels before the signal tears somewhere else
+  const STRIDE = 9;
+  // Cells per second at which it tears all the way
+  const FULL_SPEED = 110;
+  const TEAR_SECONDS = 0.05;
+  const RECOVER_SECONDS = 1.4;
+  const RELIGHT_SECONDS = 1.6;
+  // Windows are single cells
+  const COLUMN = 2;
+  const ROW = 3;
+  // How much of the skyline a row of water covers
+  const SQUASH = 1.7;
+
+  let buildings: Building[] = [];
+  let last: Point | null = null;
+  let travel = 0;
+  let heading = 1;
+  // What was drawn above the waterline, for the water to reflect
+  let colors = new Uint8Array();
+  let alphas = new Float32Array();
+
+  function build(
+    x: number,
+    wide: number,
+    tall: number,
+    shape: Shape,
+    far: boolean,
+    seed: number,
+    horizon: number,
+  ): Building {
+    // Cut at the same rows in every building, so a tear runs straight across
+    const slices: Slice[] = [];
+    for (let from = 1; from <= tall;) {
+      const end = from + 2 + Math.floor(hash(7, from) * 5);
+      // Too little left over for a slice of its own
+      const to = end > tall - 3 ? tall : end;
+      slices.push({ from, to, pull: 0, damage: 0, roll: 0 });
+      from = to + 1;
+    }
+
+    const columns = Math.floor((wide - 1) / COLUMN);
+    const rows = Math.max(0, Math.floor((tall - 2) / ROW));
+    const busy = far ? 0.14 : mix(0.2, 0.5, hash(seed, 5));
+    const lights = Array.from({ length: rows * columns }, (_, i) => {
+      const key = seed + i * 0.37;
+      return {
+        x: x + 1 + (i % columns) * COLUMN,
+        y: horizon - 2 - Math.floor(i / columns) * ROW,
+        on: hash(key, 6) < busy,
+        nerve: mix(0.35, 1, hash(key, 7)),
+        age: Infinity,
+        falter: mix(0.6, 2.4, hash(key, 8)),
+        dark: mix(4, 12, hash(key, 9)),
+      };
+    });
+
+    const shade = far ? 0.3 : mix(0.4, 0.8, hash(seed, 4));
+    return { x, wide, tall, shape, far, shade, columns, slices, lights };
+  }
+
+  // Nothing here runs on time, so a cursor that holds still leaves it frozen
+  function strike(horizon: number, from: Point, to: Point, delta: number) {
+    const moved = Math.hypot(to.x - from.x, to.y - from.y);
+    const force = mix(0.3, 1, clamp(moved / delta / FULL_SPEED));
+    const stride = Math.floor(travel / STRIDE);
+    travel += moved;
+    const torn = Math.floor(travel / STRIDE) !== stride;
+    if (Math.abs(to.x - from.x) > 0.5) heading = Math.sign(to.x - from.x);
+
+    for (const { x, wide, slices, lights } of buildings) {
+      if (x > Math.max(from.x, to.x) + REACH) continue;
+      if (x + wide < Math.min(from.x, to.x) - REACH) continue;
+
+      for (const slice of slices) {
+        const middle = {
+          x: x + wide / 2,
+          y: horizon - (slice.from + slice.to) / 2,
+        };
+        const away = distanceToPath(middle, from, to) / (REACH + wide / 2);
+        if (away >= 1) continue;
+        slice.pull = Math.max(slice.pull, clamp((1 - away) * 1.6) * force);
+        if (!torn && slice.damage > 0.05) continue;
+        // Most slices are dragged along, some hold and some catch backwards
+        const kind = hash(slice.from, stride);
+        const drag = kind < 0.3 ? 0 : kind < 0.5 ? -0.6 : mix(0.6, 1, kind);
+        slice.roll = drag * heading;
+      }
+      for (const light of lights) {
+        if (distanceToPath(light, from, to) > REACH * light.nerve) continue;
+        // Holding still keeps it dark, and only a lit one can falter again
+        if (light.age > light.falter + light.dark + RELIGHT_SECONDS) {
+          light.age = 0;
+        } else if (light.age > light.falter) {
+          light.age = light.falter;
+        }
+      }
+    }
+  }
+
+  // How bright a light is, from 0 to 1
+  function power({ on, age, falter, dark }: Light, seed: number) {
+    if (!on) return 0;
+    const relit = (age - falter - dark) / RELIGHT_SECONDS;
+    if (relit >= 1) return 1;
+    if (age >= falter && relit < 0) return 0;
+    const dip = hash(Math.floor(age * 5), seed) < 0.4 ? 0.3 : 1;
+    return dip * (relit < 0 ? 1 - (age / falter) * 0.5 : mix(0.3, 1, relit));
+  }
+
+  return {
+    reset({ width, height }) {
+      const horizon = Math.round(height * HORIZON);
+      const span = Math.min(width * 0.84, height * 3.2);
+      const left = (width - span) / 2;
+      const across = span / SKYLINE_WIDTH;
+      const up = Math.min(horizon * 0.76, span * 0.27) / SKYLINE_HEIGHT;
+
+      last = null;
+      colors = new Uint8Array(width * (horizon + 1));
+      alphas = new Float32Array(width * (horizon + 1));
+      buildings = [FAR_BUILDINGS, NEAR_BUILDINGS].flatMap((layer, depth) =>
+        layer.map(([x, wide, tall, shape], i) => {
+          const start = Math.round(left + x * across);
+          const end = Math.round(left + (x + wide) * across);
+          // An odd width gives the spire a middle
+          const cells = Math.max(3, end - start);
+          return build(
+            start,
+            shape === "spire" ? cells | 1 : cells,
+            Math.max(3, Math.round(tall * up)),
+            shape,
+            depth === 0,
+            i + depth * 100 + 1,
+            horizon,
+          );
+        }),
+      );
+    },
+
+    step({ height, pointer }, _seconds, delta) {
+      for (const { slices, lights } of buildings) {
+        for (const slice of slices) {
+          slice.pull = Math.max(0, slice.pull - delta / RECOVER_SECONDS);
+          slice.damage +=
+            (slice.pull - slice.damage) * approach(delta, TEAR_SECONDS);
+        }
+        for (const light of lights) light.age += delta;
+      }
+
+      if (pointer.active) {
+        // Covers the whole way since the last frame, so fast sweeps leave no gaps
+        const horizon = Math.round(height * HORIZON);
+        strike(horizon, last ?? pointer, pointer, delta);
+        last = pointer;
+      } else {
+        last = null;
+      }
+    },
+
+    draw({ width, height }, seconds, put) {
+      const horizon = Math.round(height * HORIZON);
+      alphas.fill(0);
+
+      // An alpha of 0 hides what's behind it
+      function plot(x: number, up: number, color: number, alpha: number) {
+        if (x < 0 || x >= width) return;
+        colors[up * width + x] = color;
+        alphas[up * width + x] = alpha;
+      }
+
+      buildings.forEach((building, index) => {
+        const { x, wide, tall, shape, far, shade, columns } = building;
+
+        for (const { from, to, damage, roll } of building.slices) {
+          const slip = Math.round(roll * damage * SLIP);
+
+          for (let up = from; up <= to; up++) {
+            const trim = taper(building, up);
+            const row = (up - 2) / ROW;
+
+            for (let cell = trim; cell < wide - trim; cell++) {
+              const px = x + cell + slip;
+              const column = (cell - 1) / COLUMN;
+              const i = row * columns + column;
+              const light =
+                up < tall - 1 && column < columns && Number.isInteger(i)
+                  ? building.lights[i]
+                  : undefined;
+              const lit = light ? power(light, index * 31 + i) : 0;
+              if (lit) {
+                plot(px, up, INK, lit * (far ? 0.4 : 0.9));
+                continue;
+              }
+
+              const edge =
+                up === tall || cell === trim || cell === wide - trim - 1;
+              const rib = shape === "ribbed" && cell % 2 === 0;
+              const y = horizon - up;
+              const threshold = BAYER[(y % 8) * 8 + ((x + cell + 8) % 8)];
+              // Walls thin out into the haze over the water
+              const wall = shade * mix(0.45, 1, up / tall);
+              const shown = edge || rib || wall > threshold;
+              const scanline = damage > 0.2 && y % 3 === 0 ? 0.45 : 1;
+              const alpha = (far ? 0.4 : edge ? 0.95 : 0.7) * scanline;
+              plot(px, up, FAINT, shown ? alpha : 0);
+            }
+          }
+        }
+      });
+
+      // Each torn slice leaves a ghost of fallout on the side it left
+      for (const building of buildings) {
+        const { x, wide, far } = building;
+        if (far) continue;
+        for (const { from, to, damage, roll } of building.slices) {
+          const slip = Math.round(roll * damage * SLIP);
+          if (!slip) continue;
+          for (let up = from; up <= to; up++) {
+            const trim = taper(building, up);
+            const start = x + trim + slip;
+            const end = x + wide - trim + slip;
+            for (let px = start - slip * 3; px < end - slip * 3; px++) {
+              if ((px >= start && px < end) || (px + up) % 2) continue;
+              plot(px, up, INK, damage * 0.4);
+            }
+          }
+        }
+      }
+
+      for (let up = 1; up <= horizon; up++) {
+        for (let x = 0; x < width; x++) {
+          const alpha = alphas[up * width + x];
+          if (alpha) put(x, horizon - up, colors[up * width + x], alpha);
+        }
+      }
+      for (let x = 0; x < width; x++) put(x, horizon, LINE);
+
+      for (let y = horizon + 1; y < height; y++) {
+        const depth = y - horizon;
+        const shift =
+          Math.sin(depth * 0.55 - seconds * 1.1) * (0.4 + depth * 0.05);
+        const fade = 1 - depth / (height - horizon);
+
+        for (let x = 0; x < width; x++) {
+          const from = Math.round(x + shift);
+          if (from < 0 || from >= width) continue;
+          // Each column runs down the water by its own length
+          const run = mix(0.6, 1.5, hash(from, 11));
+          const up = Math.max(1, Math.round((depth * SQUASH) / run));
+          if (up > horizon) continue;
+
+          // Smeared, so it takes the brightest of a few rows
+          let color = FAINT;
+          let alpha = 0;
+          for (let near = up; near < up + 3 && near <= horizon; near++) {
+            const i = near * width + from;
+            if (alphas[i] > alpha && (colors[i] === INK || color !== INK)) {
+              color = colors[i];
+              alpha = alphas[i];
+            }
+          }
+          const threshold = BAYER[(y % 8) * 8 + (x % 8)];
+          if (alpha && fade * 0.85 > threshold) put(x, y, color, alpha * 0.65);
+        }
+      }
+    },
+  };
+}
+
+const effects = { lure, vigil, gaze, wither, outage } satisfies Record<
   string,
   () => Effect
 >;
