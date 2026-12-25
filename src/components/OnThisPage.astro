@@ -1,6 +1,4 @@
 ---
-import DesyncText from "./DesyncText.astro";
-
 interface Props {
   // Titles of the sections to link to, whose ids are the titles with dashes
   // for anything but letters and numbers
@@ -13,14 +11,19 @@ const { sections } = Astro.props;
 <aside class="on-this-page hidden xl:block">
   <nav aria-label="on this page" data-on-this-page>
     <ul class="relative isolate flex flex-col gap-1.5">
-      <li class="marker desync" data-marker aria-hidden="true" hidden />
+      <li class="marker" data-marker aria-hidden="true" hidden>
+        <span class="eclipse-coronas">
+          <span class="eclipse-corona" />
+        </span>
+        <span class="eclipse-core" />
+      </li>
       {sections.map((title) => (
         <li>
           <a
             href={`#${title.replace(/\W+/g, "-")}`}
             class="nav-link block w-fit text-sm"
           >
-            <DesyncText text={title} />
+            {title}
           </a>
         </li>
       ))}
@@ -54,16 +57,15 @@ const { sections } = Astro.props;
     padding-top: 28px;
   }
 
-  /* A dead channel that slides to the current link. The script sets its box,
-     and makes the link itself desync so its letters tear along. */
+  /* An eclipse that slides to the current link. The script sets its box, and
+     the rim sits 1px outside it. */
   .marker {
     position: absolute;
-    top: calc(var(--y) - 4px);
-    left: -8px;
+    top: calc(var(--y) - 3px);
+    left: -7px;
     z-index: -1;
-    width: calc(var(--width) + 16px);
-    height: calc(var(--height) + 8px);
-    border: 1px solid var(--ns-accent);
+    width: calc(var(--width) + 14px);
+    height: calc(var(--height) + 6px);
     pointer-events: none;
     transition:
       top 320ms ease,
@@ -74,27 +76,17 @@ const { sections } = Astro.props;
     display: none;
   }
 
-  /* Skips to the burst, 37 frames in, so it tears as it moves */
-  .marker,
-  a.desync {
-    animation-delay: calc(-37s / 12);
+  .marker :is(.eclipse-coronas, .eclipse-corona, .eclipse-core) {
+    inset: 0;
   }
 
   a {
     line-height: 18px;
   }
 
-  /* The marker draws the surface */
-  a.desync {
-    background: none;
-  }
-
-  a:not(.desync) :global(.desync-source) {
-    color: inherit;
-  }
-
-  a:not(.desync) :global(.desync-layer) {
-    display: none;
+  a[aria-current] {
+    color: var(--ns-fg-bright);
+    text-shadow: 0 0 6px var(--ns-accent);
   }
 
   @media (prefers-reduced-motion: reduce) {

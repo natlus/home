@@ -54,15 +54,8 @@ export function mountOnThisPage(nav: HTMLElement) {
     if (next === current) return;
 
     current?.link.removeAttribute("aria-current");
-    current?.link.classList.remove("desync");
     next.link.setAttribute("aria-current", "location");
-    next.link.classList.add("desync");
     current = next;
-
-    // Starts over with the link's, so the frame and the letters tear together
-    for (const animation of marker?.getAnimations() ?? []) {
-      if (animation instanceof CSSAnimation) animation.currentTime = 0;
-    }
   }
 
   function schedule() {
