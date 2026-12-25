@@ -1,7 +1,11 @@
 ---
-import Sun from "./Sun.astro";
-
 // Stand-ins for the kinds of tools the theme is for, not for any real one
+const steps = [
+  { name: "you", text: "why is it dark at noon?" },
+  { name: "read", text: "sky.ts" },
+  { name: "edit", text: "sky.ts", added: "+2", removed: "-1" },
+  { name: "test", text: "waiting for you", current: true },
+];
 const log = [
   { role: "success", mark: "✓", text: "birds stopped" },
   { role: "success", mark: "✓", text: "shadows bend" },
@@ -34,38 +38,38 @@ const commits = [
 <div
   class="mock agent"
   role="img"
-  aria-label="a terminal agent waiting for a prompt"
+  aria-label="a terminal agent asking before it runs the tests"
   data-panel="agent"
 >
-  <div class="hero">
-    <Sun />
-    <span class="bright">corona</span>
+  <div class="row spread title">
+    <b class="bright">noon eclipse</b>
+    <span class="muted">corona</span>
   </div>
-  <div class="prompt">
-    <span class="muted">
-      <span class="cursor cursor-on-text">a</span>sk about the sky
+  <div class="steps">
+    {steps.map(({ name, text, added, removed, current }) => (
+      <span class:list={["row step", { current }]}>
+        <span class="name">{name}</span>
+        <span class={current ? "muted" : undefined}>{text}</span>
+        {added && <span style="color: var(--ns-success)">{added}</span>}
+        {removed && <span style="color: var(--ns-error)">{removed}</span>}
+      </span>
+    ))}
+  </div>
+  <div class="ask">
+    <span class="row">
+      <span>run</span>
+      <b class="bright">blood test?</b>
     </span>
     <span class="row">
-      <span class="accent">build</span>
-      <span class="muted">·</span>
-      <span>umbra 2</span>
-      <span class="muted">·</span>
-      <b style="color: var(--ns-warning)">low</b>
+      <span class="choice picked">yes</span>
+      <span class="choice">always</span>
+      <span class="choice">no</span>
     </span>
   </div>
-  <div class="row spread">
-    <span class="muted">~/sky:main</span>
-    <span class="row">
-      <span>tab</span>
-      <span class="muted">modes</span>
-    </span>
-  </div>
-  <div class="row spread foot">
-    <span class="row">
-      <span style="color: var(--ns-success)">●</span>
-      <span class="muted">1 tool</span>
-    </span>
-    <span class="muted">0.4.2</span>
+  <div class="row foot">
+    <span class="muted">light left</span>
+    <span class="meter"></span>
+    <span>42%</span>
   </div>
 </div>
 
@@ -216,40 +220,88 @@ const commits = [
     animation: blink var(--motion-blink);
   }
 
-  .cursor.cursor-on-text {
-    color: var(--ns-bg);
-    background: var(--ns-fg-base);
-    animation: none;
+  .title {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--waterline);
   }
 
-  .hero {
+  .steps {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    margin: auto 0;
-    font-weight: 900;
-    text-transform: uppercase;
+    gap: 8px;
+    padding: 16px 0;
   }
 
-  .hero .bright {
-    width: 100%;
-    padding-top: 4px;
-    text-align: center;
-    border-top: 1px solid var(--waterline);
+  /* Squares on a line, lit once they're reached */
+  .step {
+    position: relative;
+    padding-left: 20px;
   }
 
-  .prompt {
+  .step::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    background: var(--ns-fg-faint);
+  }
+
+  .step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 18px;
+    left: 3px;
+    width: 1px;
+    height: 12px;
+    background: var(--ns-border);
+  }
+
+  .step.current::before {
+    background: var(--ns-accent);
+    animation: blink var(--motion-blink);
+  }
+
+  .name {
+    width: 5ch;
+    color: var(--ns-fg-muted);
+  }
+
+  .current .name {
+    color: var(--ns-accent);
+  }
+
+  .ask {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-bottom: 8px;
+    gap: 8px;
     padding: 12px;
     background: var(--ns-surface);
-    border-left: 2px solid var(--ns-accent);
+    border: 1px solid var(--ns-border);
   }
 
-  .agent .foot {
-    padding-top: 24px;
+  .choice {
+    padding: 0 1ch;
+    color: var(--ns-fg-muted);
+    background: var(--ns-bg-raised);
+  }
+
+  .choice.picked {
+    color: var(--ns-accent-fg);
+    font-weight: 700;
+    background: var(--ns-accent);
+  }
+
+  .meter {
+    flex: 1;
+    align-self: center;
+    height: 8px;
+    background: linear-gradient(
+      90deg,
+      var(--ns-accent) 42%,
+      var(--ns-bg-raised) 0
+    );
   }
 
   .ansi {
@@ -341,7 +393,8 @@ const commits = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cursor {
+    .cursor,
+    .step.current::before {
       animation: none;
     }
   }
