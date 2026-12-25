@@ -18,10 +18,16 @@ import Tooltip from "../../components/Tooltip.astro";
 import Layout from "../../layouts/Layout.astro";
 
 const sections = [
-  "marks",
-  "navigation & controls",
-  "typography & inline",
-  "atmosphere & dividers",
+  "logos",
+  "icons",
+  "links",
+  "buttons",
+  "inputs",
+  "typography",
+  "badges",
+  "tooltips",
+  "dividers",
+  "backgrounds",
 ];
 ---
 
@@ -34,28 +40,31 @@ const sections = [
       reusable components rendered live against the active accent.
     </p>
 
-    <section id="marks" class="mb-10">
-      <h2 class="text-base! font-bold">marks</h2>
-      <p class="text-muted mb-4 text-sm">
-        reusable emblems and fallout glyphs.
-      </p>
+    <section id="logos" class="mb-10">
+      <h2 class="text-base! font-bold">logos</h2>
+      <p class="text-muted mb-4 text-sm">the site's own marks.</p>
+
+      <article class="component-card">
+        <PixelStage class="min-h-32 p-6">
+          <div class="waterline">
+            <Logo />
+          </div>
+        </PixelStage>
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="text-base! mb-0! font-bold">Logo</h3>
+          <span class="text-muted text-xs">reflection</span>
+        </div>
+        <p class="text-muted text-sm">
+          compact sun-and-wordmark home link, reflected in the waterline, used in navigation chrome.
+        </p>
+      </article>
+    </section>
+
+    <section id="icons" class="mb-10">
+      <h2 class="text-base! font-bold">icons</h2>
+      <p class="text-muted mb-4 text-sm">small pixel-drawn glyphs.</p>
 
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <article class="component-card">
-          <PixelStage class="min-h-32 p-6">
-            <div class="waterline">
-              <Logo />
-            </div>
-          </PixelStage>
-          <div class="flex items-baseline justify-between gap-2">
-            <h3 class="text-base! mb-0! font-bold">Logo</h3>
-            <span class="text-muted text-xs">reflection</span>
-          </div>
-          <p class="text-muted text-sm">
-            compact sun-and-wordmark home link, reflected in the waterline, used in navigation chrome.
-          </p>
-        </article>
-
         <article class="component-card">
           <PixelStage class="min-h-32 p-6">
             <Sun />
@@ -68,101 +77,123 @@ const sections = [
             32×16 rising sun svg edged in fallout, in the active accent.
           </p>
         </article>
-      </div>
-    </section>
-
-    <section id="navigation-controls" class="mb-10">
-      <h2 class="text-base! font-bold">navigation &amp; controls</h2>
-      <p class="text-muted mb-4 text-sm">
-        hotkey links, external pointers, and interactive controls.
-      </p>
-
-      <div class="flex flex-col gap-6">
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <article class="component-card">
-            <PixelStage class="min-h-40 flex-col items-stretch justify-center gap-5 px-6 py-6">
-              <div class="flex items-end justify-between gap-4">
-                <span class="text-muted text-xs">default</span>
-                <div class="waterline">
-                  <NavLink href="/concept" shortcut="1" label="projects" />
-                </div>
-              </div>
-              <div class="flex items-end justify-between gap-4">
-                <span class="text-muted text-xs">current</span>
-                <div class="waterline">
-                  <NavLink href="/concept/elements" shortcut="2" label="codex" current />
-                </div>
-              </div>
-              <div class="flex items-end justify-between gap-4">
-                <span class="text-muted text-xs">external</span>
-                <div class="waterline">
-                  <NavLink href="https://github.com/natlus" target="_blank" shortcut="3" label="github">
-                    <PixelArrow />
-                  </NavLink>
-                </div>
-              </div>
-            </PixelStage>
-            <div class="flex items-baseline justify-between gap-2">
-              <h3 class="text-base! mb-0! font-bold">NavLink</h3>
-              <span class="text-muted text-xs">reflection</span>
-            </div>
-            <p class="text-muted text-sm">
-              keyboard-shortcut navigation link whose reflection surfaces on hover, focus, and current.
-            </p>
-          </article>
-
-          <article class="component-card">
-            <PixelStage class="min-h-40 p-6">
-              <OutLink href="https://github.com/natlus">github.com/natlus</OutLink>
-            </PixelStage>
-            <div class="flex items-baseline justify-between gap-2">
-              <h3 class="text-base! mb-0! font-bold">OutLink</h3>
-              <span class="text-muted text-xs">reflection</span>
-            </div>
-            <p class="text-muted text-sm">
-              external link paired with a recessed pixel-arrow tile.
-            </p>
-          </article>
-        </div>
-
-        <article class="component-card">
-          <PixelStage class="min-h-32 px-6 pt-12 pb-6">
-            <div class="waterline flex w-full max-w-xs justify-center">
-              <AccentStrip />
-            </div>
-          </PixelStage>
-          <div class="flex items-baseline justify-between gap-2">
-            <h3 class="text-base! mb-0! font-bold">AccentStrip</h3>
-            <span class="text-muted text-xs">reflection</span>
-          </div>
-          <p class="text-muted text-sm">
-            interactive 10-band accent switcher with tooltip readouts. the active band casts a reflection.
-          </p>
-        </article>
 
         <article class="component-card">
           <PixelStage class="min-h-32 p-6">
-            <div class="flex items-center gap-5">
-              <Button text="transmit" />
-              <Button text="lost" disabled />
+            <div class="flex items-center gap-6 text-accent">
+              <PixelArrow />
+              <span class="scale-200 inline-flex">
+                <PixelArrow />
+              </span>
+              <span class="scale-300 inline-flex">
+                <PixelArrow />
+              </span>
             </div>
           </PixelStage>
-          <div class="flex items-baseline justify-between gap-2">
-            <h3 class="text-base! mb-0! font-bold">Button</h3>
-            <span class="text-muted text-xs">desync</span>
-          </div>
+          <h3 class="text-base! mb-0! font-bold">PixelArrow</h3>
           <p class="text-muted text-sm">
-            button that loses its signal on hover and focus, and stays torn while held.
+            7×7 crisp-edged north-east arrow shown at 1×, 2×, and 3×.
           </p>
         </article>
       </div>
     </section>
 
-    <section id="typography-inline" class="mb-10">
-      <h2 class="text-base! font-bold">typography &amp; inline</h2>
-      <p class="text-muted mb-4 text-sm">
-        headings, tags, tooltips, micro-icons, and inline text treatments.
-      </p>
+    <section id="links" class="mb-10">
+      <h2 class="text-base! font-bold">links</h2>
+      <p class="text-muted mb-4 text-sm">ways to move around the site and out of it.</p>
+
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <article class="component-card">
+          <PixelStage class="min-h-40 flex-col items-stretch justify-center gap-5 px-6 py-6">
+            <div class="flex items-end justify-between gap-4">
+              <span class="text-muted text-xs">default</span>
+              <div class="waterline">
+                <NavLink href="/concept" shortcut="1" label="projects" />
+              </div>
+            </div>
+            <div class="flex items-end justify-between gap-4">
+              <span class="text-muted text-xs">current</span>
+              <div class="waterline">
+                <NavLink href="/concept/elements" shortcut="2" label="codex" current />
+              </div>
+            </div>
+            <div class="flex items-end justify-between gap-4">
+              <span class="text-muted text-xs">external</span>
+              <div class="waterline">
+                <NavLink href="https://github.com/natlus" target="_blank" shortcut="3" label="github">
+                  <PixelArrow />
+                </NavLink>
+              </div>
+            </div>
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">NavLink</h3>
+            <span class="text-muted text-xs">reflection</span>
+          </div>
+          <p class="text-muted text-sm">
+            keyboard-shortcut navigation link whose reflection surfaces on hover, focus, and current.
+          </p>
+        </article>
+
+        <article class="component-card">
+          <PixelStage class="min-h-40 p-6">
+            <OutLink href="https://github.com/natlus">github.com/natlus</OutLink>
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">OutLink</h3>
+            <span class="text-muted text-xs">reflection</span>
+          </div>
+          <p class="text-muted text-sm">
+            external link paired with a recessed pixel-arrow tile.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="buttons" class="mb-10">
+      <h2 class="text-base! font-bold">buttons</h2>
+      <p class="text-muted mb-4 text-sm">controls that trigger an action.</p>
+
+      <article class="component-card">
+        <PixelStage class="min-h-32 p-6">
+          <div class="flex items-center gap-5">
+            <Button text="transmit" />
+            <Button text="lost" disabled />
+          </div>
+        </PixelStage>
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="text-base! mb-0! font-bold">Button</h3>
+          <span class="text-muted text-xs">desync</span>
+        </div>
+        <p class="text-muted text-sm">
+          button that loses its signal on hover and focus, and stays torn while held.
+        </p>
+      </article>
+    </section>
+
+    <section id="inputs" class="mb-10">
+      <h2 class="text-base! font-bold">inputs</h2>
+      <p class="text-muted mb-4 text-sm">controls that pick or change a value.</p>
+
+      <article class="component-card">
+        <PixelStage class="min-h-32 px-6 pt-12 pb-6">
+          <div class="waterline flex w-full max-w-xs justify-center">
+            <AccentStrip />
+          </div>
+        </PixelStage>
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="text-base! mb-0! font-bold">AccentStrip</h3>
+          <span class="text-muted text-xs">reflection</span>
+        </div>
+        <p class="text-muted text-sm">
+          interactive 10-band accent switcher with tooltip readouts. the active band casts a reflection.
+        </p>
+      </article>
+    </section>
+
+    <section id="typography" class="mb-10">
+      <h2 class="text-base! font-bold">typography</h2>
+      <p class="text-muted mb-4 text-sm">headings and text treatments.</p>
 
       <div class="flex flex-col gap-6">
         <article class="component-card">
@@ -198,141 +229,132 @@ const sections = [
           </p>
         </article>
 
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <article class="component-card">
-            <PixelStage class="min-h-28 p-6">
-              <div class="waterline flex flex-wrap items-end justify-center gap-3">
-                <Tag>astro</Tag>
-                <Tag>typescript</Tag>
-                <Tag>fallout</Tag>
-              </div>
-            </PixelStage>
-            <div class="flex items-baseline justify-between gap-2">
-              <h3 class="text-base! mb-0! font-bold">Tag</h3>
-              <span class="text-muted text-xs">reflection</span>
-            </div>
-            <p class="text-muted text-sm">
-              inline badge for labels and hotkeys. its block colour reflects below.
+        <article class="component-card">
+          <PixelStage class="min-h-28 p-6">
+            <p class="text-sm">
+              written in <Blood>blood</Blood>
             </p>
-          </article>
-
-          <article class="component-card">
-            <PixelStage class="min-h-28 px-6 pt-14 pb-5">
-              <div class="flex items-center gap-8">
-                <button
-                  type="button"
-                  aria-describedby="elements-tip-open"
-                  class="relative border border-border px-2.5 py-1 text-xs text-bright"
-                >
-                  open
-                  <Tooltip id="elements-tip-open" open>
-                    <span class="font-bold">fallout</span>
-                    <span class="text-muted">active</span>
-                  </Tooltip>
-                </button>
-                <button
-                  type="button"
-                  aria-describedby="elements-tip-hover"
-                  class="relative cursor-pointer border border-border px-2.5 py-1 text-xs text-muted hover:text-bright"
-                >
-                  hover me
-                  <Tooltip id="elements-tip-hover">
-                    <span class="font-bold">tooltip</span>
-                    <span class="text-muted">on hover</span>
-                  </Tooltip>
-                </button>
-              </div>
-            </PixelStage>
-            <div class="flex items-baseline justify-between gap-2">
-              <h3 class="text-base! mb-0! font-bold">Tooltip</h3>
-              <span class="text-muted text-xs">fallout</span>
-            </div>
-            <p class="text-muted text-sm">
-              floating readout with fallout thinning out below its lit bottom edge.
-            </p>
-          </article>
-
-          <article class="component-card">
-            <PixelStage class="min-h-28 p-6">
-              <div class="flex items-center gap-6 text-accent">
-                <PixelArrow />
-                <span class="scale-200 inline-flex">
-                  <PixelArrow />
-                </span>
-                <span class="scale-300 inline-flex">
-                  <PixelArrow />
-                </span>
-              </div>
-            </PixelStage>
-            <h3 class="text-base! mb-0! font-bold">PixelArrow</h3>
-            <p class="text-muted text-sm">
-              7×7 crisp-edged north-east arrow shown at 1×, 2×, and 3×.
-            </p>
-          </article>
-
-          <article class="component-card">
-            <PixelStage class="min-h-28 p-6">
-              <p class="text-sm">
-                written in <Blood>blood</Blood>
-              </p>
-            </PixelStage>
-            <div class="flex items-baseline justify-between gap-2">
-              <h3 class="text-base! mb-0! font-bold">Blood</h3>
-              <span class="text-muted text-xs">blood</span>
-            </div>
-            <p class="text-muted text-sm">
-              inline red text with animated dripping stems of fallout.
-            </p>
-          </article>
-        </div>
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">Blood</h3>
+            <span class="text-muted text-xs">blood</span>
+          </div>
+          <p class="text-muted text-sm">
+            inline red text with animated dripping stems of fallout.
+          </p>
+        </article>
       </div>
     </section>
 
-    <section id="atmosphere-dividers">
-      <h2 class="text-base! font-bold">atmosphere &amp; dividers</h2>
-      <p class="text-muted mb-4 text-sm">
-        ambient fallout fields and horizon rules.
-      </p>
+    <section id="badges" class="mb-10">
+      <h2 class="text-base! font-bold">badges</h2>
+      <p class="text-muted mb-4 text-sm">small labels for tags and hotkeys.</p>
 
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <article class="component-card">
-          <PixelStage class="min-h-36 flex-col gap-5 px-6 py-6">
-            <div class="row flex w-full items-center gap-3 text-xs">
-              <span class="text-muted">hover</span>
-              <Horizon />
-              <span class="text-muted">sun rises</span>
-            </div>
-            <div class="row flex w-full items-center gap-3 text-xs">
-              <span class="text-bright">up</span>
-              <Horizon up />
-              <span class="text-muted">always risen</span>
-            </div>
-          </PixelStage>
-          <div class="flex items-baseline justify-between gap-2">
-            <h3 class="text-base! mb-0! font-bold">Horizon</h3>
-            <span class="text-muted text-xs">horizon</span>
+      <article class="component-card">
+        <PixelStage class="min-h-28 p-6">
+          <div class="waterline flex flex-wrap items-end justify-center gap-3">
+            <Tag>astro</Tag>
+            <Tag>typescript</Tag>
+            <Tag>fallout</Tag>
           </div>
-          <p class="text-muted text-sm">
-            1px rule with a sun that rises on row hover or when fixed up.
-          </p>
-        </article>
+        </PixelStage>
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="text-base! mb-0! font-bold">Tag</h3>
+          <span class="text-muted text-xs">reflection</span>
+        </div>
+        <p class="text-muted text-sm">
+          inline badge for labels and hotkeys. its block colour reflects below.
+        </p>
+      </article>
+    </section>
 
-        <article class="component-card">
-          <PixelStage class="glow-stage min-h-36 p-6">
-            <Glow />
-            <span class="text-muted relative z-10 text-xs">
-              bottom-anchored field of fallout
-            </span>
-          </PixelStage>
-          <div class="flex items-baseline justify-between gap-2">
-            <h3 class="text-base! mb-0! font-bold">Glow</h3>
-            <span class="text-muted text-xs">fallout</span>
+    <section id="tooltips" class="mb-10">
+      <h2 class="text-base! font-bold">tooltips</h2>
+      <p class="text-muted mb-4 text-sm">floating readouts attached to a control.</p>
+
+      <article class="component-card">
+        <PixelStage class="min-h-28 px-6 pt-14 pb-5">
+          <div class="flex items-center gap-8">
+            <button
+              type="button"
+              aria-describedby="elements-tip-open"
+              class="relative border border-border px-2.5 py-1 text-xs text-bright"
+            >
+              open
+              <Tooltip id="elements-tip-open" open>
+                <span class="font-bold">fallout</span>
+                <span class="text-muted">active</span>
+              </Tooltip>
+            </button>
+            <button
+              type="button"
+              aria-describedby="elements-tip-hover"
+              class="relative cursor-pointer border border-border px-2.5 py-1 text-xs text-muted hover:text-bright"
+            >
+              hover me
+              <Tooltip id="elements-tip-hover">
+                <span class="font-bold">tooltip</span>
+                <span class="text-muted">on hover</span>
+              </Tooltip>
+            </button>
           </div>
-          <p class="text-muted text-sm">
-            fixed accent mist of fallout that thins upward from the bottom edge.
-          </p>
-        </article>
-      </div>
+        </PixelStage>
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="text-base! mb-0! font-bold">Tooltip</h3>
+          <span class="text-muted text-xs">fallout</span>
+        </div>
+        <p class="text-muted text-sm">
+          floating readout with fallout thinning out below its lit bottom edge.
+        </p>
+      </article>
+    </section>
+
+    <section id="dividers" class="mb-10">
+      <h2 class="text-base! font-bold">dividers</h2>
+      <p class="text-muted mb-4 text-sm">rules that separate content.</p>
+
+      <article class="component-card">
+        <PixelStage class="min-h-36 flex-col gap-5 px-6 py-6">
+          <div class="row flex w-full items-center gap-3 text-xs">
+            <span class="text-muted">hover</span>
+            <Horizon />
+            <span class="text-muted">sun rises</span>
+          </div>
+          <div class="row flex w-full items-center gap-3 text-xs">
+            <span class="text-bright">up</span>
+            <Horizon up />
+            <span class="text-muted">always risen</span>
+          </div>
+        </PixelStage>
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="text-base! mb-0! font-bold">Horizon</h3>
+          <span class="text-muted text-xs">horizon</span>
+        </div>
+        <p class="text-muted text-sm">
+          1px rule with a sun that rises on row hover or when fixed up.
+        </p>
+      </article>
+    </section>
+
+    <section id="backgrounds">
+      <h2 class="text-base! font-bold">backgrounds</h2>
+      <p class="text-muted mb-4 text-sm">ambient fields that sit behind the page.</p>
+
+      <article class="component-card">
+        <PixelStage class="glow-stage min-h-36 p-6">
+          <Glow />
+          <span class="text-muted relative z-10 text-xs">
+            bottom-anchored field of fallout
+          </span>
+        </PixelStage>
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="text-base! mb-0! font-bold">Glow</h3>
+          <span class="text-muted text-xs">fallout</span>
+        </div>
+        <p class="text-muted text-sm">
+          fixed accent mist of fallout that thins upward from the bottom edge.
+        </p>
+      </article>
     </section>
 
     <OnThisPage sections={sections} />
