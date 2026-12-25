@@ -71,7 +71,10 @@ const sections = [
                 <PixelDownload />
               </Button>
             </div>
-            <div class="waterline">
+            <div class="stage-options stage-options-corner">
+              <Checkbox label="background" data-download-background />
+            </div>
+            <div class="logo-preview waterline px-px">
               <Logo />
             </div>
           </PixelStage>
@@ -87,7 +90,7 @@ const sections = [
         <article class="component-card" data-icon-card data-download-card="avatar" style="--icon-scale: 4">
           <PixelStage class="icon-stage avatar-stage">
             <div class="stage-options">
-              <Checkbox label="background" data-avatar-background />
+              <Checkbox label="background" data-download-background />
             </div>
             <div class="stage-actions">
               <Button
@@ -555,15 +558,14 @@ const sections = [
 
     const waterline =
       rootStyles.getPropertyValue("--waterline").trim() || "#333333";
+    const bg = rootStyles.getPropertyValue("--ns-bg").trim() || "#101010";
+    const background = card.querySelector("[data-download-background]:checked")
+      ? `<rect width="100%" height="100%" fill="${bg}"/>`
+      : "";
 
     if (target === "avatar") {
       const path = card.querySelector("svg.avatar path")?.getAttribute("d");
       if (!path) return null;
-
-      const bg = rootStyles.getPropertyValue("--ns-bg").trim() || "#101010";
-      const background = card.querySelector("[data-avatar-background]:checked")
-        ? `<path fill="${bg}" d="M0 0h64v64h-64z"/>`
-        : "";
 
       return {
         svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" shape-rendering="crispEdges">${background}<path fill="${accent}" d="${path}"/><path fill="${waterline}" d="M0 40h64v1h-64z"/></svg>`,
@@ -583,7 +585,7 @@ const sections = [
         : rootStyles.getPropertyValue("--ns-fg").trim() || "#ededed";
 
       return {
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 96 28"><path shape-rendering="crispEdges" fill="${waterline}" d="M0 18h96v1h-96z"/><g transform="translate(1 2)"><path shape-rendering="crispEdges" fill="${accent}" d="${path}"/><g fill="${fg}" transform="translate(36 16)"><path d="${WORDMARK_PATH}"/><path shape-rendering="crispEdges" d="${REFLECTION_PATH}"/></g></g></svg>`,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 96 28">${background}<path shape-rendering="crispEdges" fill="${waterline}" d="M0 18h96v1h-96z"/><g transform="translate(1 2)"><path shape-rendering="crispEdges" fill="${accent}" d="${path}"/><g fill="${fg}" transform="translate(36 16)"><path d="${WORDMARK_PATH}"/><path shape-rendering="crispEdges" d="${REFLECTION_PATH}"/></g></g></svg>`,
         width: 960,
         height: 280,
         filename: "natlus-logo",
@@ -663,7 +665,20 @@ const sections = [
     min-height: 401px;
   }
 
-  :global(.avatar-stage:has([data-avatar-background]:checked) .avatar) {
+  :global(.avatar-stage:has([data-download-background]:checked) .avatar) {
+    background: var(--ns-bg);
+  }
+
+  .logo-preview {
+    position: relative;
+  }
+
+  :global(.pixel-stage:has([data-download-background]:checked)) .logo-preview::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 -14px;
+    z-index: -1;
+    height: 32px;
     background: var(--ns-bg);
   }
 
@@ -675,6 +690,14 @@ const sections = [
     display: flex;
     justify-content: flex-end;
     width: calc(round(down, 100% - 31px, var(--grid)) + 1px);
+  }
+
+  .stage-options-corner {
+    top: auto;
+    right: 15px;
+    bottom: 15px;
+    left: auto;
+    width: auto;
   }
 
   .stage-actions {
