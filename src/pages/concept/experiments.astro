@@ -25,6 +25,14 @@ interface TextConcept {
   text: string;
 }
 
+interface SelectionConcept {
+  id: string;
+  passage: string;
+  // The part of the passage that's held until you select something
+  sample: string;
+  text: string;
+}
+
 const toggles: Concept[] = [
   {
     scene: "transit",
@@ -107,6 +115,51 @@ const textEffects: TextConcept[] = [
     effect: "signal",
     name: "signal",
     text: "a dead channel that almost resolves. scanlines tear it apart.",
+  },
+];
+
+const selections: SelectionConcept[] = [
+  {
+    id: "fallout",
+    passage:
+      "the lamps along the pier went out one by one. nobody had touched them, and nobody went to look.",
+    sample: "went out one by one",
+    text: "a solid block of light. what it can't hold falls through the lines below.",
+  },
+  {
+    id: "eclipse",
+    passage:
+      "at noon the birds stopped. the light went thin and grey, and every shadow pointed the wrong way.",
+    sample: "every shadow pointed",
+    text: "the one on this site. the words drop into a void, and only a restless corona marks the hole.",
+  },
+  {
+    id: "desync",
+    passage:
+      "this is a recorded message. there is no one at this station. there has been no one for some time.",
+    sample: "there is no one at this station",
+    text: "whatever you touch loses its signal. each line tears on its own.",
+  },
+  {
+    id: "specimen",
+    passage:
+      "it was still when we found it. it is still now. it only moves between one reading and the next.",
+    sample: "it only moves between",
+    text: "a viewfinder locks on and counts what you've caught.",
+  },
+  {
+    id: "blackout",
+    passage:
+      "keep your eyes on the path. do not count the trees. there is one more of them than there was.",
+    sample: "do not count the trees",
+    text: "everything you didn't choose goes dark.",
+  },
+  {
+    id: "afterimage",
+    passage:
+      "we painted over the mark in the hallway. by morning it had come back, a little closer to the door.",
+    sample: "by morning it had come back",
+    text: "let go and it stays burned in, then slowly decays.",
   },
 ];
 
@@ -433,6 +486,38 @@ const smolderSmoke = [
               <canvas aria-label={name} />
             </div>
             <h3 class="text-base! font-bold">{name}</h3>
+            <p class="text-sm">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-base! font-bold">text selection</h2>
+      <p class="text-muted mb-4">drag across the framed text, then let go.</p>
+      <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+        {selections.map(({ id, passage, sample, text }) => (
+          <div>
+            <div
+              class={`sel-stage sel-${id}`}
+              data-selection={id}
+              data-sample={sample}
+            >
+              <p class="sel-text" data-selection-text>{passage}</p>
+              <div class="sel-layer" data-selection-layer aria-hidden="true">
+                {id === "specimen" && (
+                  <span class="sel-frame viewfinder" data-selection-frame hidden />
+                )}
+              </div>
+              <span class="sel-hint" aria-hidden="true">// select this text</span>
+              {id === "specimen" && (
+                <span class="sel-readout" aria-hidden="true">
+                  <span class="sel-dot" />
+                  <span data-selection-readout>// 0x00</span>
+                </span>
+              )}
+            </div>
+            <h3 class="text-base! font-bold">{id}</h3>
             <p class="text-sm">{text}</p>
           </div>
         ))}
@@ -800,6 +885,7 @@ const smolderSmoke = [
 <script>
   import { mountAccentConcepts } from "../../scripts/accent-concepts";
   import { mountLoader, mountToggle } from "../../scripts/eclipse";
+  import { mountSelection } from "../../scripts/selection";
   import { mountTextEffect } from "../../scripts/text-effects";
 
   mountAccentConcepts();
@@ -812,6 +898,9 @@ const smolderSmoke = [
   document
     .querySelectorAll<HTMLElement>("[data-text-effect]")
     .forEach((root) => mountTextEffect(root));
+  document
+    .querySelectorAll<HTMLElement>("[data-selection]")
+    .forEach((root) => mountSelection(root));
 </script>
 
 <style>
@@ -1187,6 +1276,253 @@ const smolderSmoke = [
   .text-stage canvas {
     width: 100%;
     height: 100%;
+  }
+
+  /* Text selection concepts. The script adds a .sel-line behind each selected
+     line, and --sel-ink colours the letters on top. */
+  .sel-stage {
+    --sel-ink: var(--ns-fg-bright);
+    --sel-glow: none;
+    position: relative;
+    isolation: isolate;
+    margin-bottom: 12px;
+    padding: 16px 16px 40px;
+    border: 1px solid var(--ns-border);
+    cursor: text;
+    transition: border-color 160ms ease;
+  }
+
+  .sel-stage:hover {
+    border-color: var(--ns-fg-faint);
+  }
+
+  .sel-text {
+    font-size: 14px;
+    line-height: 24px;
+  }
+
+  .sel-text::selection {
+    color: var(--sel-ink);
+    background: transparent;
+    text-shadow: var(--sel-glow);
+  }
+
+  .sel-text::highlight(held) {
+    color: var(--sel-ink);
+    text-shadow: var(--sel-glow);
+  }
+
+  .sel-layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .sel-layer :global(:is(.sel-line, .sel-ghost)),
+  .sel-frame {
+    position: absolute;
+  }
+
+  /* 1. fallout: a selected line covers the fallout of the one above it */
+  .sel-fallout {
+    --sel-ink: var(--ns-accent-fg);
+  }
+
+  .sel-fallout :global(.sel-line) {
+    background: var(--ns-accent);
+  }
+
+  .sel-fallout :global(.sel-line)::after {
+    inset: 100% 0 auto;
+  }
+
+  /* 2. eclipse: rims and coronas sit behind every core, so lines merge into
+     one void */
+  .sel-eclipse {
+    --sel-glow: 0 0 6px var(--ns-accent);
+  }
+
+  .sel-eclipse :global(.sel-line) {
+    background: var(--ns-bg-recessed);
+  }
+
+  .sel-eclipse :global(.sel-line)::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    background: var(--ns-accent);
+  }
+
+  .sel-eclipse :global(.sel-line)::after {
+    --fade: transparent, #000 14px calc(100% - 14px), transparent;
+    content: "";
+    position: absolute;
+    inset: -14px;
+    z-index: -2;
+    background: var(--ns-accent);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(90deg, var(--fade)),
+      linear-gradient(var(--fade));
+    mask-composite: intersect;
+    animation: sel-corona 3.2s steps(6) calc(var(--line) * -1.1s) infinite;
+  }
+
+  /* Steadier than corona-lick, which would throw a full line too far */
+  @keyframes sel-corona {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scaleY(0.92);
+    }
+    33% {
+      opacity: 0.9;
+      transform: scaleY(1.12);
+    }
+    66% {
+      opacity: 0.6;
+      transform: scaleY(0.98);
+    }
+  }
+
+  /* 3. desync: the slices draw the letters */
+  .sel-desync {
+    --sel-ink: transparent;
+  }
+
+  .sel-desync :global(.sel-line) {
+    --rest-x: 0px;
+    color: var(--ns-accent);
+    font-size: 14px;
+    animation-delay: calc(var(--line) * -1.3s);
+  }
+
+  /* 18px tall, like the layers in DesyncText */
+  .sel-desync :global(.sel-slice) {
+    position: absolute;
+    inset: calc(50% - 9px) 0 auto;
+    height: 18px;
+    line-height: 18px;
+    white-space: pre;
+  }
+
+  .sel-desync :global(.sel-slice:not(.desync-ghost)) {
+    opacity: 1;
+  }
+
+  .sel-desync :global(.sel-slice)::before {
+    content: attr(data-text);
+  }
+
+  /* 4. specimen: scanlines under the letters, corners around all of it */
+  .sel-specimen :global(.sel-line) {
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 2px,
+        color-mix(in srgb, var(--ns-accent) 22%, transparent) 2px 3px
+      ),
+      var(--ns-bg-recessed);
+  }
+
+  .sel-frame::before {
+    --viewfinder: var(--ns-accent);
+    inset: -4px;
+    animation: viewfinder-snap 160ms ease-out;
+  }
+
+  .sel-hint,
+  .sel-readout {
+    --selection-glow: none;
+    position: absolute;
+    bottom: 10px;
+    font-size: 10px;
+    line-height: 12px;
+    letter-spacing: 0.08em;
+    color: var(--ns-fg-muted);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .sel-hint {
+    left: 16px;
+  }
+
+  .sel-readout {
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .sel-dot {
+    width: 5px;
+    height: 5px;
+    background: currentColor;
+  }
+
+  .sel-stage[data-held] .sel-readout {
+    color: var(--ns-accent);
+  }
+
+  .sel-stage[data-held] .sel-dot {
+    animation: tt-blink 1.8s steps(1) infinite;
+  }
+
+  /* 5. blackout: the rest of the passage loses its light */
+  .sel-blackout {
+    --sel-glow: 0 0 10px var(--ns-accent);
+  }
+
+  .sel-blackout .sel-text {
+    transition: color 600ms steps(6);
+  }
+
+  .sel-blackout[data-held] .sel-text {
+    color: var(--ns-fg-faint);
+  }
+
+  /* 6. afterimage: thins to a wider grid as it decays */
+  .sel-afterimage :global(.sel-line) {
+    background: var(--ns-accent-700);
+  }
+
+  .sel-afterimage :global(.sel-ghost) {
+    background: var(--ns-accent);
+    mask: conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px;
+    animation:
+      sel-decay 2.8s steps(7) forwards,
+      sel-thin 2.8s steps(1) forwards;
+  }
+
+  @keyframes sel-decay {
+    from {
+      opacity: 0.8;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes sel-thin {
+    45%,
+    100% {
+      mask-size: 4px 4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sel-eclipse :global(.sel-line)::after,
+    .sel-frame::before,
+    .sel-stage[data-held] .sel-dot {
+      animation: none;
+    }
+
+    .sel-blackout .sel-text {
+      transition: none;
+    }
   }
 
   .sample {

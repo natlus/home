@@ -70,9 +70,118 @@ body {
   background: var(--ns-bg);
 }
 
+/* Eclipse: selected text drops into a void. The script draws the void with its
+   rim and corona behind the text, so here it only shows where that can't. */
+:root {
+  --selection-bg: var(--ns-bg-recessed);
+  --selection-ink: var(--ns-fg-bright);
+  --selection-glow: 0 0 6px var(--ns-accent);
+}
+
+:root[data-eclipse] {
+  --selection-bg: transparent;
+}
+
+/* These have backgrounds that cover the layer */
+.tooltip,
+button {
+  --selection-bg: var(--ns-bg-recessed);
+}
+
+/* Already a sun, so it only gains the corona around it */
+.tag {
+  --selection-bg: transparent;
+  --selection-ink: var(--ns-accent-fg);
+  --selection-glow: none;
+}
+
+.desync {
+  --selection-bg: var(--ns-selection);
+}
+
 ::selection {
-  color: var(--ns-fg-bright);
-  background: var(--ns-selection);
+  color: var(--selection-ink);
+  background: var(--selection-bg);
+  text-shadow: var(--selection-glow);
+}
+
+.eclipse-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.eclipse-coronas {
+  position: absolute;
+  z-index: -2;
+  animation: eclipse-corona 3.2s steps(6) infinite;
+}
+
+.eclipse-coronas + .eclipse-coronas {
+  animation-delay: -1.1s;
+}
+
+.eclipse-corona,
+.eclipse-core {
+  position: absolute;
+}
+
+.eclipse-corona::after {
+  --fade: transparent, #000 14px calc(100% - 14px), transparent;
+  content: "";
+  position: absolute;
+  inset: -14px;
+  background: var(--ns-accent);
+  mask:
+    conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+    linear-gradient(90deg, var(--fade)),
+    linear-gradient(var(--fade));
+  mask-composite: intersect;
+}
+
+.eclipse-core {
+  background: var(--ns-bg-recessed);
+}
+
+/* Behind every core, so boxes that touch share one outline */
+.eclipse-core::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--ns-accent);
+}
+
+@keyframes eclipse-corona {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  33% {
+    opacity: 0.9;
+  }
+  66% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eclipse-coronas {
+    opacity: 0.6;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-eclipse] {
+    --selection-bg: Highlight;
+  }
+
+  .eclipse-layer {
+    display: none;
+  }
 }
 
 a {

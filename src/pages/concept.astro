@@ -17,8 +17,8 @@ const styles = [
   {
     id: "eclipse",
     name: "eclipse",
-    rule: "pitch-black void core ringed by a restless, flickering corona of fallout.",
-    usedIn: "badge, tooltip",
+    rule: "pitch-black void core ringed by a restless, flickering corona of fallout. selected text falls into one, and its lines merge into a single void.",
+    usedIn: "text selection, badge, tooltip",
   },
   {
     id: "desync",
@@ -98,8 +98,17 @@ const primitives = [
                 </div>
               )}
               {id === "eclipse" && (
-                <div class="demo-eclipse">
-                  <div class="demo-eclipse-core" />
+                <div class="demo-eclipse-row">
+                  <span class="demo-eclipse-text">
+                    <span class="eclipse-coronas">
+                      <span class="eclipse-corona" />
+                    </span>
+                    <span class="eclipse-core" />
+                    selected
+                  </span>
+                  <div class="demo-eclipse">
+                    <div class="demo-eclipse-core" />
+                  </div>
                 </div>
               )}
               {id === "desync" && (
@@ -230,6 +239,36 @@ const primitives = [
   }
 
   /* 2. eclipse */
+  .demo-eclipse-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    width: 100%;
+  }
+
+  /* Text as it looks when selected, built from the same parts */
+  .demo-eclipse-text {
+    position: relative;
+    isolation: isolate;
+    color: var(--ns-fg-bright);
+    line-height: 24px;
+    text-shadow: 0 0 6px var(--ns-accent);
+  }
+
+  .demo-eclipse-text :is(.eclipse-coronas, .eclipse-corona, .eclipse-core) {
+    inset: 0;
+  }
+
+  .demo-eclipse-text .eclipse-core {
+    z-index: -1;
+  }
+
+  /* The core is its own layer here, so its rim can't sit behind it */
+  .demo-eclipse-text .eclipse-core::before {
+    background: none;
+    border: 1px solid var(--ns-accent);
+  }
+
   .demo-eclipse {
     position: relative;
     display: flex;
