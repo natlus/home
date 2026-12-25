@@ -1,0 +1,109 @@
+---
+interface Item {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav aria-label="breadcrumb" class="breadcrumb">
+  <ol>
+    {items.map(({ label, href }, index) => (
+      <li>
+        {index > 0 && (
+          <span class="sep" aria-hidden="true">
+            /
+          </span>
+        )}
+        <a href={href} class="crumb">
+          <span class="eclipse-bg" aria-hidden="true">
+            <span class="eclipse-coronas">
+              <span class="eclipse-corona" />
+            </span>
+            <span class="eclipse-core" />
+          </span>
+          <span>{label}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .breadcrumb ol {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .breadcrumb li {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sep {
+    color: var(--ns-fg-faint);
+    font-size: 11px;
+    line-height: 16px;
+    user-select: none;
+  }
+
+  .crumb {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 4px;
+    margin-left: -4px;
+    color: var(--ns-fg-muted);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color var(--motion-surface);
+  }
+
+  .sep + .crumb {
+    margin-left: 0;
+  }
+
+  .eclipse-bg {
+    position: absolute;
+    inset: -1px -4px;
+    z-index: -1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-surface);
+  }
+
+  .eclipse-bg :is(.eclipse-coronas, .eclipse-corona, .eclipse-core) {
+    inset: 0;
+  }
+
+  .crumb:is(:hover, :focus-visible) {
+    color: var(--ns-fg-bright);
+    text-shadow: 0 0 6px var(--ns-accent);
+  }
+
+  .crumb:is(:hover, :focus-visible) .eclipse-bg {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .crumb,
+    .eclipse-bg {
+      transition: none;
+    }
+  }
+</style>

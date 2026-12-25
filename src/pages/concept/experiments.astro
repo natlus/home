@@ -5,6 +5,7 @@ import ConceptNav from "../../components/ConceptNav.astro";
 import DesyncText from "../../components/DesyncText.astro";
 import Heading from "../../components/Heading.astro";
 import OnThisPage from "../../components/OnThisPage.astro";
+import PixelArrowLeft from "../../components/PixelArrowLeft.astro";
 import PixelStage from "../../components/PixelStage.astro";
 import Tag from "../../components/Tag.astro";
 import { accents } from "../../data/accents";
@@ -330,6 +331,36 @@ const smolderSmoke = [
   { x: 56, y: 20, size: 4, drift: 6, seconds: 5.1, delay: 3.3 },
 ];
 
+const breadcrumbTrail = ["projects", "nice-shot"];
+
+const breadcrumbs = [
+  {
+    id: "back",
+    mode: "back",
+    text: "a quiet pixel arrow above the title, stepping back one level.",
+  },
+  {
+    id: "reflection",
+    mode: "trail",
+    text: "the trail sits above the waterline. hover a step and it lights up on a solid block.",
+  },
+  {
+    id: "specimen",
+    mode: "trail",
+    text: "a containment path with a blinking dot. a viewfinder snaps onto whichever ancestor you point at.",
+  },
+  {
+    id: "eclipse",
+    mode: "trail",
+    text: "the one on this site. hover a step and it drops into a void, ringed by a restless corona.",
+  },
+  {
+    id: "desync",
+    mode: "back",
+    text: "a go-back link on a dead channel. hover it and the signal tears before it takes you back.",
+  },
+];
+
 const sections = [
   "accent theme toggle",
   "dark mode toggle",
@@ -344,6 +375,7 @@ const sections = [
   "sliders",
   "checkboxes",
   "subnav",
+  "breadcrumb",
 ];
 ---
 
@@ -1276,7 +1308,7 @@ const sections = [
       </div>
     </section>
 
-    <section id="subnav">
+    <section id="subnav" class="mb-8">
       <h2 class="text-base! font-bold">subnav</h2>
       <p class="text-muted mb-4">
         pick a page. they only pretend to take you there.
@@ -1337,12 +1369,121 @@ const sections = [
       </div>
     </section>
 
+    <section id="breadcrumb">
+      <h2 class="text-base! font-bold">breadcrumb</h2>
+      <p class="text-muted mb-4">
+        step back up the trail. they only pretend to take you there.
+      </p>
+      <div class="flex flex-col gap-6">
+        {breadcrumbs.map(({ id, mode, text }) => (
+          <div>
+            <PixelStage class="bc-stage">
+              <div class={`bc bc-${id}`} data-breadcrumb data-bc-mode={mode}>
+                <div
+                  class="bc-items"
+                  data-bc-items
+                  role="group"
+                  aria-label={`${id} breadcrumb`}
+                >
+                  {id === "specimen" && (
+                    <>
+                      <span class="bc-dot" aria-hidden="true" />
+                      <span
+                        class="bc-frame viewfinder"
+                        data-bc-frame
+                        aria-hidden="true"
+                        hidden
+                      />
+                    </>
+                  )}
+                  {breadcrumbTrail.map((step, index) => (
+                    <>
+                      <button
+                        type="button"
+                        class:list={[
+                          "bc-item",
+                          {
+                            "reflection-box": id === "reflection",
+                            desync: id === "desync",
+                          },
+                        ]}
+                        data-bc-step={index}
+                      >
+                        {id === "eclipse" && (
+                          <span class="bc-eclipse-bg" aria-hidden="true">
+                            <span class="eclipse-coronas">
+                              <span class="eclipse-corona" />
+                            </span>
+                            <span class="eclipse-core" />
+                          </span>
+                        )}
+                        {mode === "back" && (
+                          <span class="bc-arrow" aria-hidden="true">
+                            <PixelArrowLeft />
+                          </span>
+                        )}
+                        {id === "desync" ? (
+                          <DesyncText text={step} />
+                        ) : (
+                          <span class="bc-label">{step}</span>
+                        )}
+                      </button>
+                      {mode === "trail" &&
+                        index < breadcrumbTrail.length - 1 && (
+                          <span
+                            class="bc-sep"
+                            data-bc-sep={index}
+                            aria-hidden="true"
+                          >
+                            {id === "specimen" ? "//" : "/"}
+                          </span>
+                        )}
+                    </>
+                  ))}
+                  <button
+                    type="button"
+                    class:list={[
+                      "bc-item bc-reset",
+                      {
+                        "reflection-box": id === "reflection",
+                        desync: id === "desync",
+                      },
+                    ]}
+                    data-bc-step="2"
+                    data-bc-reset="true"
+                    hidden
+                  >
+                    {id === "eclipse" && (
+                      <span class="bc-eclipse-bg" aria-hidden="true">
+                        <span class="eclipse-coronas">
+                          <span class="eclipse-corona" />
+                        </span>
+                        <span class="eclipse-core" />
+                      </span>
+                    )}
+                    {id === "desync" ? (
+                      <DesyncText text="return to darkroom" />
+                    ) : (
+                      <span class="bc-label">return to darkroom</span>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </PixelStage>
+            <h3 class="text-base! font-bold">{id}</h3>
+            <p class="text-sm">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
     <OnThisPage sections={sections} />
   </div>
 </Layout>
 
 <script>
   import { mountAccentConcepts } from "../../scripts/accent-concepts";
+  import { mountBreadcrumb } from "../../scripts/breadcrumb";
   import { mountCursorEffect } from "../../scripts/cursor-effects";
   import { mountLoader, mountToggle } from "../../scripts/eclipse";
   import { mountSelection } from "../../scripts/selection";
@@ -1372,6 +1513,9 @@ const sections = [
   document
     .querySelectorAll<HTMLElement>("[data-subnav]")
     .forEach((root) => mountSubnav(root));
+  document
+    .querySelectorAll<HTMLElement>("[data-breadcrumb]")
+    .forEach((root) => mountBreadcrumb(root));
 </script>
 
 <style>
@@ -3734,6 +3878,203 @@ const sections = [
     }
 
     .sn-eclipse .sn-item[aria-current] .sn-sun::after {
+      animation: none;
+    }
+  }
+
+  /* Breadcrumb / go-back concepts. */
+  section :global(.bc-stage) {
+    min-height: 76px;
+    margin-bottom: 8px;
+    padding: 16px 24px;
+  }
+
+  .bc {
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  .bc-items {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 22px;
+  }
+
+  .bc-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ns-fg-muted);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+    transition: color var(--motion-surface);
+  }
+
+  .bc-item[hidden],
+  .bc-sep[hidden] {
+    display: none;
+  }
+
+  .bc-item:is(:hover, :focus-visible) {
+    color: var(--ns-accent);
+  }
+
+  .bc-sep {
+    color: var(--ns-fg-faint);
+    font-size: 11px;
+    line-height: 16px;
+    user-select: none;
+  }
+
+  .bc-arrow {
+    display: inline-flex;
+    transition: transform var(--motion-surface);
+  }
+
+  /* 1. back: the existing darkroom go-back link */
+  .bc-back .bc-item:is(:hover, :focus-visible) .bc-arrow {
+    transform: translateX(-2px);
+  }
+
+  /* 2. reflection: lit block on hover, with fallout underneath */
+  .bc-reflection .bc-items {
+    gap: 4px;
+  }
+
+  .bc-reflection .bc-item {
+    padding: 2px 6px;
+    margin-left: -6px;
+    transition:
+      color var(--motion-surface),
+      background var(--motion-surface);
+  }
+
+  .bc-reflection .bc-sep + .bc-item {
+    margin-left: 0;
+  }
+
+  .bc-reflection .bc-item:not(:hover):not(:focus-visible)::after {
+    content: none;
+  }
+
+  .bc-reflection .bc-item:is(:hover, :focus-visible) {
+    color: var(--ns-accent-fg);
+    background: var(--ns-accent);
+  }
+
+  /* 3. specimen: containment readout with blinking dot and sliding viewfinder */
+  .bc-specimen .bc-items {
+    gap: 10px;
+    width: fit-content;
+    padding: 3px 10px 3px 8px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+  }
+
+  .bc-dot {
+    width: 4px;
+    height: 4px;
+    background: var(--ns-accent);
+    animation: specimen-blink var(--motion-blink);
+  }
+
+  .bc-specimen .bc-item {
+    padding: 1px 2px;
+  }
+
+  .bc-frame {
+    position: absolute;
+    inset: 2px auto 2px var(--x);
+    width: var(--width);
+    pointer-events: none;
+    transition:
+      left var(--motion-snap),
+      width var(--motion-snap);
+  }
+
+  .bc-frame[hidden] {
+    display: none;
+  }
+
+  .bc-frame::before {
+    --viewfinder: var(--ns-accent);
+    inset: -2px -5px;
+  }
+
+  /* 4. eclipse: hovered crumb drops into a void ringed by a corona */
+  .bc-eclipse .bc-items {
+    isolation: isolate;
+    gap: 10px;
+  }
+
+  .bc-eclipse .bc-item {
+    padding: 2px 4px;
+    margin-left: -4px;
+  }
+
+  .bc-eclipse .bc-sep + .bc-item {
+    margin-left: 0;
+  }
+
+  .bc-eclipse-bg {
+    position: absolute;
+    inset: -1px -4px;
+    z-index: -1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-surface);
+  }
+
+  .bc-eclipse-bg :is(.eclipse-coronas, .eclipse-corona, .eclipse-core) {
+    inset: 0;
+  }
+
+  .bc-eclipse .bc-item:is(:hover, :focus-visible) {
+    color: var(--ns-fg-bright);
+    text-shadow: 0 0 6px var(--ns-accent);
+  }
+
+  .bc-eclipse .bc-item:is(:hover, :focus-visible) .bc-eclipse-bg {
+    opacity: 1;
+  }
+
+  /* 5. desync: dead-channel go-back strip that tears on hover */
+  .bc-desync .bc-item {
+    padding: 3px 8px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+    transition:
+      color var(--motion-surface),
+      border-color var(--motion-surface);
+  }
+
+  .bc-desync .bc-item:is(:hover, :focus-visible) {
+    border-color: var(--ns-accent);
+  }
+
+  .bc-desync .bc-item:is(:hover, :focus-visible) .bc-arrow {
+    transform: translateX(-2px);
+  }
+
+  .bc-desync .bc-item:not(:hover):not(:focus-visible) :global(.desync-top),
+  .bc-desync .bc-item:not(:hover):not(:focus-visible) :global(.desync-bottom) {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bc-item,
+    .bc-arrow,
+    .bc-frame,
+    .bc-eclipse-bg {
+      transition: none;
+    }
+
+    .bc-dot {
       animation: none;
     }
   }

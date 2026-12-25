@@ -1,13 +1,13 @@
 ---
 import { readFile } from "node:fs/promises";
 import AccentStrip from "../../../components/AccentStrip.astro";
+import Breadcrumb from "../../../components/Breadcrumb.astro";
 import Button from "../../../components/Button.astro";
 import Checkbox from "../../../components/Checkbox.astro";
 import CodeSample from "../../../components/CodeSample.astro";
 import Heading from "../../../components/Heading.astro";
 import NiceShotNav from "../../../components/NiceShotNav.astro";
 import OnThisPage from "../../../components/OnThisPage.astro";
-import PixelArrowLeft from "../../../components/PixelArrowLeft.astro";
 import PixelDownload from "../../../components/PixelDownload.astro";
 import PixelStage from "../../../components/PixelStage.astro";
 import Tabs from "../../../components/Tabs.astro";
@@ -44,13 +44,12 @@ function roleVar(role: string) {
   <div class="relative pt-4" data-darkroom>
     {/* In the space above the title, so the side nav still lines up */}
     <div class="absolute top-0">
-      <a
-        href="/projects/nice-shot"
-        class="text-muted! hover:text-accent! flex w-fit items-center gap-1 text-xs"
-      >
-        <PixelArrowLeft />
-        nice-shot
-      </a>
+      <Breadcrumb
+        items={[
+          { label: "projects", href: "/projects" },
+          { label: "nice-shot", href: "/projects/nice-shot" },
+        ]}
+      />
     </div>
     <Heading as="h1" text="darkroom">
       <NiceShotNav />
