@@ -12,6 +12,7 @@ import Logo from "../../components/Logo.astro";
 import NavLink from "../../components/nav-link";
 import OnThisPage from "../../components/OnThisPage.astro";
 import OutLink from "../../components/OutLink.astro";
+import PixelArrowLeft from "../../components/PixelArrowLeft.astro";
 import PixelArrowUpRight from "../../components/PixelArrowUpRight.astro";
 import PixelDownload from "../../components/PixelDownload.astro";
 import PixelStage from "../../components/PixelStage.astro";
@@ -189,6 +190,29 @@ const sections = [
           <h3 class="text-base! mb-0! font-bold">PixelArrowUpRight</h3>
           <p class="text-muted text-sm">
             7×7 crisp-edged north-east arrow.
+          </p>
+        </article>
+
+        <article class="component-card" data-icon-card style="--icon-scale: 2">
+          <PixelStage class="icon-stage aspect-square">
+            <span class="icon-preview text-accent">
+              <PixelArrowLeft />
+            </span>
+            <Slider
+              class="icon-slider"
+              label="size"
+              min={1}
+              max={4}
+              step={1}
+              value={2}
+              marks={["1×", "2×", "3×", "4×"]}
+              unit="×"
+              ariaLabel="PixelArrowLeft icon size"
+            />
+          </PixelStage>
+          <h3 class="text-base! mb-0! font-bold">PixelArrowLeft</h3>
+          <p class="text-muted text-sm">
+            7×7 crisp-edged left arrow.
           </p>
         </article>
 
@@ -522,6 +546,7 @@ const sections = [
 
 <script>
   import { REFLECTION_PATH, WORDMARK_PATH } from "../../data/logo";
+  import { triggerDownload } from "../../scripts/download";
 
   document.querySelectorAll<HTMLElement>("[data-icon-card]").forEach((card) => {
     const input = card.querySelector<HTMLInputElement>('input[type="range"]');
@@ -533,17 +558,6 @@ const sections = [
     input.addEventListener("input", syncScale);
     syncScale();
   });
-
-  function triggerDownload(blob: Blob, filename: string) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  }
 
   function buildAssetSvg(
     target: string,

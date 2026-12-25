@@ -14,7 +14,7 @@ type Layer = {
 };
 
 // Surfaces with a background of their own, which would cover the page's layer
-const SURFACE = ".pixel-stage, .pixel-tile";
+const SURFACE = ".pixel-stage, .pixel-tile, .code";
 // Inline text with a background, which steps aside for the void instead, so the
 // void can join up with the text around it
 const GROUND = ".desync:has(.desync-text)";
@@ -51,7 +51,9 @@ function measure(range: Range, grounds: Set<HTMLElement>) {
   const part = document.createRange();
   for (const node of selectedNodes(range)) {
     const parent = node.parentElement;
-    if (!parent || !node.data.trim() || parent.closest(SKIP)) continue;
+    if (!parent || parent.closest(SKIP)) continue;
+    // Between elements it's only formatting, but in code it's part of the line
+    if (!node.data.trim() && !parent.closest("pre")) continue;
     if (
       !parent.checkVisibility({
         opacityProperty: true,

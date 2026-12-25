@@ -1,0 +1,89 @@
+namespace nice_shot_web
+
+/// WCAG contrast of one color role against the color it's used on.
+@derive(std.Json)
+pub struct RoleContrast {
+    pub role: str
+    pub hex: str
+    pub on: str
+    pub ratio: f64
+}
+
+@derive(std.Json)
+pub struct ToolFile {
+    pub path: str
+    pub content: str
+}
+
+@derive(std.Json)
+pub struct Tool {
+    pub id: str
+    pub files: Vec<ToolFile>
+}
+
+@derive(std.Json)
+pub struct Output {
+    pub contrast: Vec<RoleContrast>
+    pub tools: Vec<Tool>
+}
+
+priv fn contrast(role: str, c: nice_shot.Srgb, on: str, bg: nice_shot.Srgb) -> RoleContrast {
+    RoleContrast {
+        role: role.clone()
+        hex: c.to_hex()
+        on: on.clone()
+        ratio: nice_shot.contrast_ratio(c, bg)
+    }
+}
+
+priv fn build(accent: str, fg_bright_strings: bool, italic_comments: bool) -> Output fails { nice_shot.ColorError } {
+    let theme = nice_shot.Theme.build(nice_shot.ThemeOptions {
+        accent: accent.clone()
+        string_style: if fg_bright_strings { .FgBright } else { .AccentMuted }
+        italic_comments
+        transparent: false
+    })?
+    let p = theme.palette
+    let base = p.bg.base
+    let tools: Vec<Tool> = []
+    for a in nice_shot.ADAPTERS {
+        let files: Vec<ToolFile> = []
+        for f in a.emit(theme) {
+            files.push(ToolFile { path: f.path.clone(), content: f.content.clone() })
+        }
+        tools.push(Tool { id: a.info().id.clone(), files: move files })
+    }
+    Output {
+        contrast: [
+            contrast("accent.base", p.accent.base, "bg.base", base),
+            contrast("accent.bright", p.accent.bright, "bg.base", base),
+            contrast("accent.muted", p.accent.muted, "bg.base", base),
+            contrast("accent.fg", p.accent.fg, "accent.base", p.accent.base),
+            contrast("fg.bright", p.fg.bright, "bg.base", base),
+            contrast("fg.base", p.fg.base, "bg.base", base),
+            contrast("fg.base", p.fg.base, "accent.subtle", p.accent.subtle),
+            contrast("fg.muted", p.fg.muted, "bg.base", base),
+            contrast("fg.dim", p.fg.dim, "bg.base", base),
+            contrast("fg.comment", p.fg.comment, "bg.base", base),
+            contrast("fg.faint", p.fg.faint, "bg.base", base),
+            contrast("error", p.sem.error, "bg.base", base),
+            contrast("warning", p.sem.warning, "bg.base", base),
+            contrast("success", p.sem.success, "bg.base", base),
+            contrast("info", p.sem.info, "bg.base", base),
+        ]
+        tools: move tools
+    }
+}
+
+/// Generate every config as JSON into `out`. Returns its length, -1 for an invalid accent,
+/// or -2 when `out` is too small.
+@export("nice_shot_generate")
+pub fn nice_shot_generate(accent: [u8], fg_bright_strings: u32, italic_comments: u32, mut out: [u8]) -> i32 {
+    let text = std.bytes.to_str(accent) catch { _ => return -1 }
+    let result = build(text, fg_bright_strings != 0, italic_comments != 0) catch { _ => return -1 }
+    let json = std.json.encode(result)
+    let bytes = std.bytes.of_str(json)
+    if bytes.len() > out.len() { return -2 }
+    for i in 0..bytes.len() { out[i] = bytes[i] }
+    bytes.len().to_i32()
+}

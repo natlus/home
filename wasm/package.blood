@@ -1,0 +1,13 @@
+Package {
+    name: "nice_shot_web"
+    version: "0.1.0"
+    src: "src"
+    ffi: Ffi { symbols: ["nice_shot_generate"] }
+    deps: [
+        Dep {
+            name: "nice_shot"
+            source: .Git { url: "https://github.com/natlus/nice-shot.git", rev: "569eb7d5088c6e5c1063b50003ed3ed3b7371956" }
+            caps: [.Env, .Fs, .Stdio]
+        }
+    ]
+}

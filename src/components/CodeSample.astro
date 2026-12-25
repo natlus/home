@@ -1,0 +1,109 @@
+---
+import { escapeHtml } from "../scripts/highlight";
+
+interface Props {
+  // Marked up as in data/nice-shot.ts
+  code: string;
+}
+
+const { code } = Astro.props;
+
+// Splitting on a group puts what it matched at the odd indexes
+const html = code
+  .split("\n")
+  .map((line) => {
+    const parts = line.split(/«(\w .*?)»/).map((part, i) =>
+      i % 2
+        ? `<span class="${part[0]}">${escapeHtml(part.slice(2))}</span>`
+        : part
+            .split(/([^\w\s]+)/)
+            .map((text, j) =>
+              j % 2 ? `<span class="p">${escapeHtml(text)}</span>` : text,
+            )
+            .join(""),
+    );
+    return `<span class="line">${parts.join("")}</span>`;
+  })
+  .join("\n");
+---
+
+<pre class="sample syntax"><code set:html={html} /></pre>
+
+<style>
+  .sample {
+    margin: 0;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--ns-syntax-variable);
+    tab-size: 2;
+  }
+
+  .sample code {
+    font: inherit;
+    counter-reset: line;
+  }
+
+  .sample :global(.line)::before {
+    display: inline-block;
+    width: 2ch;
+    margin-right: 2ch;
+    color: var(--ns-fg-faint);
+    text-align: right;
+    content: counter(line) / "";
+    counter-increment: line;
+  }
+</style>
+
+<style is:global>
+  /* Also colors the darkroom's generated files, see highlight.ts */
+  .syntax .c {
+    color: var(--ns-syntax-comment);
+    font-style: var(--ns-syntax-comment-style);
+  }
+
+  .syntax .k {
+    color: var(--ns-syntax-keyword);
+    font-weight: var(--ns-syntax-keyword-weight);
+  }
+
+  .syntax .f {
+    color: var(--ns-syntax-function);
+  }
+
+  .syntax .t {
+    color: var(--ns-syntax-type);
+  }
+
+  .syntax .g {
+    color: var(--ns-syntax-tag);
+  }
+
+  .syntax .s {
+    color: var(--ns-syntax-string);
+  }
+
+  .syntax .n {
+    color: var(--ns-syntax-number);
+  }
+
+  .syntax .b {
+    color: var(--ns-syntax-builtin);
+  }
+
+  .syntax .m {
+    color: var(--ns-syntax-namespace);
+  }
+
+  .syntax .a {
+    color: var(--ns-syntax-attribute);
+  }
+
+  .syntax .p {
+    color: var(--ns-syntax-punctuation);
+  }
+
+  .syntax .v {
+    color: var(--ns-syntax-property);
+  }
+</style>

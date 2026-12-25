@@ -1,0 +1,430 @@
+---
+import { readFile } from "node:fs/promises";
+import AccentStrip from "../../../components/AccentStrip.astro";
+import Button from "../../../components/Button.astro";
+import Checkbox from "../../../components/Checkbox.astro";
+import CodeSample from "../../../components/CodeSample.astro";
+import Heading from "../../../components/Heading.astro";
+import NiceShotNav from "../../../components/NiceShotNav.astro";
+import OnThisPage from "../../../components/OnThisPage.astro";
+import PixelArrowLeft from "../../../components/PixelArrowLeft.astro";
+import PixelDownload from "../../../components/PixelDownload.astro";
+import PixelStage from "../../../components/PixelStage.astro";
+import Tabs from "../../../components/Tabs.astro";
+import UiMocks from "../../../components/UiMocks.astro";
+import { accents, DEFAULT_ACCENT_ID } from "../../../data/accents";
+import { samples, tools } from "../../../data/nice-shot";
+import Layout from "../../../layouts/Layout.astro";
+import { highlight } from "../../../scripts/highlight";
+import {
+  formatRatio,
+  loadGenerator,
+  wcagLevel,
+} from "../../../scripts/nice-shot";
+
+// The default theme is generated at build time, and the script takes it from
+// there in the browser
+const generate = await loadGenerator(
+  await readFile("src/assets/nice-shot.wasm"),
+);
+const theme = generate({
+  accent: DEFAULT_ACCENT_ID,
+  brightStrings: false,
+  italicComments: true,
+});
+const seed = accents.find(({ id }) => id === DEFAULT_ACCENT_ID)!.hex;
+const nvimFiles = theme.tools[0].files;
+
+function roleVar(role: string) {
+  return `var(--ns-${role.replace(".", "-")})`;
+}
+---
+
+<Layout>
+  <div class="relative pt-4" data-darkroom>
+    {/* In the space above the title, so the side nav still lines up */}
+    <div class="absolute top-0">
+      <a
+        href="/projects/nice-shot"
+        class="text-muted! hover:text-accent! flex w-fit items-center gap-1 text-xs"
+      >
+        <PixelArrowLeft />
+        nice-shot
+      </a>
+    </div>
+    <Heading as="h1" text="darkroom">
+      <NiceShotNav />
+    </Heading>
+    <p class="text-muted text-sm">
+      pick an accent and the whole page develops in it. then copy the theme for
+      your tools.
+    </p>
+
+    <div class="bar waterline">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <div class="hex">
+          <input
+            type="color"
+            value={seed}
+            aria-label="pick a custom accent"
+            data-color
+          />
+          <input
+            type="text"
+            value={seed}
+            maxlength="7"
+            spellcheck="false"
+            autocomplete="off"
+            aria-label="accent as a hex color"
+            aria-describedby="hex-error"
+            data-hex
+          />
+        </div>
+        <div class="flex gap-3 sm:ml-auto">
+          <Checkbox label="bright strings" data-strings />
+          <Checkbox label="italic comments" checked data-italics />
+        </div>
+      </div>
+      <p id="hex-error" class="error text-xs" role="status" data-error></p>
+      <AccentStrip />
+    </div>
+
+    <section id="preview" class="mb-10">
+      <h2 class="sr-only">preview</h2>
+      <div class="previews">
+        <Tabs
+          label="language"
+          name="sample"
+          options={samples.map(({ id, name }) => ({ value: id, label: name }))}
+        />
+        <div
+          class="code"
+          tabindex="0"
+          role="region"
+          aria-label="code"
+          data-panels="sample"
+        >
+          {samples.map(({ id, code }, index) => (
+            <div data-panel={id} hidden={index > 0}>
+              <CodeSample code={code} />
+            </div>
+          ))}
+        </div>
+        <Tabs
+          label="interface"
+          name="mock"
+          options={["agent", "shell", "git"].map((id) => ({
+            value: id,
+            label: id,
+          }))}
+        />
+        <PixelStage class="items-stretch! p-[15px]" data-panels="mock">
+          <UiMocks />
+        </PixelStage>
+      </div>
+    </section>
+
+    <section id="contrast" class="mb-10">
+      <h2 class="text-base! font-bold">contrast</h2>
+      <p class="text-muted mb-4 text-sm">
+        wcag contrast for every text role. comments and faint text sit below aa
+        on purpose, so they stay out of the way.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">role</th>
+            <th scope="col">hex</th>
+            <th scope="col">on</th>
+            <th scope="col">ratio</th>
+            <th scope="col">level</th>
+          </tr>
+        </thead>
+        <tbody>
+          {theme.contrast.map(({ role, hex, on, ratio }) => (
+            <tr data-contrast>
+              <th scope="row">
+                <span
+                  class="chip"
+                  style={{ color: roleVar(role), background: roleVar(on) }}
+                  aria-hidden="true"
+                >
+                  Aa
+                </span>
+                {role}
+              </th>
+              <td>{hex}</td>
+              <td>{on}</td>
+              <td>{formatRatio(ratio)}</td>
+              <td>{wcagLevel(ratio)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section id="export">
+      <h2 class="text-base! font-bold">export</h2>
+      <p class="text-muted mb-4 text-sm">
+        the same files the generator writes, with your accent.
+      </p>
+
+      <div class="flex flex-col gap-3">
+        <Tabs
+          label="tool"
+          name="tool"
+          options={tools.map(({ id, name }) => ({ value: id, label: name }))}
+        />
+        <div class="contents" data-nvim-files>
+          <Tabs
+            label="neovim file"
+            name="nvim-file"
+            options={nvimFiles.map(({ path }) => ({
+              value: path,
+              label: path.replace("lua/nice-shot/", ""),
+            }))}
+          />
+        </div>
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <p class="min-w-0 flex-1 basis-40 text-sm">
+            <span class="text-muted">save to</span>{" "}
+            <span class="text-bright wrap-anywhere" data-target>
+              {tools[0].target + nvimFiles[0].path}
+            </span>
+            <br />
+            <span class="text-muted" data-next>{`then ${tools[0].next}`}</span>
+          </p>
+          <div class="flex items-center gap-1">
+            <span class="text-muted text-xs" role="status" data-status></span>
+            <Button text="copy" data-copy />
+            <Button text="download" variant="monochrome" data-download>
+              <PixelDownload />
+            </Button>
+          </div>
+        </div>
+        <pre
+          class="code output syntax"
+          tabindex="0"
+          role="region"
+          aria-label="generated file"
+        ><code data-output set:html={highlight(nvimFiles[0].content, nvimFiles[0].path)} /></pre>
+      </div>
+    </section>
+
+    <OnThisPage sections={["preview", "contrast", "export"]} />
+  </div>
+</Layout>
+
+<script>
+  import { mountDarkroom } from "../../../scripts/darkroom";
+
+  void mountDarkroom(document.querySelector<HTMLElement>("[data-darkroom]")!);
+</script>
+
+<style>
+  /* Stays in reach while you look at what it changes */
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0 calc(-1 * var(--grid)) calc(3 * var(--grid));
+    padding: 16px var(--grid) 0;
+    background: var(--ns-bg);
+  }
+
+  .bar :global(.accent-strip) {
+    flex: none;
+    max-width: none;
+  }
+
+  section[id] {
+    scroll-margin-top: 136px;
+  }
+
+  .hex {
+    display: flex;
+    align-items: center;
+    height: calc(4 * var(--grid) + 1px);
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-fg-faint);
+    transition: border-color var(--motion-surface);
+  }
+
+  .hex:hover,
+  .hex:focus-within {
+    border-color: var(--ns-accent);
+  }
+
+  .hex:has([aria-invalid]) {
+    border-color: var(--ns-error);
+  }
+
+  .hex input {
+    height: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .hex input:focus-visible {
+    outline: 1px solid var(--ns-focus-ring);
+    outline-offset: 3px;
+  }
+
+  .hex [type="color"] {
+    appearance: none;
+    width: calc(4 * var(--grid));
+    padding: 7px;
+    cursor: pointer;
+  }
+
+  .hex [type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .hex [type="color"]::-webkit-color-swatch {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .hex [type="color"]::-moz-color-swatch {
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* iOS zooms in on anything smaller */
+  .hex [type="text"] {
+    width: calc(7ch + 2 * var(--grid));
+    padding: 0 var(--grid);
+    color: var(--ns-fg-bright);
+    font-size: 16px;
+  }
+
+  .error {
+    color: var(--ns-error);
+  }
+
+  .error:empty {
+    display: none;
+  }
+
+  /* Holds the selection's layer, see eclipse-selection.ts */
+  .code {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    padding: 15px;
+    overflow: auto;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+  }
+
+  .code:focus-visible {
+    outline: 1px solid var(--ns-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .previews {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(3 * var(--grid));
+  }
+
+  /* As tall as the longest sample, so the page holds still between them, and
+     ending on the stage's pixel grid */
+  .previews > :global(:is(.code, .pixel-stage)) {
+    min-height: calc(44 * var(--grid) + 1px);
+  }
+
+  /* Tabs in one row and boxes in the next, however many lines the tabs take.
+     The stage rounds its width down to its grid, and the code takes the rest. */
+  @media (width >= 48rem) {
+    .previews {
+      grid-template-rows: auto 1fr;
+      grid-template-columns:
+        minmax(0, 1fr)
+        calc(round(down, 50% - 1.5 * var(--grid) - 1px, var(--grid)) + 1px);
+      grid-auto-flow: column;
+    }
+
+    .previews > :global(.tabs) {
+      align-self: end;
+    }
+  }
+
+  .output {
+    max-height: 400px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .output code {
+    font: inherit;
+  }
+
+  table {
+    width: 100%;
+    font-size: 14px;
+    line-height: 24px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :is(th, td) {
+    padding: 4px var(--grid) 4px 0;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  tr {
+    border-bottom: 1px solid var(--ns-border);
+  }
+
+  thead th {
+    color: var(--ns-fg-muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  tbody th {
+    color: var(--ns-fg-bright);
+    font-weight: 400;
+  }
+
+  :is(th, td):nth-child(4) {
+    text-align: right;
+  }
+
+  :is(th, td):nth-child(5) {
+    padding: 4px 0 4px var(--grid);
+    text-align: right;
+  }
+
+  tbody :is(td:nth-child(2), td:nth-child(3)) {
+    color: var(--ns-fg-muted);
+  }
+
+  .chip {
+    display: inline-block;
+    margin-right: var(--grid);
+    padding: 0 4px;
+    line-height: 20px;
+    font-weight: 700;
+  }
+
+  @media (width < 40rem) {
+    table {
+      font-size: 12px;
+    }
+
+    /* The page is what most of them sit on */
+    :is(th, td):nth-child(3) {
+      display: none;
+    }
+  }
+</style>
