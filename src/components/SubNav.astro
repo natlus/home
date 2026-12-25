@@ -1,0 +1,68 @@
+---
+import PixelArrowUpRight from "./PixelArrowUpRight.astro";
+
+interface Props {
+  // Names the nav for screen readers
+  label: string;
+  // Links to other sites open in a new tab
+  links: { href: string; label: string }[];
+}
+
+const { label: name, links } = Astro.props;
+const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+
+<nav aria-label={name}>
+  {links.map(({ href, label }) => {
+    const current = href === pathname;
+    const external = href.startsWith("https:");
+    return (
+      <a
+        href={href}
+        class:list={["link", { "reflection-box": current }]}
+        aria-current={current ? "page" : undefined}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener noreferrer" : undefined}
+      >
+        {label}
+        {external && <PixelArrowUpRight />}
+      </a>
+    );
+  })}
+</nav>
+
+<style>
+  nav {
+    display: flex;
+  }
+
+  .link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    color: var(--ns-fg-muted);
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 16px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .link:hover {
+    color: var(--ns-accent);
+  }
+
+  /* A lit block on the waterline */
+  .link[aria-current] {
+    color: var(--ns-accent-fg);
+    background: var(--ns-accent);
+  }
+
+  @media (width >= 40rem) {
+    .link {
+      font-size: 14px;
+    }
+  }
+</style>

@@ -1,9 +1,8 @@
 ---
 import Blood from "../../components/Blood.astro";
 import Heading from "../../components/Heading.astro";
-import Horizon from "../../components/Horizon.astro";
 import NiceShotLogo from "../../components/NiceShotLogo.astro";
-import OutLink from "../../components/OutLink.astro";
+import NiceShotNav from "../../components/NiceShotNav.astro";
 import Tag from "../../components/Tag.astro";
 import { accents } from "../../data/accents";
 import Layout from "../../layouts/Layout.astro";
@@ -39,10 +38,9 @@ const tools = [
     <section>
       <NiceShotLogo />
       <div class="flex flex-col gap-2">
-        <div class="flex items-center gap-1">
-          <span class="text-bright font-bold">one shot of color.</span>
-          <Horizon />
-          <OutLink href="https://github.com/natlus/nice-shot">github</OutLink>
+        <div class="waterline mb-2 flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
+          <span class="text-bright pb-0.5 font-bold">one shot of color.</span>
+          <NiceShotNav />
         </div>
         <p>
           a minimalist dark theme with a single accent color. code is sorted by

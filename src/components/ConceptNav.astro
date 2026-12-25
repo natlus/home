@@ -1,57 +1,12 @@
 ---
-const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
-
-const links = [
-  { href: "/concept", label: "codex" },
-  { href: "/concept/elements", label: "elements" },
-  { href: "/concept/experiments", label: "experiments" },
-];
+import SubNav from "./SubNav.astro";
 ---
 
-<nav aria-label="codex">
-  {links.map(({ href, label }) => {
-    const current = href === pathname;
-    return (
-      <a
-        href={href}
-        class:list={["link", { "reflection-box": current }]}
-        aria-current={current ? "page" : undefined}
-      >
-        {label}
-      </a>
-    );
-  })}
-</nav>
-
-<style>
-  nav {
-    display: flex;
-  }
-
-  .link {
-    position: relative;
-    padding: 4px 8px;
-    color: var(--ns-fg-muted);
-    font-size: 12px;
-    font-weight: 900;
-    line-height: 16px;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .link:hover {
-    color: var(--ns-accent);
-  }
-
-  /* A lit block on the waterline */
-  .link[aria-current] {
-    color: var(--ns-accent-fg);
-    background: var(--ns-accent);
-  }
-
-  @media (width >= 40rem) {
-    .link {
-      font-size: 14px;
-    }
-  }
-</style>
+<SubNav
+  label="codex"
+  links={[
+    { href: "/concept", label: "codex" },
+    { href: "/concept/elements", label: "elements" },
+    { href: "/concept/experiments", label: "experiments" },
+  ]}
+/>
