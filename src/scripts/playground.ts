@@ -83,7 +83,7 @@ export async function mountPlayground(root: HTMLElement) {
     const { path, content } = file();
     nvimFiles.hidden = tool.id !== "nvim";
     target.textContent = tool.id === "nvim" ? tool.target + path : tool.target;
-    next.textContent = tool.next;
+    next.textContent = `then ${tool.next}`;
     status.textContent = "";
     if (output.textContent !== content) {
       output.textContent = content;
