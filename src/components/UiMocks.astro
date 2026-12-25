@@ -1,4 +1,6 @@
 ---
+import Sun from "./Sun.astro";
+
 // Stand-ins for the kinds of tools the theme is for, not for any real one
 const steps = [
   { name: "you", text: "why is it dark at noon?" },
@@ -67,7 +69,7 @@ const commits = [
     </span>
   </div>
   <div class="row foot">
-    <span class="muted">light left</span>
+    <Sun />
     <span class="meter"></span>
     <span>42%</span>
   </div>
@@ -291,6 +293,12 @@ const commits = [
     color: var(--ns-accent-fg);
     font-weight: 700;
     background: var(--ns-accent);
+  }
+
+  /* Sits on the same line as the meter */
+  .foot :global(.sun) {
+    flex-shrink: 0;
+    margin-top: -2px;
   }
 
   .meter {
