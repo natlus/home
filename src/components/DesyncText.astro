@@ -22,8 +22,10 @@ const layers = ["ghost", "top", "middle", "bottom"];
   }
 
   /* Keeps the size and the accessible text, the layers do the drawing */
-  .desync-source {
-    opacity: 0;
+  .desync-source,
+  .desync-source::selection {
+    /* Not opacity, which would hide the selection background too */
+    color: transparent;
   }
 
   /* 18px tall, which is what the cuts in the desync timeline are measured for */
