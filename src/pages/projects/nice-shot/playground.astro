@@ -9,6 +9,7 @@ import OnThisPage from "../../../components/OnThisPage.astro";
 import PixelDownload from "../../../components/PixelDownload.astro";
 import PixelStage from "../../../components/PixelStage.astro";
 import Tabs from "../../../components/Tabs.astro";
+import UiMocks from "../../../components/UiMocks.astro";
 import { accents, DEFAULT_ACCENT_ID } from "../../../data/accents";
 import { samples, tools } from "../../../data/nice-shot";
 import Layout from "../../../layouts/Layout.astro";
@@ -30,24 +31,6 @@ const theme = generate({
 });
 const seed = accents.find(({ id }) => id === DEFAULT_ACCENT_ID)!.hex;
 const nvimFiles = theme.tools[0].files;
-
-const files = ["corona.ts", "sky.ts", "sun.ts", "readme.md"];
-const diagnostics = [
-  { role: "error", mark: "✗", text: "sun not found" },
-  { role: "warning", mark: "!", text: "don't look up" },
-  { role: "success", mark: "✓", text: "birds are back" },
-  { role: "info", mark: "i", text: "7 minutes left" },
-];
-const ansi = [
-  "black",
-  "red",
-  "green",
-  "yellow",
-  "blue",
-  "magenta",
-  "cyan",
-  "white",
-];
 
 function roleVar(role: string) {
   return `var(--ns-${role.replace(".", "-")})`;
@@ -101,72 +84,36 @@ function roleVar(role: string) {
         code sorts by brightness. the accent marks functions, types and focus.
       </p>
 
-      <div class="flex flex-col gap-3">
+      <div class="previews">
         <Tabs
           label="language"
           name="sample"
-          options={samples.map(({ id, name }) => ({
+          options={samples.map(({ id, name }) => ({ value: id, label: name }))}
+        />
+        <div
+          class="code"
+          tabindex="0"
+          role="region"
+          aria-label="code"
+          data-panels="sample"
+        >
+          {samples.map(({ id, code }, index) => (
+            <div data-panel={id} hidden={index > 0}>
+              <CodeSample code={code} />
+            </div>
+          ))}
+        </div>
+        <Tabs
+          label="interface"
+          name="mock"
+          options={["agent", "shell", "git"].map((id) => ({
             value: id,
-            label: name,
+            label: id,
           }))}
         />
-        <div class="previews">
-          <div class="code" tabindex="0" role="region" aria-label="code">
-            {samples.map(({ id, code }, index) => (
-              <div data-sample={id} hidden={index > 0}>
-                <CodeSample code={code} />
-              </div>
-            ))}
-          </div>
-
-          <PixelStage class="items-stretch! p-[15px]">
-            <div class="window">
-              <div class="panes">
-                <ul class="files">
-                  {files.map((name, index) => (
-                    <li class:list={{ active: index === 0 }}>{name}</li>
-                  ))}
-                </ul>
-                <div class="diff">
-                  <div class="context">&nbsp; if (!sun) return;</div>
-                  <div class="delete">
-                    - sun.cover(<mark>12</mark>);
-                  </div>
-                  <div class="add">
-                    + sun.cover(<mark>42</mark>);
-                  </div>
-                  <div class="context">&nbsp; await birds();</div>
-                </div>
-              </div>
-              <ul class="diagnostics">
-                {diagnostics.map(({ role, mark, text }) => (
-                  <li style={{ background: `var(--ns-${role}-bg)` }}>
-                    <span style={{ color: `var(--ns-${role})` }}>
-                      <span class="mr-[1ch]" aria-hidden="true">
-                        {mark}
-                      </span>
-                      {role}
-                    </span>
-                    <span>{text}</span>
-                  </li>
-                ))}
-              </ul>
-              <div class="flex flex-wrap gap-2 p-2">
-                <Button text="primary" />
-                <Button text="secondary" variant="monochrome" />
-              </div>
-              <div class="ansi" role="img" aria-label="the 16 terminal colors">
-                {["", "bright-"].map((prefix) =>
-                  ansi.map((name) => (
-                    <span
-                      style={{ background: `var(--ns-ansi-${prefix}${name})` }}
-                    />
-                  )),
-                )}
-              </div>
-            </div>
-          </PixelStage>
-        </div>
+        <PixelStage class="items-stretch! p-[15px]" data-panels="mock">
+          <UiMocks />
+        </PixelStage>
       </div>
     </section>
 
@@ -384,16 +331,23 @@ function roleVar(role: string) {
 
   /* As tall as the longest sample, so the page holds still between them, and
      ending on the stage's pixel grid */
-  .previews .code {
+  .previews > :global(:is(.code, .pixel-stage)) {
     min-height: calc(44 * var(--grid) + 1px);
   }
 
-  /* The stage rounds its width down to its grid, and the code takes the rest */
+  /* Tabs in one row and boxes in the next, however many lines the tabs take.
+     The stage rounds its width down to its grid, and the code takes the rest. */
   @media (width >= 48rem) {
     .previews {
+      grid-template-rows: auto 1fr;
       grid-template-columns:
         minmax(0, 1fr)
         calc(round(down, 50% - 1.5 * var(--grid) - 1px, var(--grid)) + 1px);
+      grid-auto-flow: column;
+    }
+
+    .previews > :global(.tabs) {
+      align-self: end;
     }
   }
 
@@ -406,93 +360,6 @@ function roleVar(role: string) {
 
   .output code {
     font: inherit;
-  }
-
-  .window {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    font-size: 12px;
-    line-height: 20px;
-    background: var(--ns-bg);
-    border: 1px solid var(--ns-border);
-  }
-
-  .panes {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    border-bottom: 1px solid var(--ns-border);
-  }
-
-  .files {
-    padding: var(--grid) 0;
-    color: var(--ns-fg-muted);
-    background: var(--ns-surface);
-    border-right: 1px solid var(--ns-border);
-  }
-
-  .files li {
-    padding: 0 12px 0 10px;
-    border-left: 2px solid transparent;
-  }
-
-  .files .active {
-    color: var(--ns-fg-bright);
-    background: var(--ns-bg-raised);
-    border-color: var(--ns-border-active);
-  }
-
-  .diff {
-    min-width: 0;
-    padding: var(--grid) 0;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-
-  .diff > div {
-    padding: 0 var(--grid);
-  }
-
-  .diff .context {
-    color: var(--ns-fg-muted);
-  }
-
-  .diff mark {
-    color: inherit;
-  }
-
-  .diff .delete {
-    background: var(--ns-diff-delete-bg);
-  }
-
-  .diff .delete mark {
-    background: var(--ns-diff-delete-content-bg);
-  }
-
-  .diff .add {
-    background: var(--ns-diff-add-bg);
-  }
-
-  .diff .add mark {
-    background: var(--ns-diff-add-content-bg);
-  }
-
-  .diagnostics li {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--grid);
-    padding: 0 var(--grid);
-  }
-
-  .ansi {
-    display: grid;
-    flex: 1;
-    grid-template-columns: repeat(8, 1fr);
-    padding: 0 calc(2 * var(--grid)) calc(2 * var(--grid));
-  }
-
-  .ansi span {
-    min-height: calc(2 * var(--grid));
   }
 
   table {

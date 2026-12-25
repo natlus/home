@@ -1,0 +1,348 @@
+---
+import Sun from "./Sun.astro";
+
+// Stand-ins for the kinds of tools the theme is for, not for any real one
+const log = [
+  { role: "success", mark: "✓", text: "birds stopped" },
+  { role: "success", mark: "✓", text: "shadows bend" },
+  { role: "warning", mark: "!", text: "42% light left" },
+  { role: "error", mark: "✗", text: "sun not found" },
+  { role: "info", mark: "i", text: "2 passed, 1 failed" },
+];
+const ansi = [
+  "black",
+  "red",
+  "green",
+  "yellow",
+  "blue",
+  "magenta",
+  "cyan",
+  "white",
+];
+const changes = [
+  { role: "success", mark: "A", name: "corona.ts" },
+  { role: "warning", mark: "M", name: "sky.ts", active: true },
+  { role: "error", mark: "D", name: "sun.ts" },
+];
+const commits = [
+  { hash: "0faf6", text: "dim sky" },
+  { hash: "787b5", text: "add moon" },
+  { hash: "9d3c6", text: "wait" },
+];
+---
+
+<div
+  class="mock agent"
+  role="img"
+  aria-label="a terminal agent waiting for a prompt"
+  data-panel="agent"
+>
+  <div class="hero">
+    <Sun />
+    <span class="bright">corona</span>
+  </div>
+  <div class="prompt">
+    <span class="muted">
+      <span class="cursor cursor-on-text">a</span>sk about the sky
+    </span>
+    <span class="row">
+      <span class="accent">build</span>
+      <span class="muted">·</span>
+      <span>umbra 2</span>
+      <span class="muted">·</span>
+      <b style="color: var(--ns-warning)">low</b>
+    </span>
+  </div>
+  <div class="row spread">
+    <span class="muted">~/sky:main</span>
+    <span class="row">
+      <span>tab</span>
+      <span class="muted">modes</span>
+    </span>
+  </div>
+  <div class="row spread foot">
+    <span class="row">
+      <span style="color: var(--ns-success)">●</span>
+      <span class="muted">1 tool</span>
+    </span>
+    <span class="muted">0.4.2</span>
+  </div>
+</div>
+
+<div
+  class="mock shell"
+  role="img"
+  aria-label="a shell showing test results and the 16 terminal colors"
+  data-panel="shell"
+  hidden
+>
+  <span class="muted">last login: today at noon</span>
+  <span class="row">
+    <b class="accent">sky</b>
+    <span class="muted">· main [+] $</span>
+    <span>blood test</span>
+  </span>
+  {log.map(({ role, mark, text }) => (
+    <span class="row">
+      <span style={{ color: `var(--ns-${role})` }}>{mark}</span>
+      <span>{text}</span>
+    </span>
+  ))}
+  <span class="row">
+    <b class="accent">sky</b>
+    <span class="muted">· main [+] $</span>
+    <span>colors</span>
+  </span>
+  <div class="ansi">
+    {["", "bright-"].map((prefix) =>
+      ansi.map((name) => (
+        <span style={{ background: `var(--ns-ansi-${prefix}${name})` }} />
+      )),
+    )}
+  </div>
+  <span class="row">
+    <b class="accent">sky</b>
+    <span class="muted">· main [+] $</span>
+    <span class="cursor"></span>
+  </span>
+</div>
+
+<div
+  class="mock git"
+  role="img"
+  aria-label="a git client with a changed file selected and its diff"
+  data-panel="git"
+  hidden
+>
+  <div class="panes">
+    <div class="pane focused" data-title="files">
+      {changes.map(({ role, mark, name, active }) => (
+        <span class:list={["row", { active }]}>
+          <span style={{ color: `var(--ns-${role})` }}>{mark}</span>
+          <span>{name}</span>
+        </span>
+      ))}
+    </div>
+    <div class="pane" data-title="branches">
+      <span class="row">
+        <span class="accent">*</span>
+        <span>main</span>
+      </span>
+      <span class="row muted">
+        <span>&nbsp;</span>
+        <span>totality</span>
+      </span>
+    </div>
+    <div class="pane" data-title="commits">
+      {commits.map(({ hash, text }) => (
+        <span class="row">
+          <span class="muted">{hash}</span>
+          <span>{text}</span>
+        </span>
+      ))}
+    </div>
+    <div class="pane diff" data-title="diff">
+      <span class="accent">@@ -7,3 +7,4 @@</span>
+      <span class="muted">{"  if (!sun) {"}</span>
+      <span class="delete">
+        {"-   look("}
+        <mark>up</mark>
+        {");"}
+      </span>
+      <span class="add">
+        {"+   look("}
+        <mark>away</mark>
+        {");"}
+      </span>
+      <span class="add">{"+   wait(7);"}</span>
+      <span class="muted">{"  }"}</span>
+    </div>
+  </div>
+  <div class="row foot">
+    <span class="accent">c</span>
+    <span class="muted">commit</span>
+    <span class="accent">p</span>
+    <span class="muted">push</span>
+    <span class="accent">?</span>
+    <span class="muted">keys</span>
+  </div>
+</div>
+
+<style>
+  .mock {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 20px;
+    white-space: nowrap;
+    background: var(--ns-bg);
+    border: 1px solid var(--ns-border);
+  }
+
+  .mock[hidden] {
+    display: none;
+  }
+
+  .row {
+    display: flex;
+    gap: 1ch;
+  }
+
+  .spread {
+    justify-content: space-between;
+  }
+
+  .foot {
+    margin-top: auto;
+  }
+
+  .muted {
+    color: var(--ns-fg-muted);
+  }
+
+  .bright {
+    color: var(--ns-fg-bright);
+  }
+
+  .accent {
+    color: var(--ns-accent);
+  }
+
+  .cursor {
+    width: 1ch;
+    background: var(--ns-accent);
+    animation: blink var(--motion-blink);
+  }
+
+  .cursor.cursor-on-text {
+    color: var(--ns-bg);
+    background: var(--ns-fg-base);
+    animation: none;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: auto 0;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  .hero .bright {
+    width: 100%;
+    padding-top: 4px;
+    text-align: center;
+    border-top: 1px solid var(--waterline);
+  }
+
+  .prompt {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 8px;
+    padding: 12px;
+    background: var(--ns-surface);
+    border-left: 2px solid var(--ns-accent);
+  }
+
+  .agent .foot {
+    padding-top: 24px;
+  }
+
+  .ansi {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    margin: 4px 0;
+  }
+
+  .ansi span {
+    min-height: 16px;
+  }
+
+  .panes {
+    display: grid;
+    flex: 1;
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px 8px;
+    padding-top: 6px;
+  }
+
+  .pane {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0 4px;
+    border: 1px solid var(--ns-border);
+  }
+
+  .pane > span {
+    padding: 0 8px;
+  }
+
+  /* The title sits in the border */
+  .pane::before {
+    content: attr(data-title);
+    position: absolute;
+    top: -11px;
+    left: 7px;
+    padding: 0 4px;
+    color: var(--ns-fg-muted);
+    background: var(--ns-bg);
+  }
+
+  .focused {
+    border-color: var(--ns-border-active);
+  }
+
+  .focused::before {
+    color: var(--ns-accent);
+    font-weight: 700;
+  }
+
+  .active {
+    color: var(--ns-fg-bright);
+    background: var(--ns-selection);
+  }
+
+  .diff {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    overflow: clip;
+    overflow-clip-margin: 12px;
+    white-space: pre;
+  }
+
+  .diff mark {
+    color: inherit;
+  }
+
+  .delete {
+    background: var(--ns-diff-delete-bg);
+  }
+
+  .delete mark {
+    background: var(--ns-diff-delete-content-bg);
+  }
+
+  .add {
+    background: var(--ns-diff-add-bg);
+  }
+
+  .add mark {
+    background: var(--ns-diff-add-content-bg);
+  }
+
+  .git .foot {
+    padding-top: 8px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      animation: none;
+    }
+  }
+</style>

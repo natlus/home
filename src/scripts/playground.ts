@@ -29,7 +29,6 @@ export async function mountPlayground(root: HTMLElement) {
   const status = get("status");
   const nvimFiles = get("nvim-files").querySelector("fieldset")!;
   const rows = [...root.querySelectorAll<HTMLElement>("[data-contrast]")];
-  const samples = [...root.querySelectorAll<HTMLElement>("[data-sample]")];
   // Includes the strip in the footer
   const bands = document.querySelectorAll<HTMLElement>("[data-accent-pick]");
 
@@ -43,15 +42,19 @@ export async function mountPlayground(root: HTMLElement) {
     root.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!
       .value;
 
-  function showSample() {
-    const id = checked("sample");
-    for (const sample of samples) sample.hidden = sample.dataset.sample !== id;
-  }
-
-  // Browsers can restore the picked tab on reload
-  showSample();
-  root.addEventListener("change", (event) => {
-    if ((event.target as HTMLInputElement).name === "sample") showSample();
+  // Browsers can restore the picked tabs on reload
+  root.querySelectorAll<HTMLElement>("[data-panels]").forEach((panels) => {
+    const name = panels.dataset.panels!;
+    const show = () => {
+      const id = checked(name);
+      panels
+        .querySelectorAll<HTMLElement>("[data-panel]")
+        .forEach((panel) => (panel.hidden = panel.dataset.panel !== id));
+    };
+    show();
+    root.addEventListener("change", (event) => {
+      if ((event.target as HTMLInputElement).name === name) show();
+    });
   });
 
   let generate: Awaited<ReturnType<typeof loadGenerator>>;
