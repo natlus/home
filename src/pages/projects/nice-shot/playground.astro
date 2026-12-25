@@ -79,11 +79,7 @@ function roleVar(role: string) {
     </div>
 
     <section id="preview" class="mb-10">
-      <h2 class="text-base! font-bold">preview</h2>
-      <p class="text-muted mb-4 text-sm">
-        code sorts by brightness. the accent marks functions, types and focus.
-      </p>
-
+      <h2 class="sr-only">preview</h2>
       <div class="previews">
         <Tabs
           label="language"
@@ -226,7 +222,7 @@ function roleVar(role: string) {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin: 0 calc(-1 * var(--grid)) 40px;
+    margin: 0 calc(-1 * var(--grid)) calc(3 * var(--grid));
     padding: 16px var(--grid) 0;
     background: var(--ns-bg);
   }
