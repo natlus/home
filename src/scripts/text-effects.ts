@@ -13,7 +13,7 @@ const FAINT = 3;
 const LINE = 4;
 
 // Fast deterministic 2D hash for static and organic noise
-function hash(x: number, y: number) {
+export function hash(x: number, y: number) {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
   return n - Math.floor(n);
 }

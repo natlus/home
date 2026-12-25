@@ -7,6 +7,7 @@ import Heading from "../../components/Heading.astro";
 import Tag from "../../components/Tag.astro";
 import { accents } from "../../data/accents";
 import Layout from "../../layouts/Layout.astro";
+import type { CursorEffectName } from "../../scripts/cursor-effects";
 import type { SceneName } from "../../scripts/eclipse";
 import type { TextEffectName } from "../../scripts/text-effects";
 
@@ -21,6 +22,12 @@ interface Concept {
 
 interface TextConcept {
   effect: TextEffectName;
+  name: string;
+  text: string;
+}
+
+interface CursorConcept {
+  effect: CursorEffectName;
   name: string;
   text: string;
 }
@@ -115,6 +122,29 @@ const textEffects: TextConcept[] = [
     effect: "signal",
     name: "signal",
     text: "a dead channel that almost resolves. scanlines tear it apart.",
+  },
+];
+
+const cursorEffects: CursorConcept[] = [
+  {
+    effect: "lure",
+    name: "lure",
+    text: "something under the water follows your ripples. hold still and it comes up.",
+  },
+  {
+    effect: "vigil",
+    name: "vigil",
+    text: "you're holding the only light. find what's standing there, then look away. it'll be closer.",
+  },
+  {
+    effect: "gaze",
+    name: "gaze",
+    text: "they shut when you come near. hold still and more of them open.",
+  },
+  {
+    effect: "wither",
+    name: "wither",
+    text: "reeds lean away from you, and burn where you touch them. linger and it spreads.",
   },
 ];
 
@@ -484,6 +514,22 @@ const smolderSmoke = [
           <div data-text-effect={effect}>
             <div class="text-stage">
               <canvas aria-label={name} />
+            </div>
+            <h3 class="text-base! font-bold">{name}</h3>
+            <p class="text-sm">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-base! font-bold">cursor effects</h2>
+      <p class="text-muted mb-4">move across the dark, then stop.</p>
+      <div class="flex flex-col gap-6">
+        {cursorEffects.map(({ effect, name, text }) => (
+          <div data-cursor-effect={effect}>
+            <div class="cursor-stage">
+              <canvas aria-hidden="true" />
             </div>
             <h3 class="text-base! font-bold">{name}</h3>
             <p class="text-sm">{text}</p>
@@ -884,6 +930,7 @@ const smolderSmoke = [
 
 <script>
   import { mountAccentConcepts } from "../../scripts/accent-concepts";
+  import { mountCursorEffect } from "../../scripts/cursor-effects";
   import { mountLoader, mountToggle } from "../../scripts/eclipse";
   import { mountSelection } from "../../scripts/selection";
   import { mountTextEffect } from "../../scripts/text-effects";
@@ -898,6 +945,9 @@ const smolderSmoke = [
   document
     .querySelectorAll<HTMLElement>("[data-text-effect]")
     .forEach((root) => mountTextEffect(root));
+  document
+    .querySelectorAll<HTMLElement>("[data-cursor-effect]")
+    .forEach((root) => mountCursorEffect(root));
   document
     .querySelectorAll<HTMLElement>("[data-selection]")
     .forEach((root) => mountSelection(root));
@@ -1278,6 +1328,21 @@ const smolderSmoke = [
   .text-stage canvas {
     width: 100%;
     height: 100%;
+  }
+
+  .cursor-stage {
+    height: 224px;
+    margin-bottom: 12px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+  }
+
+  .cursor-stage canvas {
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    /* Dragging sideways moves the effect, and up or down still scrolls */
+    touch-action: pan-y;
   }
 
   /* Text selection concepts. The script adds a .sel-line behind each selected
