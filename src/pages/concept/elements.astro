@@ -570,9 +570,11 @@ const sections = [
       const fg = textEl
         ? getComputedStyle(textEl).color
         : rootStyles.getPropertyValue("--ns-fg").trim() || "#ededed";
+      const waterline =
+        rootStyles.getPropertyValue("--waterline").trim() || "#333333";
 
       return {
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 96 28"><g transform="translate(1 2)"><path shape-rendering="crispEdges" fill="${accent}" d="${path}"/><g fill="${fg}" transform="translate(36 16)"><path d="${WORDMARK_PATH}"/><path shape-rendering="crispEdges" d="${REFLECTION_PATH}"/></g></g></svg>`,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 96 28"><path shape-rendering="crispEdges" fill="${waterline}" d="M0 18h96v1h-96z"/><g transform="translate(1 2)"><path shape-rendering="crispEdges" fill="${accent}" d="${path}"/><g fill="${fg}" transform="translate(36 16)"><path d="${WORDMARK_PATH}"/><path shape-rendering="crispEdges" d="${REFLECTION_PATH}"/></g></g></svg>`,
         width: 960,
         height: 280,
         filename: "natlus-logo",
