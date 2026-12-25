@@ -1,3 +1,5 @@
+<img src="src/assets/natlus-logo.png" alt="natlus" width="480">
+
 # home
 
 My personal site, built with [Astro](https://astro.build), React and Tailwind CSS.
