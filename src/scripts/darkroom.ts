@@ -16,7 +16,7 @@ function parseAccent(text: string | null) {
   return preset?.id ?? (/^#[0-9a-f]{6}$/.test(hex) ? hex : null);
 }
 
-export async function mountPlayground(root: HTMLElement) {
+export async function mountDarkroom(root: HTMLElement) {
   const get = <T extends HTMLElement>(name: string) =>
     root.querySelector<T>(`[data-${name}]`)!;
   const hexInput = get<HTMLInputElement>("hex");
