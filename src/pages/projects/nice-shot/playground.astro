@@ -375,7 +375,9 @@ function roleVar(role: string) {
     outline-offset: 2px;
   }
 
+  /* As tall as the longest sample, so the page holds still between them */
   :global(.tabs) + .code {
+    min-height: 351px;
     border-top: 0;
   }
 
