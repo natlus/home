@@ -61,7 +61,7 @@ const initialReadout =
         <div class="specimen-slider-marks">
           {marks.map((mark, i) => {
             const pos = marks.length > 1 ? (i / (marks.length - 1)) * 100 : 0;
-            return <span style={`left: ${pos}%`}>{mark}</span>;
+            return mark && <span style={`left: ${pos}%`}>{mark}</span>;
           })}
         </div>
       )}

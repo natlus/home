@@ -83,7 +83,7 @@ const sections = [
           </p>
         </article>
 
-        <article class="component-card" data-icon-card data-download-card="avatar" style="--icon-scale: 3">
+        <article class="component-card" data-icon-card data-download-card="avatar" style="--icon-scale: 4">
           <PixelStage class="icon-stage avatar-stage">
             <div class="stage-actions">
               <Button
@@ -106,16 +106,16 @@ const sections = [
               </Button>
             </div>
             <span class="icon-preview">
-              <Avatar />
+              <Avatar size={16} />
             </span>
             <Slider
               class="icon-slider"
               label="size"
               min={1}
-              max={6}
+              max={16}
               step={1}
-              value={3}
-              marks={["1×", "2×", "3×", "4×", "5×", "6×"]}
+              value={4}
+              marks={["", "2×", "", "4×", "", "6×", "", "8×", "", "10×", "", "12×", "", "14×", "", "16×"]}
               unit="×"
               ariaLabel="Avatar logo size"
             />
@@ -626,7 +626,7 @@ const sections = [
   }
 
   :global(.avatar-stage) {
-    min-height: 529px;
+    min-height: 401px;
   }
 
   .stage-actions {
