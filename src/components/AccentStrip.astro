@@ -87,8 +87,8 @@ import Tooltip from "./Tooltip.astro";
     height: 7px;
     background: color-mix(in srgb, var(--swatch) 35%, var(--ns-bg-recessed));
     transition:
-      height 200ms ease,
-      background 200ms ease;
+      height var(--motion-surface),
+      background var(--motion-surface);
   }
 
   .accent-band:hover .accent-band-bar {

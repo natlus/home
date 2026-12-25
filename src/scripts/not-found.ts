@@ -1,9 +1,9 @@
 import { onAccentChange } from "./accent";
 import { clamp, corona, ease, mix, sunlight } from "./eclipse";
+import { FRAME_MS } from "./motion";
 import { BAYER, readColor } from "./wordmark";
 
 const CELL = 2;
-const FRAME_MS = 1000 / 30;
 const FONT = '"Geist Mono Variable"';
 // Sizes as fractions: the digits' height of the width, the rest of that height
 const CAP = 0.27;

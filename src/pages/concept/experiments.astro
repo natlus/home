@@ -1079,7 +1079,9 @@ const smolderSmoke = [
       conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
       radial-gradient(closest-side, transparent 48%, #000 65%, transparent 100%);
     mask-composite: intersect;
-    animation: corona-lick 3.2s steps(6) infinite;
+    animation:
+      flicker var(--motion-flicker),
+      corona-lick var(--motion-flicker);
     pointer-events: none;
   }
 
@@ -1367,24 +1369,8 @@ const smolderSmoke = [
       linear-gradient(90deg, var(--fade)),
       linear-gradient(var(--fade));
     mask-composite: intersect;
-    animation: sel-corona 3.2s steps(6) calc(var(--line) * -1.1s) infinite;
-  }
-
-  /* Steadier than corona-lick, which would throw a full line too far */
-  @keyframes sel-corona {
-    0%,
-    100% {
-      opacity: 0.45;
-      transform: scaleY(0.92);
-    }
-    33% {
-      opacity: 0.9;
-      transform: scaleY(1.12);
-    }
-    66% {
-      opacity: 0.6;
-      transform: scaleY(0.98);
-    }
+    animation: flicker var(--motion-flicker);
+    animation-delay: calc(var(--line) * -1s);
   }
 
   /* 3. desync: the slices draw the letters */
@@ -1430,7 +1416,7 @@ const smolderSmoke = [
   .sel-frame::before {
     --viewfinder: var(--ns-accent);
     inset: -4px;
-    animation: viewfinder-snap 160ms ease-out;
+    animation: snap var(--motion-snap);
   }
 
   .sel-hint,
@@ -1468,7 +1454,7 @@ const smolderSmoke = [
   }
 
   .sel-stage[data-held] .sel-dot {
-    animation: tt-blink 1.8s steps(1) infinite;
+    animation: blink var(--motion-blink);
   }
 
   /* 5. blackout: the rest of the passage loses its light */
@@ -1648,7 +1634,7 @@ const smolderSmoke = [
   }
 
   .btn-specimen:enabled:hover .btn-dot {
-    animation: tt-blink 0.9s steps(1) infinite;
+    animation: blink calc(4s / 4) steps(1) infinite;
   }
 
   .btn-specimen:enabled:active .btn-dot {
@@ -1713,7 +1699,10 @@ const smolderSmoke = [
 
   .btn-eclipse:enabled:is(:hover, :focus-visible, :active) .btn-corona {
     opacity: 0.75;
-    animation: corona-lick 3.2s steps(6) 300ms infinite;
+    animation:
+      flicker var(--motion-flicker),
+      corona-lick var(--motion-flicker);
+    animation-delay: 300ms;
   }
 
   .btn-eclipse:enabled:active .btn-corona {
@@ -1781,7 +1770,9 @@ const smolderSmoke = [
       conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
       radial-gradient(closest-side, #000 45%, transparent 100%);
     mask-composite: intersect;
-    animation: corona-lick 3.2s steps(6) infinite;
+    animation:
+      flicker var(--motion-flicker),
+      corona-lick var(--motion-flicker);
     pointer-events: none;
   }
 
@@ -1801,15 +1792,12 @@ const smolderSmoke = [
   @keyframes corona-lick {
     0%,
     100% {
-      opacity: 0.55;
       transform: scale(0.96);
     }
-    33% {
-      opacity: 0.9;
+    33.333% {
       transform: scale(1.06, 1.12);
     }
-    66% {
-      opacity: 0.65;
+    66.667% {
       transform: scale(1.02, 0.94);
     }
   }
@@ -2182,19 +2170,7 @@ const smolderSmoke = [
     width: 5px;
     height: 5px;
     background: var(--ns-accent);
-    animation: tt-blink 1.8s steps(1) infinite;
-  }
-
-  @keyframes tt-blink {
-    0%,
-    60%,
-    100% {
-      opacity: 1;
-    }
-    65%,
-    85% {
-      opacity: 0.15;
-    }
+    animation: blink var(--motion-blink);
   }
 
   /* 3. eclipse: pitch-black void ringed by a restless dithered corona */
@@ -2214,7 +2190,9 @@ const smolderSmoke = [
       conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
       radial-gradient(closest-side, #000 50%, transparent 100%);
     mask-composite: intersect;
-    animation: corona-lick 3.2s steps(6) infinite;
+    animation:
+      flicker var(--motion-flicker),
+      corona-lick var(--motion-flicker);
     pointer-events: none;
   }
 
@@ -2231,7 +2209,7 @@ const smolderSmoke = [
   .tt-anchor:focus-within .tt-desync {
     animation:
       tt-catch 260ms steps(1) forwards,
-      desync 4.2s steps(1) 260ms infinite;
+      slip var(--motion-slip) 260ms;
   }
 
   @keyframes tt-catch {

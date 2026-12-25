@@ -1,9 +1,9 @@
 import { clamp, ease, mix } from "./eclipse";
 import { onAccentChange } from "./accent";
+import { FRAME_MS } from "./motion";
 import { BAYER, readColor } from "./wordmark";
 
 const CELL = 2;
-const FRAME_MS = 1000 / 30;
 const FONT = '"Geist Mono Variable"';
 
 const NONE = 0;

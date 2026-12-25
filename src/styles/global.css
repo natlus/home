@@ -59,6 +59,15 @@ body {
   --spacing: 8px;
   --backdrop-filter: blur(1px);
   --waterline: var(--ns-bg-selection);
+
+  /* Motion: matter moves in steps, the interface eases. Stepped durations are
+     frames / hz, and the keyframes only change on those frames. */
+  --motion-blink: calc(4s / 2) steps(1) infinite;
+  --motion-flicker: calc(18s / 6) steps(6) infinite;
+  --motion-slip: calc(50s / 12) steps(1) infinite;
+  --motion-strike: calc(200s / 24) steps(1) infinite;
+  --motion-snap: 160ms ease-out;
+  --motion-surface: 200ms ease;
 }
 
 html {
@@ -116,11 +125,11 @@ button {
 .eclipse-coronas {
   position: absolute;
   z-index: -2;
-  animation: eclipse-corona 3.2s steps(6) infinite;
+  animation: flicker var(--motion-flicker);
 }
 
 .eclipse-coronas + .eclipse-coronas {
-  animation-delay: -1.1s;
+  animation-delay: -1s;
 }
 
 .eclipse-corona,
@@ -154,16 +163,80 @@ button {
   background: var(--ns-accent);
 }
 
-@keyframes eclipse-corona {
+@keyframes flicker {
   0%,
   100% {
     opacity: 0.45;
   }
-  33% {
+  33.333% {
     opacity: 0.9;
   }
-  66% {
+  66.667% {
     opacity: 0.6;
+  }
+}
+
+/* A failing light tube: hums, drops out, misfires twice, then warms back up.
+   Never more than three flashes in a second, to stay safe to look at. */
+@keyframes strike {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.93;
+  }
+  31% {
+    opacity: 1;
+  }
+  48.5% {
+    opacity: 0.93;
+  }
+  49% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.35;
+  }
+  61% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.1;
+  }
+  74% {
+    opacity: 0.7;
+  }
+  74.5% {
+    opacity: 0.1;
+  }
+  77.5% {
+    opacity: 0.85;
+  }
+  78.5% {
+    opacity: 0.2;
+  }
+  82% {
+    opacity: 0.55;
+  }
+  83.5% {
+    opacity: 0.75;
+  }
+  85.5% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 1;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.15;
   }
 }
 
@@ -185,7 +258,7 @@ button {
 }
 
 a {
-  transition: color 200ms ease;
+  transition: color var(--motion-surface);
   color: var(--ns-accent);
 }
 
@@ -224,10 +297,10 @@ button:focus-visible::before,
 
 a:focus-visible::before,
 button:focus-visible::before {
-  animation: viewfinder-snap 160ms ease-out;
+  animation: snap var(--motion-snap);
 }
 
-@keyframes viewfinder-snap {
+@keyframes snap {
   from {
     opacity: 0;
     inset: -12px;
@@ -271,7 +344,7 @@ button:focus-visible::before {
     linear-gradient(to top, #000 60%, transparent 0);
   mask-composite: add, intersect;
   pointer-events: none;
-  transition: opacity 200ms ease;
+  transition: opacity var(--motion-surface);
 }
 
 .nav-link {
@@ -317,7 +390,7 @@ button:focus-visible::before {
   line-height: 14px;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: background 200ms ease;
+  transition: background var(--motion-surface);
 }
 
 /* A block mirrors its colour, where text mirrors its letters */
@@ -332,7 +405,7 @@ button:focus-visible::before {
   /* The wordmark's Bayer pattern, thinning out with depth */
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E");
   pointer-events: none;
-  transition: background 200ms ease;
+  transition: background var(--motion-surface);
 }
 
 /* Plain fallout below a lit bottom edge, thinning evenly. Needs a positioned
@@ -371,7 +444,7 @@ button:focus-visible::before {
       color-mix(in srgb, var(--ns-fg-bright) 7%, transparent) 2px 3px
     ),
     var(--ns-bg-recessed);
-  animation: desync 4.2s steps(1) infinite;
+  animation: slip var(--motion-slip);
 }
 
 .desync-ghost {
@@ -397,7 +470,7 @@ button:focus-visible::before {
   transform: translateX(var(--bottom-x));
 }
 
-@keyframes desync {
+@keyframes slip {
   0%,
   36%,
   84%,

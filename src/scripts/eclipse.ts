@@ -1,7 +1,7 @@
 import { onAccentChange } from "./accent";
+import { FRAME_MS } from "./motion";
 import { BAYER, readColor } from "./wordmark";
 
-const FRAME_MS = 1000 / 30;
 const TOGGLE_MS = 900;
 // How far the moon rests from the sun, clear of its glow
 const MOON_REST = 2.7;
@@ -306,6 +306,7 @@ export function mountToggle(root: HTMLElement) {
   let target = 0;
   let start = 0;
   let frame = 0;
+  let last = 0;
 
   const draw = (now: number) =>
     renderers.forEach((render) => render(phase, now / 1000));
@@ -314,9 +315,13 @@ export function mountToggle(root: HTMLElement) {
     const progress = reducedMotion.matches
       ? 1
       : clamp((now - start) / TOGGLE_MS);
+    if (progress < 1) {
+      frame = requestAnimationFrame(tick);
+      if (now - last < FRAME_MS - 2) return;
+    }
+    last = now;
     phase = mix(from, target, ease(progress));
     draw(now);
-    if (progress < 1) frame = requestAnimationFrame(tick);
   }
 
   function toggle() {

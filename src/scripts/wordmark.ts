@@ -1,7 +1,7 @@
 import { onAccentChange } from "./accent";
+import { FRAME_MS } from "./motion";
 
 const CELL = 2;
-const FRAME_MS = 1000 / 30;
 const FONT = '"Geist Mono Variable"';
 // Leaves enough sky above the letters for the whole glow of the resting sun
 const HORIZON = 0.76;

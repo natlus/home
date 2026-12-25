@@ -35,7 +35,7 @@ const styles = [
   {
     id: "exposure",
     name: "exposure",
-    rule: "a solid subject in a drifting spot of light. it scans in, breaks into dither away from the light, and spills a dim halo of fallout. the cursor sends flares through it.",
+    rule: "a solid subject in a drifting spot of light. it scans in, breaks into dither away from the light, and spills a dim halo of fallout.",
     usedIn: "not used yet",
   },
 ];
@@ -65,6 +65,78 @@ const primitives = [
     id: "viewfinder",
     name: "viewfinder",
     note: "four 1px corners that snap into focus around a specimen, or whatever has keyboard focus.",
+  },
+];
+
+const principles = [
+  {
+    name: "matter steps, the interface eases",
+    note: "fallout and signals jump between states. controls respond smoothly.",
+  },
+  {
+    name: "energy sets the frequency",
+    note: "the more energy in something, the faster it ticks. only the interface runs at the display's own rate.",
+  },
+  {
+    name: "idle motion is mostly rest",
+    note: "unstable, but never pulling attention from the text.",
+  },
+  {
+    name: "every motion has a still form",
+    note: "with reduced motion on, a style is still recognisable.",
+  },
+];
+
+// In order of frequency, how often the picture changes
+const motions = [
+  {
+    id: "blink",
+    name: "blink",
+    hz: "2hz",
+    note: "hard on and off, and mostly on. a slow, dying signal.",
+    usedIn: "specimen",
+  },
+  {
+    id: "flicker",
+    name: "flicker",
+    hz: "6hz",
+    note: "uneven, stepped brightness, like something burning. never a smooth pulse.",
+    usedIn: "eclipse",
+  },
+  {
+    id: "slip",
+    name: "slip",
+    hz: "12hz",
+    note: "long stillness, then a short burst of tearing.",
+    usedIn: "desync, button",
+  },
+  {
+    id: "strike",
+    name: "strike",
+    hz: "24hz",
+    note: "a failing light tube. hums, drops out, misfires, then warms back up.",
+    usedIn: "not used yet",
+  },
+  {
+    id: "drift",
+    name: "drift",
+    hz: "30hz",
+    note: "light and water moving through dither. fluid, but still on film.",
+    usedIn: "wordmark, exposure, 404",
+  },
+  {
+    id: "snap",
+    name: "snap",
+    hz: "display",
+    note: "one quick move inward, then still.",
+    usedIn: "viewfinder",
+  },
+  {
+    id: "surface",
+    name: "surface",
+    hz: "display",
+    note: "a short, eased rise or fade into view.",
+    usedIn: "nav, tooltip, accent strip",
   },
 ];
 ---
@@ -171,6 +243,65 @@ const primitives = [
       </div>
     </section>
 
+    <section class="mb-10">
+      <h2 class="text-base! font-bold">motion</h2>
+      <p class="text-muted mb-4 text-sm">
+        how the styles move, and how many times a second they change. hover snap and surface to play them.
+      </p>
+
+      <ul class="mb-6 flex flex-col gap-1 text-sm">
+        {principles.map(({ name, note }) => (
+          <li>
+            <span class="text-bright font-bold">{name}.</span>{" "}
+            <span class="text-muted">{note}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {motions.map(({ id, name, hz, note, usedIn }) => (
+          <div class="flex flex-col gap-2">
+            <div
+              class:list={["pixel-tile flex items-center justify-center", `tile-${id}`]}
+              aria-hidden="true"
+            >
+              {id === "slip" && (
+                <div class="demo-desync desync">
+                  <div class="desync-ghost" />
+                  <div class="desync-top" />
+                  <div class="desync-middle" />
+                  <div class="desync-bottom" />
+                </div>
+              )}
+              {id === "blink" && <div class="demo-blink" />}
+              {id === "strike" && (
+                <div class="demo-tube">
+                  <div class="demo-tube-light" />
+                </div>
+              )}
+              {id === "drift" && (
+                <Exposure path="M0 0h64v24h-64z" width={64} height={24} />
+              )}
+              {id === "snap" && (
+                <span class="demo-snap viewfinder text-muted text-sm">focus</span>
+              )}
+              {id === "surface" && (
+                <span class="reflection text-accent text-xl" data-text="text">
+                  text
+                </span>
+              )}
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="text-sm! mb-0! font-bold">{name}</h3>
+              <span class="text-accent text-xs">{hz}</span>
+            </div>
+            <p class="text-muted text-xs">{note}</p>
+            <p class="text-xs">{usedIn}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
     <section>
       <h2 class="text-base! font-bold">site-only terms</h2>
       <p class="text-muted mb-4 text-sm">
@@ -183,24 +314,24 @@ const primitives = [
           <span class="text-bright font-bold">horizon</span>
           <Horizon up />
           <span class="text-muted text-xs">
-            rising sun over a 1px divider
+            rising sun over a 1px divider, display rate
           </span>
         </div>
         <div class="flex items-baseline justify-between gap-4 border-t border-border pt-3">
           <span class="text-bright font-bold">transit / tide / switch / burnout</span>
-          <span class="text-muted text-xs">sun-and-moon toggle motions</span>
+          <span class="text-muted text-xs">sun-and-moon toggle motions, 30hz</span>
         </div>
         <div class="flex items-baseline justify-between gap-4 border-t border-border pt-3">
           <span class="text-bright font-bold">orbit / corona / cycle / phases</span>
-          <span class="text-muted text-xs">eclipse loader motions</span>
+          <span class="text-muted text-xs">eclipse loader motions, 30hz</span>
         </div>
         <div class="flex items-baseline justify-between gap-4 border-t border-border pt-3">
           <span class="text-bright font-bold">umbra / undertow / cinder / signal</span>
-          <span class="text-muted text-xs">canvas text-effect mechanics</span>
+          <span class="text-muted text-xs">canvas text-effect mechanics, 30hz</span>
         </div>
         <div class="flex items-baseline justify-between gap-4 border-t border-border pt-3">
           <span class="text-bright font-bold">blood / acid / ash / smolder</span>
-          <span class="text-muted text-xs">inline shedding particles</span>
+          <span class="text-muted text-xs">inline shedding particles, display rate (smolder is stepped)</span>
         </div>
       </div>
     </section>
@@ -287,7 +418,7 @@ const primitives = [
       conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
       radial-gradient(closest-side, #000 48%, transparent 100%);
     mask-composite: intersect;
-    animation: codex-corona 3.2s steps(6) infinite;
+    animation: flicker var(--motion-flicker);
   }
 
   .demo-eclipse-core {
@@ -295,22 +426,6 @@ const primitives = [
     height: 28px;
     background: var(--ns-bg-recessed);
     border: 1px solid var(--ns-accent);
-  }
-
-  @keyframes codex-corona {
-    0%,
-    100% {
-      opacity: 0.55;
-      transform: scale(0.96);
-    }
-    33% {
-      opacity: 0.95;
-      transform: scale(1.06, 1.12);
-    }
-    66% {
-      opacity: 0.65;
-      transform: scale(1.02, 0.94);
-    }
   }
 
   /* 3. desync */
@@ -373,7 +488,7 @@ const primitives = [
     width: 5px;
     height: 5px;
     background: var(--ns-accent);
-    animation: codex-blink 1.8s steps(1) infinite;
+    animation: blink var(--motion-blink);
   }
 
   .demo-specimen-bars {
@@ -385,18 +500,6 @@ const primitives = [
       transparent 2px 5px
     );
     opacity: 0.6;
-  }
-
-  @keyframes codex-blink {
-    0%,
-    60%,
-    100% {
-      opacity: 1;
-    }
-    65%,
-    85% {
-      opacity: 0.15;
-    }
   }
 
   /* 5. exposure */
@@ -488,9 +591,84 @@ const primitives = [
     inset: 14px;
   }
 
+  /* Motion tiles */
+  .tile-flicker::after {
+    content: "";
+    position: absolute;
+    inset: 18px 32px;
+    background: var(--ns-accent);
+    mask: conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px;
+    animation: flicker var(--motion-flicker);
+  }
+
+  .demo-blink {
+    width: 8px;
+    height: 8px;
+    background: var(--ns-accent);
+    animation: blink var(--motion-blink);
+  }
+
+  /* The ends keep glowing while the tube is out */
+  .demo-tube {
+    --end: color-mix(in srgb, var(--ns-accent) 60%, transparent);
+    position: relative;
+    width: 96px;
+    height: 4px;
+    background:
+      linear-gradient(90deg, var(--end) 6px, transparent 0 calc(100% - 6px), var(--end) 0),
+      var(--ns-border);
+  }
+
+  .demo-tube-light {
+    position: absolute;
+    inset: 0;
+    background: var(--ns-accent-bright);
+    animation: strike var(--motion-strike);
+  }
+
+  .demo-tube-light::before {
+    --fade: transparent, #000 16px calc(100% - 16px), transparent;
+    content: "";
+    position: absolute;
+    inset: -16px;
+    background: var(--ns-accent);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(90deg, var(--fade)),
+      linear-gradient(var(--fade));
+    mask-composite: intersect;
+  }
+
+  .demo-snap {
+    position: relative;
+    line-height: 16px;
+  }
+
+  .demo-snap::before {
+    --viewfinder: var(--ns-accent);
+    animation: snap var(--motion-snap);
+  }
+
+  /* Like focus, the corners only exist while they're needed */
+  .tile-snap:not(:hover) .demo-snap::before {
+    content: none;
+  }
+
+  .tile-surface:not(:hover) .reflection::after {
+    opacity: 0;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .demo-eclipse::before,
-    .demo-specimen-dot {
+    .tile-flicker::after {
+      opacity: 0.6;
+      animation: none;
+    }
+
+    .demo-specimen-dot,
+    .demo-blink,
+    .demo-tube-light,
+    .demo-snap::before {
       animation: none;
     }
   }

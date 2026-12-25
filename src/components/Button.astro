@@ -38,7 +38,9 @@ const { text, type = "button", class: className, ...rest } = Astro.props;
   }
 
   .button:enabled:is(:hover, :focus-visible) {
-    animation: desync 1.4s steps(1) -1s infinite;
+    animation: slip var(--motion-slip);
+    /* Skips to the burst, 37 frames in, so it answers right away */
+    animation-delay: calc(-37s / 12);
   }
 
   .button:enabled:active {

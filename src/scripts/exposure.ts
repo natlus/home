@@ -1,10 +1,10 @@
 import { onAccentChange } from "./accent";
+import { FRAME_MS } from "./motion";
 import { BAYER, distanceField, readColor } from "./wordmark";
 
 const CELL = 2;
 // Matches --bleed in Exposure.astro, in cells
 const BLEED = 10;
-const FRAME_MS = 1000 / 30;
 const FONT = '"Geist Mono Variable"';
 // The halo's density at the subject's edge, and how bright its dots are
 const HALO = 0.55;
@@ -15,12 +15,6 @@ const DRIFT = 0.08;
 // The share of dots left where the subject is darkest, so text stays readable
 const DARKEST = 0.4;
 const SCAN_SECONDS = 0.65;
-const PING_SECONDS = 1.6;
-const PING_SPEED = 36;
-const MAX_PINGS = 10;
-const CURSOR_INTERVAL_MS = 140;
-
-type Ping = { x: number; y: number; start: number };
 
 export async function mountExposure(root: HTMLElement) {
   const canvas = root.querySelector("canvas")!;
@@ -67,7 +61,6 @@ export async function mountExposure(root: HTMLElement) {
   const image = ctx.createImageData(width, height);
   let ink = readColor("--ns-accent");
   let bright = readColor("--ns-accent-bright");
-  let pings: Ping[] = [];
   // When the subject first came into view
   let start: number | undefined;
   let visible = false;
@@ -103,26 +96,17 @@ export async function mountExposure(root: HTMLElement) {
         const cell = y * width + x;
         if (!solid[cell] && !halo[cell]) continue;
 
-        let flare = 0;
-        for (const ping of pings) {
-          const age = seconds - ping.start;
-          const away = Math.hypot(x - ping.x, y - ping.y) - age * PING_SPEED;
-          flare += Math.exp(-(away ** 2) / 14 - age * 2.2) * 0.55;
-        }
-
         const threshold = BAYER[(y % 8) * 8 + (x % 8)];
         if (solid[cell]) {
           const away = Math.hypot(
             ((x - BLEED) / innerWidth - lightX) * 0.8,
             (y - BLEED) / innerHeight - lightY,
           );
-          const density = Math.max(DARKEST, 1.5 - away * 1.6) + sweep + flare;
+          const density = Math.max(DARKEST, 1.5 - away * 1.6) + sweep;
           if (scanning) put(cell * 4, bright);
-          else if (density > threshold) {
-            put(cell * 4, flare > 0.28 ? bright : ink);
-          }
-        } else if (halo[cell] * (HALO * breathe + flare) > threshold) {
-          put(cell * 4, ink, HALO_ALPHA + Math.min(0.45, flare * 0.5));
+          else if (density > threshold) put(cell * 4, ink);
+        } else if (halo[cell] * HALO * breathe > threshold) {
+          put(cell * 4, ink, HALO_ALPHA);
         }
       }
     }
@@ -135,33 +119,14 @@ export async function mountExposure(root: HTMLElement) {
     last = now;
     const seconds = now / 1000;
     start ??= seconds;
-    pings = pings.filter((ping) => seconds - ping.start < PING_SECONDS);
     draw(seconds);
   }
 
   function update() {
     cancelAnimationFrame(frame);
-    if (reducedMotion.matches) {
-      pings = [];
-      draw(0);
-    } else if (visible) frame = requestAnimationFrame(tick);
+    if (reducedMotion.matches) draw(0);
+    else if (visible) frame = requestAnimationFrame(tick);
   }
-
-  let lastPing = 0;
-  root.addEventListener("pointermove", (event) => {
-    if (reducedMotion.matches) return;
-    if (event.timeStamp - lastPing < CURSOR_INTERVAL_MS) return;
-    lastPing = event.timeStamp;
-    const rect = canvas.getBoundingClientRect();
-    pings = [
-      ...pings.slice(1 - MAX_PINGS),
-      {
-        x: ((event.clientX - rect.left) / rect.width) * width,
-        y: ((event.clientY - rect.top) / rect.height) * height,
-        start: performance.now() / 1000,
-      },
-    ];
-  });
 
   onAccentChange(() => {
     ink = readColor("--ns-accent");
