@@ -215,15 +215,31 @@ const initialReadout =
     height: 52px;
   }
 
+  /* Overhangs the track by half a thumb per side, so the handle stays
+     interactive at both ends and the native thumb lines up with the drawn one */
   .specimen-slider-control input[type="range"] {
+    --hit: 20px;
     position: absolute;
-    inset: 0;
+    inset: 0 calc(var(--hit) / -2);
     z-index: 2;
-    width: 100%;
+    width: calc(100% + var(--hit));
     height: 100%;
     margin: 0;
+    appearance: none;
     opacity: 0;
     cursor: ew-resize;
+  }
+
+  .specimen-slider-control input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--hit);
+    height: var(--hit);
+  }
+
+  .specimen-slider-control input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--hit);
+    height: var(--hit);
   }
 
   .specimen-slider-scale {
