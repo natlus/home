@@ -3,6 +3,7 @@ import ConceptNav from "../components/ConceptNav.astro";
 import DesyncText from "../components/DesyncText.astro";
 import Heading from "../components/Heading.astro";
 import Horizon from "../components/Horizon.astro";
+import OnThisPage from "../components/OnThisPage.astro";
 import PixelStage from "../components/PixelStage.astro";
 import Exposure from "../components/Exposure.astro";
 import Layout from "../layouts/Layout.astro";
@@ -139,10 +140,17 @@ const motions = [
     usedIn: "nav, tooltip, accent strip",
   },
 ];
+
+const sections = [
+  "styles",
+  "primitives",
+  "motion",
+  "site-only terms",
+];
 ---
 
 <Layout>
-  <div class="pt-4">
+  <div class="relative pt-4">
     <Heading as="h1" text="codex">
       <ConceptNav />
     </Heading>
@@ -151,7 +159,7 @@ const motions = [
       <span class="intro-desync desync"><DesyncText text="the concept" /></span>.
     </p>
 
-    <section class="mb-10">
+    <section id="styles" class="mb-10">
       <h2 class="text-base! font-bold">styles</h2>
       <p class="text-muted mb-4 text-sm">
         reusable surface treatments.
@@ -222,7 +230,7 @@ const motions = [
       </div>
     </section>
 
-    <section class="mb-10">
+    <section id="primitives" class="mb-10">
       <h2 class="text-base! font-bold">primitives</h2>
       <p class="text-muted mb-4 text-sm">
         the recurring pixel textures and framing marks the styles are built
@@ -243,7 +251,7 @@ const motions = [
       </div>
     </section>
 
-    <section class="mb-10">
+    <section id="motion" class="mb-10">
       <h2 class="text-base! font-bold">motion</h2>
       <p class="text-muted mb-4 text-sm">
         how the styles move, and how many times a second they change. hover snap and surface to play them.
@@ -302,7 +310,7 @@ const motions = [
       </div>
     </section>
 
-    <section>
+    <section id="site-only-terms">
       <h2 class="text-base! font-bold">site-only terms</h2>
       <p class="text-muted mb-4 text-sm">
         reserved for specific mechanics so they don't collide with surface
@@ -339,6 +347,8 @@ const motions = [
         </div>
       </div>
     </section>
+
+    <OnThisPage sections={sections} />
   </div>
 </Layout>
 

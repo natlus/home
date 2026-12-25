@@ -8,6 +8,7 @@ import Heading from "../../components/Heading.astro";
 import Horizon from "../../components/Horizon.astro";
 import Logo from "../../components/Logo.astro";
 import NavLink from "../../components/nav-link";
+import OnThisPage from "../../components/OnThisPage.astro";
 import OutLink from "../../components/OutLink.astro";
 import PixelArrow from "../../components/PixelArrow.astro";
 import PixelStage from "../../components/PixelStage.astro";
@@ -15,10 +16,17 @@ import Sun from "../../components/Sun.astro";
 import Tag from "../../components/Tag.astro";
 import Tooltip from "../../components/Tooltip.astro";
 import Layout from "../../layouts/Layout.astro";
+
+const sections = [
+  "marks",
+  "navigation & controls",
+  "typography & inline",
+  "atmosphere & dividers",
+];
 ---
 
 <Layout>
-  <div class="pt-4">
+  <div class="relative pt-4">
     <Heading as="h1" text="elements">
       <ConceptNav />
     </Heading>
@@ -26,7 +34,7 @@ import Layout from "../../layouts/Layout.astro";
       reusable components rendered live against the active accent.
     </p>
 
-    <section class="mb-10">
+    <section id="marks" class="mb-10">
       <h2 class="text-base! font-bold">marks</h2>
       <p class="text-muted mb-4 text-sm">
         reusable emblems and fallout glyphs.
@@ -63,7 +71,7 @@ import Layout from "../../layouts/Layout.astro";
       </div>
     </section>
 
-    <section class="mb-10">
+    <section id="navigation-controls" class="mb-10">
       <h2 class="text-base! font-bold">navigation &amp; controls</h2>
       <p class="text-muted mb-4 text-sm">
         hotkey links, external pointers, and interactive controls.
@@ -150,7 +158,7 @@ import Layout from "../../layouts/Layout.astro";
       </div>
     </section>
 
-    <section class="mb-10">
+    <section id="typography-inline" class="mb-10">
       <h2 class="text-base! font-bold">typography &amp; inline</h2>
       <p class="text-muted mb-4 text-sm">
         headings, tags, tooltips, micro-icons, and inline text treatments.
@@ -280,7 +288,7 @@ import Layout from "../../layouts/Layout.astro";
       </div>
     </section>
 
-    <section>
+    <section id="atmosphere-dividers">
       <h2 class="text-base! font-bold">atmosphere &amp; dividers</h2>
       <p class="text-muted mb-4 text-sm">
         ambient fallout fields and horizon rules.
@@ -326,6 +334,8 @@ import Layout from "../../layouts/Layout.astro";
         </article>
       </div>
     </section>
+
+    <OnThisPage sections={sections} />
   </div>
 </Layout>
 

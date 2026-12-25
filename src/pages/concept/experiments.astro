@@ -4,6 +4,7 @@ import Button from "../../components/Button.astro";
 import ConceptNav from "../../components/ConceptNav.astro";
 import DesyncText from "../../components/DesyncText.astro";
 import Heading from "../../components/Heading.astro";
+import OnThisPage from "../../components/OnThisPage.astro";
 import Tag from "../../components/Tag.astro";
 import { accents } from "../../data/accents";
 import Layout from "../../layouts/Layout.astro";
@@ -244,15 +245,28 @@ const smolderSmoke = [
   { x: 42, y: 21, size: 3, drift: -5, seconds: 4.5, delay: 1.2 },
   { x: 56, y: 20, size: 4, drift: 6, seconds: 5.1, delay: 3.3 },
 ];
+
+const sections = [
+  "accent theme toggle",
+  "dark mode toggle",
+  "loading indicator",
+  "text effects",
+  "cursor effects",
+  "text selection",
+  "buttons",
+  "badges",
+  "particles",
+  "tooltips",
+];
 ---
 
 <Layout>
-  <div class="pt-4">
+  <div class="relative pt-4">
     <Heading as="h1" text="experiments">
       <ConceptNav />
     </Heading>
 
-    <section class="mb-8">
+    <section id="accent-theme-toggle" class="mb-8">
       <h2 class="text-base! font-bold">accent theme toggle</h2>
       <p class="text-muted mb-4">
         click any of them. they hotswap the site live across all ten nice-shot
@@ -442,7 +456,7 @@ const smolderSmoke = [
       </div>
     </section>
 
-    <section class="mb-8">
+    <section id="dark-mode-toggle" class="mb-8">
       <h2 class="text-base! font-bold">dark mode toggle</h2>
       <p class="text-muted mb-4">
         click them. they don't change the theme yet.
@@ -481,7 +495,7 @@ const smolderSmoke = [
       </div>
     </section>
 
-    <section class="mb-8">
+    <section id="loading-indicator" class="mb-8">
       <h2 class="text-base! font-bold">loading indicator</h2>
       <p class="text-muted mb-4">big for a page, small for a line of text.</p>
       <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
@@ -506,7 +520,7 @@ const smolderSmoke = [
       </div>
     </section>
 
-    <section class="mb-8">
+    <section id="text-effects" class="mb-8">
       <h2 class="text-base! font-bold">text effects</h2>
       <p class="text-muted mb-4">hover to disturb.</p>
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
@@ -522,7 +536,7 @@ const smolderSmoke = [
       </div>
     </section>
 
-    <section class="mb-8">
+    <section id="cursor-effects" class="mb-8">
       <h2 class="text-base! font-bold">cursor effects</h2>
       <p class="text-muted mb-4">move across the dark, then stop.</p>
       <div class="flex flex-col gap-6">
@@ -538,7 +552,7 @@ const smolderSmoke = [
       </div>
     </section>
 
-    <section class="mb-8">
+    <section id="text-selection" class="mb-8">
       <h2 class="text-base! font-bold">text selection</h2>
       <p class="text-muted mb-4">drag across the framed text, then let go.</p>
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
@@ -570,7 +584,7 @@ const smolderSmoke = [
       </div>
     </section>
 
-    <section class="mb-8">
+    <section id="buttons" class="mb-8">
       <h2 class="text-base! font-bold">buttons</h2>
       <p class="text-muted mb-4">hover, then press and hold.</p>
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
@@ -648,7 +662,7 @@ const smolderSmoke = [
       </div>
     </section>
 
-    <section class="mb-8">
+    <section id="badges" class="mb-8">
       <h2 class="text-base! font-bold">badges</h2>
       <p class="text-muted mb-4">the existing one, and two worse ones.</p>
       <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
@@ -691,7 +705,7 @@ const smolderSmoke = [
       </div>
     </section>
 
-    <section class="mb-8">
+    <section id="particles" class="mb-8">
       <h2 class="text-base! font-bold">particles</h2>
       <p class="text-muted mb-4">inline words that shed.</p>
       <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
@@ -820,7 +834,7 @@ const smolderSmoke = [
       </div>
     </section>
 
-    <section>
+    <section id="tooltips">
       <h2 class="text-base! font-bold">tooltips</h2>
       <p class="text-muted mb-4">hover or focus to surface.</p>
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
@@ -925,6 +939,8 @@ const smolderSmoke = [
         </div>
       </div>
     </section>
+
+    <OnThisPage sections={sections} />
   </div>
 </Layout>
 
