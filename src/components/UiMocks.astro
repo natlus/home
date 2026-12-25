@@ -8,22 +8,21 @@ const steps = [
   { name: "edit", text: "sky.ts", added: "+2", removed: "-1" },
   { name: "test", text: "waiting for you", current: true },
 ];
-const log = [
-  { role: "success", mark: "✓", text: "birds stopped" },
-  { role: "success", mark: "✓", text: "shadows bend" },
-  { role: "warning", mark: "!", text: "42% light left" },
-  { role: "error", mark: "✗", text: "sun not found" },
-  { role: "info", mark: "i", text: "2 passed, 1 failed" },
+const files = [
+  {
+    perms: "drwxr-xr-x",
+    size: "4",
+    name: "src/",
+    role: "ansi-blue",
+    bold: true,
+  },
+  { perms: "-rw-r--r--", size: "1", name: "sky.ts" },
+  { perms: "-rwxr-xr-x", size: "1", name: "watch", role: "ansi-green" },
 ];
-const ansi = [
-  "black",
-  "red",
-  "green",
-  "yellow",
-  "blue",
-  "magenta",
-  "cyan",
-  "white",
+const tests = [
+  { role: "success", tag: "PASS", text: "sky::birds_stopped" },
+  { role: "warning", tag: "WARN", text: "sky::light_level (42%)" },
+  { role: "error", tag: "FAIL", text: "sky::find_sun" },
 ];
 const changes = [
   { role: "success", mark: "A", name: "corona.ts" },
@@ -78,37 +77,76 @@ const commits = [
 <div
   class="mock shell"
   role="img"
-  aria-label="a shell showing test results and the 16 terminal colors"
+  aria-label="a traditional shell showing directory listing, test output, and git status"
   data-panel="shell"
   hidden
 >
-  <span class="muted">last login: today at noon</span>
-  <span class="row">
-    <b class="accent">sky</b>
-    <span class="muted">· main [+] $</span>
-    <span>blood test</span>
+  <span class="muted">Last login: today 12:00 on ttys001</span>
+  <span class="cmd">
+    <span class="prompt">
+      <b class="accent">natlus@noon</b>
+      <span class="muted">:</span>
+      <span style="color: var(--ns-ansi-blue)">~/sky</span>
+      <span class="muted">$</span>
+    </span>
+    <span class="bright">ls -la</span>
   </span>
-  {log.map(({ role, mark, text }) => (
+  {files.map(({ perms, size, name, role, bold }) => (
+    <span class="ls">
+      <span class="muted">{perms}</span>
+      <span class="faint">{size}</span>
+      <span
+        style={role ? { color: `var(--ns-${role})` } : undefined}
+        class={bold ? "bold" : undefined}
+      >
+        {name}
+      </span>
+    </span>
+  ))}
+  <span class="cmd">
+    <span class="prompt">
+      <b class="accent">natlus@noon</b>
+      <span class="muted">:</span>
+      <span style="color: var(--ns-ansi-blue)">~/sky</span>
+      <span class="muted">$</span>
+    </span>
+    <span class="bright">blood test</span>
+  </span>
+  {tests.map(({ role, tag, text }) => (
     <span class="row">
-      <span style={{ color: `var(--ns-${role})` }}>{mark}</span>
+      <b style={{ color: `var(--ns-${role})` }}>{tag}</b>
       <span>{text}</span>
     </span>
   ))}
-  <span class="row">
-    <b class="accent">sky</b>
-    <span class="muted">· main [+] $</span>
-    <span>colors</span>
+  <span class="cmd">
+    <span class="prompt">
+      <b class="accent">natlus@noon</b>
+      <span class="muted">:</span>
+      <span style="color: var(--ns-ansi-blue)">~/sky</span>
+      <span class="muted">$</span>
+    </span>
+    <span class="bright">git status -sb</span>
   </span>
-  <div class="ansi">
-    {["", "bright-"].map((prefix) =>
-      ansi.map((name) => (
-        <span style={{ background: `var(--ns-ansi-${prefix}${name})` }} />
-      )),
-    )}
-  </div>
-  <span class="row">
-    <b class="accent">sky</b>
-    <span class="muted">· main [+] $</span>
+  <span>
+    <span class="muted">##</span>
+    <span style="color: var(--ns-ansi-green)">main</span>
+    <span class="muted">...origin/main</span>
+  </span>
+  <span>
+    <span style="color: var(--ns-warning)">{" M "}</span>
+    <span>sky.ts</span>
+  </span>
+  <span>
+    <span style="color: var(--ns-error)">{"?? "}</span>
+    <span>corona.ts</span>
+  </span>
+  <span class="cmd">
+    <span class="prompt">
+      <b class="accent">natlus@noon</b>
+      <span class="muted">:</span>
+      <span style="color: var(--ns-ansi-blue)">~/sky</span>
+      <span class="muted">$</span>
+    </span>
     <span class="cursor"></span>
   </span>
 </div>
@@ -208,12 +246,30 @@ const commits = [
     color: var(--ns-fg-muted);
   }
 
+  .faint {
+    color: var(--ns-fg-faint);
+  }
+
+  .bold {
+    font-weight: 700;
+  }
+
   .bright {
     color: var(--ns-fg-bright);
   }
 
   .accent {
     color: var(--ns-accent);
+  }
+
+  .cmd {
+    display: flex;
+    gap: 1ch;
+  }
+
+  .ls {
+    display: flex;
+    gap: 2ch;
   }
 
   .cursor {
@@ -310,16 +366,6 @@ const commits = [
       var(--ns-accent) 42%,
       var(--ns-bg-raised) 0
     );
-  }
-
-  .ansi {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    margin: 4px 0;
-  }
-
-  .ansi span {
-    min-height: 16px;
   }
 
   .panes {
