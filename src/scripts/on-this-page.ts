@@ -1,6 +1,37 @@
 // How far you can scroll from a link's target before it stops being current
 const HOLD_DISTANCE = 40;
 
+function placeMarker(marker: HTMLElement, link: HTMLElement) {
+  marker.style.setProperty("--y", `${link.offsetTop}px`);
+  marker.style.setProperty("--width", `${link.offsetWidth}px`);
+  marker.style.setProperty("--height", `${link.offsetHeight}px`);
+  marker.hidden = false;
+}
+
+// Moves the marker to whatever you pick, without going anywhere
+export function mountOnThisPagePreview(root: HTMLElement) {
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>("button")];
+  const marker = root.querySelector<HTMLElement>("[data-marker]");
+  if (!buttons.length || !marker) return;
+
+  let current = buttons[0];
+
+  function select(button: HTMLButtonElement) {
+    if (!marker) return;
+    current.removeAttribute("aria-current");
+    button.setAttribute("aria-current", "location");
+    current = button;
+    placeMarker(marker, button);
+  }
+
+  buttons.forEach((button) =>
+    button.addEventListener("click", () => select(button)),
+  );
+  // The buttons change width when the font arrives
+  void document.fonts.ready.then(() => select(current));
+  select(current);
+}
+
 export function mountOnThisPage(nav: HTMLElement) {
   const entries = [...nav.querySelectorAll<HTMLAnchorElement>("a")].flatMap(
     (link) => {
@@ -35,14 +66,6 @@ export function mountOnThisPage(nav: HTMLElement) {
     );
   }
 
-  function moveMarker({ link }: Entry) {
-    if (!marker) return;
-    marker.style.setProperty("--y", `${link.offsetTop}px`);
-    marker.style.setProperty("--width", `${link.offsetWidth}px`);
-    marker.style.setProperty("--height", `${link.offsetHeight}px`);
-    marker.hidden = false;
-  }
-
   function update() {
     frame = 0;
     if (held && Math.abs(window.scrollY - held.y) > HOLD_DISTANCE) {
@@ -50,7 +73,7 @@ export function mountOnThisPage(nav: HTMLElement) {
     }
 
     const next = held?.entry ?? findCurrent();
-    moveMarker(next);
+    if (marker) placeMarker(marker, next.link);
     if (next === current) return;
 
     current?.link.removeAttribute("aria-current");

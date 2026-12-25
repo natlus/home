@@ -3,13 +3,20 @@ interface Props {
   // Titles of the sections to link to, whose ids are the titles with dashes
   // for anything but letters and numbers
   sections: string[];
+  // A demo that sits in the flow at any screen size, and links nowhere
+  preview?: boolean;
 }
 
-const { sections } = Astro.props;
+const { sections, preview = false } = Astro.props;
+const Root = preview ? "div" : "nav";
 ---
 
-<aside class="on-this-page hidden xl:block">
-  <nav aria-label="on this page" data-on-this-page>
+<aside class:list={{ "on-this-page hidden xl:block": !preview }}>
+  <Root
+    role={preview ? "group" : undefined}
+    aria-label={preview ? "on this page, preview" : "on this page"}
+    data-on-this-page={preview ? "preview" : ""}
+  >
     <ul class="relative isolate flex flex-col gap-1.5">
       <li class="marker" data-marker aria-hidden="true" hidden>
         <span class="eclipse-coronas">
@@ -19,24 +26,37 @@ const { sections } = Astro.props;
       </li>
       {sections.map((title) => (
         <li>
-          <a
-            href={`#${title.replace(/\W+/g, "-")}`}
-            class="nav-link block w-fit text-sm"
-          >
-            {title}
-          </a>
+          {preview ? (
+            <button
+              type="button"
+              class="nav-link block w-fit cursor-pointer text-sm"
+            >
+              {title}
+            </button>
+          ) : (
+            <a
+              href={`#${title.replace(/\W+/g, "-")}`}
+              class="nav-link block w-fit text-sm"
+            >
+              {title}
+            </a>
+          )}
         </li>
       ))}
     </ul>
-  </nav>
+  </Root>
 </aside>
 
 <script>
-  import { mountOnThisPage } from "../scripts/on-this-page";
+  import { mountOnThisPage, mountOnThisPagePreview } from "../scripts/on-this-page";
 
   document
     .querySelectorAll<HTMLElement>("[data-on-this-page]")
-    .forEach((nav) => mountOnThisPage(nav));
+    .forEach((nav) =>
+      nav.dataset.onThisPage === "preview"
+        ? mountOnThisPagePreview(nav)
+        : mountOnThisPage(nav),
+    );
 </script>
 
 <style>
@@ -52,7 +72,7 @@ const { sections } = Astro.props;
     width: 176px;
   }
 
-  nav {
+  .on-this-page nav {
     position: sticky;
     top: 0;
     padding-top: 28px;
@@ -81,11 +101,12 @@ const { sections } = Astro.props;
     inset: 0;
   }
 
-  a {
+  .nav-link {
     line-height: 18px;
+    transition: color var(--motion-surface);
   }
 
-  a[aria-current] {
+  .nav-link[aria-current] {
     color: var(--ns-fg-bright);
     text-shadow: 0 0 6px var(--ns-accent);
   }
