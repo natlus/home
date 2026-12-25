@@ -83,48 +83,13 @@ const initialReadout =
 </div>
 
 <script>
-  let hapticLabel: HTMLLabelElement | null = null;
-
-  function initHaptic() {
-    if (hapticLabel || "vibrate" in navigator) return;
-
-    const id = "specimen-haptic-switch";
-    const existing = document.getElementById(id);
-    if (existing?.parentElement instanceof HTMLLabelElement) {
-      hapticLabel = existing.parentElement;
-      return;
-    }
-
-    const label = document.createElement("label");
-    label.htmlFor = id;
-    label.setAttribute("aria-hidden", "true");
-    label.style.cssText =
-      "position:fixed;top:-100px;left:-100px;opacity:0;pointer-events:none;";
-
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.setAttribute("switch", "");
-    checkbox.id = id;
-    checkbox.tabIndex = -1;
-    checkbox.setAttribute("aria-hidden", "true");
-
-    label.append(checkbox);
-    document.body.append(label);
-    hapticLabel = label;
-  }
-
   function triggerHaptic() {
     if ("vibrate" in navigator) {
       navigator.vibrate(8);
-      return;
     }
-
-    initHaptic();
-    hapticLabel?.click();
   }
 
   function mountSpecimenSliders() {
-    initHaptic();
     document
       .querySelectorAll<HTMLElement>("[data-specimen-slider]")
       .forEach((root) => {
