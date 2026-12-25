@@ -410,6 +410,8 @@ const primitives = [
   /* Primitive pixel tiles */
   .pixel-tile {
     position: relative;
+    /* Keeps the selection layer above the background */
+    isolation: isolate;
     height: 64px;
     background: var(--ns-bg-recessed);
     border: 1px solid var(--ns-border);

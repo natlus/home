@@ -21,11 +21,21 @@ const layers = ["ghost", "top", "middle", "bottom"];
     white-space: nowrap;
   }
 
-  /* Keeps the size and the accessible text, the layers do the drawing */
-  .desync-source,
-  .desync-source::selection {
-    /* Not opacity, which would hide the selection background too */
+  /* Keeps the size and the accessible text, the layers do the drawing. Selected
+     letters show on top of them, which is why it isn't hidden with opacity. */
+  .desync-source {
+    position: relative;
+    z-index: 1;
     color: transparent;
+  }
+
+  :global(.desync:has(.desync-text)) {
+    --selection-bg: inherit;
+  }
+
+  /* Uncovers the void behind the text */
+  :global(.desync[data-selected]:has(.desync-text)) {
+    background: none;
   }
 
   /* 18px tall, which is what the cuts in the desync timeline are measured for */

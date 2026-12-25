@@ -14,7 +14,10 @@ type Layer = {
 };
 
 // Surfaces with a background of their own, which would cover the page's layer
-const SURFACE = ".pixel-stage";
+const SURFACE = ".pixel-stage, .pixel-tile";
+// Inline text with a background, which steps aside for the void instead, so the
+// void can join up with the text around it
+const GROUND = ".desync:has(.desync-text)";
 // Selection demos draw their own
 const SKIP = "[data-selection], .sr-only";
 
@@ -43,7 +46,7 @@ function selectedNodes(range: Range) {
   return nodes;
 }
 
-function measure(range: Range) {
+function measure(range: Range, grounds: Set<HTMLElement>) {
   const boxes: Box[] = [];
   const part = document.createRange();
   for (const node of selectedNodes(range)) {
@@ -64,6 +67,8 @@ function measure(range: Range) {
     if (node === range.startContainer) part.setStart(node, range.startOffset);
     if (node === range.endContainer) part.setEnd(node, range.endOffset);
     const host = parent.closest<HTMLElement>(SURFACE) ?? document.body;
+    const ground = parent.closest<HTMLElement>(GROUND);
+    if (ground) grounds.add(ground);
     const lineHeight = parseFloat(style.lineHeight) || 0;
 
     for (const rect of part.getClientRects()) {
@@ -94,6 +99,7 @@ function measure(range: Range) {
 // text. The coronas share two animated groups, however much is selected.
 export function mountEclipseSelection() {
   const layers = new Map<HTMLElement, Layer>();
+  let grounds = new Set<HTMLElement>();
   let frame = 0;
 
   function layerFor(host: HTMLElement) {
@@ -119,9 +125,10 @@ export function mountEclipseSelection() {
     frame = 0;
     const selection = getSelection();
     const boxes: Box[] = [];
+    const selected = new Set<HTMLElement>();
     if (selection && !selection.isCollapsed) {
       for (let i = 0; i < selection.rangeCount; i++) {
-        boxes.push(...measure(selection.getRangeAt(i)));
+        boxes.push(...measure(selection.getRangeAt(i), selected));
       }
     }
 
@@ -133,6 +140,12 @@ export function mountEclipseSelection() {
       }
     }
     for (const layer of layers.values()) layer.count = 0;
+
+    for (const ground of grounds) {
+      if (!selected.has(ground)) delete ground.dataset.selected;
+    }
+    for (const ground of selected) ground.dataset.selected = "";
+    grounds = selected;
 
     for (const { host, left, top, right, bottom } of boxes) {
       const layer = layerFor(host);
