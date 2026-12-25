@@ -86,6 +86,9 @@ const sections = [
 
         <article class="component-card" data-icon-card data-download-card="avatar" style="--icon-scale: 4">
           <PixelStage class="icon-stage avatar-stage">
+            <div class="stage-options">
+              <Checkbox label="background" data-avatar-background />
+            </div>
             <div class="stage-actions">
               <Button
                 text="svg"
@@ -550,12 +553,20 @@ const sections = [
     const rootStyles = getComputedStyle(document.documentElement);
     const accent = rootStyles.getPropertyValue("--ns-accent").trim() || "#ff9a5e";
 
+    const waterline =
+      rootStyles.getPropertyValue("--waterline").trim() || "#333333";
+
     if (target === "avatar") {
       const path = card.querySelector("svg.avatar path")?.getAttribute("d");
       if (!path) return null;
 
+      const bg = rootStyles.getPropertyValue("--ns-bg").trim() || "#101010";
+      const background = card.querySelector("[data-avatar-background]:checked")
+        ? `<path fill="${bg}" d="M0 0h64v64h-64z"/>`
+        : "";
+
       return {
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" shape-rendering="crispEdges"><path fill="${accent}" d="${path}"/></svg>`,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" shape-rendering="crispEdges">${background}<path fill="${accent}" d="${path}"/><path fill="${waterline}" d="M0 40h64v1h-64z"/></svg>`,
         width: 1024,
         height: 1024,
         filename: "natlus-avatar",
@@ -570,8 +581,6 @@ const sections = [
       const fg = textEl
         ? getComputedStyle(textEl).color
         : rootStyles.getPropertyValue("--ns-fg").trim() || "#ededed";
-      const waterline =
-        rootStyles.getPropertyValue("--waterline").trim() || "#333333";
 
       return {
         svg: `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 96 28"><path shape-rendering="crispEdges" fill="${waterline}" d="M0 18h96v1h-96z"/><g transform="translate(1 2)"><path shape-rendering="crispEdges" fill="${accent}" d="${path}"/><g fill="${fg}" transform="translate(36 16)"><path d="${WORDMARK_PATH}"/><path shape-rendering="crispEdges" d="${REFLECTION_PATH}"/></g></g></svg>`,
@@ -652,6 +661,20 @@ const sections = [
 
   :global(.avatar-stage) {
     min-height: 401px;
+  }
+
+  :global(.avatar-stage:has([data-avatar-background]:checked) .avatar) {
+    background: var(--ns-bg);
+  }
+
+  .stage-options {
+    position: absolute;
+    top: calc(round(down, 100% - 103px, var(--grid)) - 33px);
+    left: 15px;
+    z-index: 10;
+    display: flex;
+    justify-content: flex-end;
+    width: calc(round(down, 100% - 31px, var(--grid)) + 1px);
   }
 
   .stage-actions {
