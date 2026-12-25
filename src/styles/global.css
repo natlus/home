@@ -177,6 +177,19 @@ button {
   }
 }
 
+@keyframes corona-lick {
+  0%,
+  100% {
+    transform: scale(0.96);
+  }
+  33.333% {
+    transform: scale(1.06, 1.12);
+  }
+  66.667% {
+    transform: scale(1.02, 0.94);
+  }
+}
+
 /* A failing light tube: hums, drops out, misfires twice, then warms back up.
    Never more than three flashes in a second, to stay safe to look at. */
 @keyframes strike {

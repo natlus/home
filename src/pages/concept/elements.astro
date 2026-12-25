@@ -3,6 +3,7 @@ import AccentStrip from "../../components/AccentStrip.astro";
 import Avatar from "../../components/Avatar.astro";
 import Blood from "../../components/Blood.astro";
 import Button from "../../components/Button.astro";
+import Checkbox from "../../components/Checkbox.astro";
 import ConceptNav from "../../components/ConceptNav.astro";
 import Glow from "../../components/Glow.astro";
 import Heading from "../../components/Heading.astro";
@@ -318,6 +319,26 @@ const sections = [
           </div>
           <p class="text-muted text-sm">
             range control with a hex or unit readout and a viewfinder that locks onto the handle.
+          </p>
+        </article>
+
+        <article class="component-card">
+          <PixelStage class="min-h-[185px] p-6">
+            <div class="flex items-center gap-6">
+              <div class="flex flex-col gap-1.5">
+                <Checkbox label="look at it" checked />
+                <Checkbox label="look away" />
+                <Checkbox label="wait for sunrise" disabled />
+              </div>
+              <Checkbox aria-label="checkbox without a label" checked />
+            </div>
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">Checkbox</h3>
+            <span class="text-muted text-xs">eclipse</span>
+          </div>
+          <p class="text-muted text-sm">
+            void whose corona burns on hover and shines steadily once checked, with or without a label.
           </p>
         </article>
       </div>

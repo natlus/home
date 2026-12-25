@@ -42,6 +42,12 @@ interface SelectionConcept {
   text: string;
 }
 
+interface CheckboxConcept {
+  id: string;
+  text: string;
+  options: { label: string; checked?: boolean; disabled?: boolean }[];
+}
+
 const toggles: Concept[] = [
   {
     scene: "transit",
@@ -195,6 +201,52 @@ const selections: SelectionConcept[] = [
   },
 ];
 
+const checkboxes: CheckboxConcept[] = [
+  {
+    id: "reflection",
+    text: "a block waiting under the waterline. check it and it surfaces, reflection and all.",
+    options: [
+      { label: "raise the anchor", checked: true },
+      { label: "answer the knocking" },
+      { label: "bring them back", disabled: true },
+    ],
+  },
+  {
+    id: "specimen",
+    text: "an empty frame. check it and the viewfinder closes on whatever is inside.",
+    options: [
+      { label: "seal the chamber", checked: true },
+      { label: "dim the lights" },
+      { label: "it is asleep", checked: true, disabled: true },
+    ],
+  },
+  {
+    id: "eclipse",
+    text: "a hole that does nothing until you check it. then the rim catches fire.",
+    options: [
+      { label: "look at it", checked: true },
+      { label: "look away" },
+      { label: "wait for sunrise", disabled: true },
+    ],
+  },
+  {
+    id: "desync",
+    text: "a mark on a dead channel. it takes, but it never sits still.",
+    options: [
+      { label: "keep listening", checked: true },
+      { label: "reply" },
+      { label: "end transmission", disabled: true },
+    ],
+  },
+];
+
+const tubes: CheckboxConcept["options"] = [
+  { label: "lobby", checked: true },
+  { label: "stairs" },
+  { label: "cellar", disabled: true },
+  { label: "exit", checked: true },
+];
+
 const ashFlakes = [
   { x: 2, y: 18, size: 2.8, drift: 9, seconds: 3.1, delay: 0.2, hot: true },
   { x: 6, y: 16, size: 2.2, drift: -7, seconds: 3.8, delay: 1.7, hot: false },
@@ -259,6 +311,7 @@ const sections = [
   "particles",
   "tooltips",
   "sliders",
+  "checkboxes",
 ];
 ---
 
@@ -942,7 +995,7 @@ const sections = [
       </div>
     </section>
 
-    <section id="sliders">
+    <section id="sliders" class="mb-8">
       <h2 class="text-base! font-bold">sliders</h2>
       <p class="text-muted mb-4">drag across the dark, or step with the keys.</p>
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
@@ -1113,6 +1166,79 @@ const sections = [
           <p class="text-sm">
             an illuminated dial behind dark glass. sweep the needle across the
             band until something answers.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="checkboxes">
+      <h2 class="text-base! font-bold">checkboxes</h2>
+      <p class="text-muted mb-4">check them, then change your mind.</p>
+      <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+        {checkboxes.map(({ id, text, options }) => (
+          <div>
+            <PixelStage class="checkbox-stage">
+              <div
+                class="cb-list"
+                role="group"
+                aria-label={`${id} checkboxes`}
+              >
+                {options.map(({ label, checked, disabled }) => (
+                  <label class={`cb cb-${id} viewfinder`}>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={disabled}
+                    />
+                    <span
+                      class:list={[
+                        "cb-box",
+                        {
+                          "reflection-box": id === "reflection",
+                          viewfinder: id === "specimen",
+                          desync: id === "desync",
+                        },
+                      ]}
+                      aria-hidden="true"
+                    >
+                      {id === "desync" ? (
+                        <DesyncText text="x" />
+                      ) : (
+                        <span class="cb-mark" />
+                      )}
+                    </span>
+                    <span class="cb-label">{label}</span>
+                  </label>
+                ))}
+              </div>
+            </PixelStage>
+            <h3 class="text-base! font-bold">{id}</h3>
+            <p class="text-sm">{text}</p>
+          </div>
+        ))}
+
+        <div class="sm:col-span-2">
+          <PixelStage class="checkbox-stage">
+            <div class="cb-tubes" role="group" aria-label="strike checkboxes">
+              {tubes.map(({ label, checked, disabled }) => (
+                <label class="cb cb-strike viewfinder">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={disabled}
+                  />
+                  <span class="cb-box" aria-hidden="true">
+                    <span class="cb-mark" />
+                  </span>
+                  <span class="cb-label">{label}</span>
+                </label>
+              ))}
+            </div>
+          </PixelStage>
+          <h3 class="text-base! font-bold">strike</h3>
+          <p class="text-sm">
+            light tubes down a corridor. each one misfires before it catches,
+            and the one by the exit is dying.
           </p>
         </div>
       </div>
@@ -2049,19 +2175,6 @@ const sections = [
     pointer-events: none;
   }
 
-  @keyframes corona-lick {
-    0%,
-    100% {
-      transform: scale(0.96);
-    }
-    33.333% {
-      transform: scale(1.06, 1.12);
-    }
-    66.667% {
-      transform: scale(1.02, 0.94);
-    }
-  }
-
   @keyframes flare-pulse {
     0%,
     100% {
@@ -2974,6 +3087,306 @@ const sections = [
     .sl-specimen-dot,
     .sl-eclipse .sl-corona {
       animation: none;
+    }
+  }
+
+  /* Checkbox concepts. The label's viewfinder is the focus ring, and the native
+     input lies invisibly on top of it all. */
+  section :global(.checkbox-stage) {
+    height: 112px;
+    margin-bottom: 8px;
+    padding: 0 16px;
+  }
+
+  .cb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cb {
+    --cb: var(--ns-accent);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: fit-content;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ns-fg-muted);
+    user-select: none;
+  }
+
+  .cb::before {
+    inset: -5px -9px;
+    animation: snap var(--motion-snap);
+  }
+
+  .cb:not(:has(input:focus-visible))::before {
+    content: none;
+  }
+
+  .cb input {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .cb input:disabled {
+    cursor: not-allowed;
+  }
+
+  .cb:has(input:checked) {
+    color: var(--ns-fg-bright);
+  }
+
+  .cb:has(input:disabled) {
+    --cb: var(--ns-fg-faint);
+    color: var(--ns-fg-comment);
+  }
+
+  .cb-label {
+    transition: color var(--motion-surface);
+  }
+
+  .cb-box {
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-fg-faint);
+    transition: border-color var(--motion-surface);
+    /* Fills are all that shows the state */
+    forced-color-adjust: none;
+  }
+
+  .cb:has(input:enabled:is(:hover, :checked)) .cb-box {
+    border-color: var(--cb);
+  }
+
+  .cb-mark {
+    position: absolute;
+    display: block;
+  }
+
+  /* 1. reflection: the block rises until it stands on the waterline */
+  .cb-reflection .cb-box {
+    --reflection: var(--cb);
+  }
+
+  .cb-reflection .cb-box::after {
+    inset: calc(100% + 1px) -1px auto;
+    opacity: 0;
+    transition: opacity var(--motion-surface);
+  }
+
+  .cb-reflection .cb-mark {
+    /* Over the border, so no seam shows between them */
+    inset: -1px;
+    background: var(--cb);
+    clip-path: inset(100% 0 0);
+    transition: clip-path var(--motion-surface);
+  }
+
+  .cb-reflection:has(input:enabled:hover) .cb-mark {
+    clip-path: inset(70% 0 0);
+  }
+
+  .cb-reflection:has(input:checked) .cb-mark {
+    clip-path: inset(0);
+  }
+
+  .cb-reflection:has(input:checked) .cb-box::after {
+    opacity: 1;
+  }
+
+  /* 2. specimen: the viewfinder closes in on what's inside */
+  .cb-specimen .cb-box::before {
+    --viewfinder: var(--cb);
+    inset: -9px;
+    background-size:
+      6px 1px,
+      1px 6px;
+    opacity: 0;
+    transition:
+      inset var(--motion-snap),
+      opacity var(--motion-snap);
+  }
+
+  .cb-specimen:has(input:enabled:hover) .cb-box::before {
+    inset: -6px;
+    opacity: 0.6;
+  }
+
+  .cb-specimen:has(input:checked) .cb-box::before {
+    inset: -4px;
+    opacity: 1;
+  }
+
+  /* The focus ring takes over, so the two never double up */
+  .cb-specimen:has(input:focus-visible) .cb-box::before {
+    opacity: 0;
+  }
+
+  .cb-specimen .cb-mark {
+    inset: 4px;
+    background: var(--cb);
+    opacity: 0;
+  }
+
+  .cb-specimen:has(input:checked) .cb-mark {
+    opacity: 1;
+  }
+
+  .cb-specimen:has(input:enabled:checked) .cb-mark {
+    animation: blink var(--motion-blink);
+  }
+
+  /* 3. eclipse: the void stays black, its corona burns on hover and
+     settles into a steady shine when checked */
+  .cb-eclipse .cb-box {
+    isolation: isolate;
+  }
+
+  .cb-eclipse .cb-mark {
+    inset: -12px;
+    z-index: -1;
+    background: var(--cb);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      radial-gradient(closest-side, #000 60%, transparent 100%);
+    mask-composite: intersect;
+    opacity: 0;
+  }
+
+  /* Covers the part of the corona that would show through the core */
+  .cb-eclipse .cb-box::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ns-bg-recessed);
+    border: 0 solid var(--cb);
+    transition: border-width var(--motion-snap);
+  }
+
+  .cb-eclipse:has(input:checked) .cb-box::after {
+    border-width: 4px;
+  }
+
+  /* The hole widens */
+  .cb-eclipse:has(input:enabled:checked:hover) .cb-box::after {
+    border-width: 3px;
+  }
+
+  .cb-eclipse:has(input:checked) .cb-mark {
+    opacity: 0.8;
+  }
+
+  .cb-eclipse:has(input:enabled:hover:not(:checked)) .cb-mark {
+    opacity: 0.6;
+    animation:
+      flicker var(--motion-flicker),
+      corona-lick var(--motion-flicker);
+  }
+
+  .cb-eclipse:has(input:checked) .cb-label {
+    text-shadow: 0 0 6px var(--cb);
+  }
+
+  /* 4. desync: skips to the burst when checked, 37 frames in */
+  .cb-desync .cb-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--cb);
+    animation: none;
+  }
+
+  .cb-desync:not(:has(input:checked)) .cb-box > :global(.desync-text) {
+    visibility: hidden;
+  }
+
+  .cb-desync:has(input:checked) .cb-box {
+    animation: slip var(--motion-slip);
+    animation-delay: calc(-37s / 12);
+  }
+
+  /* 5. strike: joins the timeline where the tube drops out, 140 frames in, so it
+     misfires and warms up once. Only the last tube keeps failing, so their
+     flashes never add up. */
+  .cb-tubes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    width: 100%;
+  }
+
+  .cb-strike {
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    padding-top: 12px;
+  }
+
+  .cb-strike .cb-box {
+    width: 100%;
+    height: 6px;
+  }
+
+  .cb-strike .cb-mark {
+    inset: 0;
+    background: var(--ns-accent-bright);
+    opacity: 0;
+  }
+
+  .cb-strike .cb-mark::before {
+    --fade: transparent, #000 16px calc(100% - 16px), transparent;
+    content: "";
+    position: absolute;
+    inset: -16px;
+    background: var(--cb);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(90deg, var(--fade)),
+      linear-gradient(var(--fade));
+    mask-composite: intersect;
+  }
+
+  .cb-strike:has(input:checked) .cb-mark {
+    opacity: 1;
+    animation: strike var(--motion-strike);
+    animation-delay: calc(-140s / 24);
+  }
+
+  .cb-strike:not(:last-child):has(input:checked) .cb-mark {
+    animation-iteration-count: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cb::before,
+    .cb-specimen:has(input:enabled:checked) .cb-mark,
+    .cb-eclipse:has(input:enabled:hover:not(:checked)) .cb-mark,
+    .cb-desync:has(input:checked) .cb-box,
+    .cb-strike:has(input:checked) .cb-mark {
+      animation: none;
+    }
+
+    .cb-label,
+    .cb-box,
+    .cb-reflection .cb-box::after,
+    .cb-reflection .cb-mark,
+    .cb-specimen .cb-box::before,
+    .cb-eclipse .cb-box::after {
+      transition: none;
     }
   }
 </style>
