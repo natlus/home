@@ -1,7 +1,7 @@
 ---
 import NavLink from "./nav-link";
 import Logo from "./Logo.astro";
-import PixelArrow from "./PixelArrow.astro";
+import PixelArrowUpRight from "./PixelArrowUpRight.astro";
 
 const { pathname } = Astro.url;
 const isHome = pathname === "/";
@@ -33,7 +33,7 @@ const isConcept = pathname.startsWith("/concept");
       shortcut="g"
       label="github"
     >
-      <PixelArrow />
+      <PixelArrowUpRight />
     </NavLink>
   </nav>
   {!isHome && <Logo class="max-sm:order-first max-sm:mb-2 max-sm:w-full" />}

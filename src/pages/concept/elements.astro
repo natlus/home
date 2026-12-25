@@ -11,7 +11,7 @@ import Logo from "../../components/Logo.astro";
 import NavLink from "../../components/nav-link";
 import OnThisPage from "../../components/OnThisPage.astro";
 import OutLink from "../../components/OutLink.astro";
-import PixelArrow from "../../components/PixelArrow.astro";
+import PixelArrowUpRight from "../../components/PixelArrowUpRight.astro";
 import PixelDownload from "../../components/PixelDownload.astro";
 import PixelStage from "../../components/PixelStage.astro";
 import Slider from "../../components/Slider.astro";
@@ -165,7 +165,7 @@ const sections = [
         <article class="component-card" data-icon-card style="--icon-scale: 2">
           <PixelStage class="icon-stage aspect-square">
             <span class="icon-preview text-accent">
-              <PixelArrow />
+              <PixelArrowUpRight />
             </span>
             <Slider
               class="icon-slider"
@@ -176,10 +176,10 @@ const sections = [
               value={2}
               marks={["1×", "2×", "3×", "4×"]}
               unit="×"
-              ariaLabel="PixelArrow icon size"
+              ariaLabel="PixelArrowUpRight icon size"
             />
           </PixelStage>
-          <h3 class="text-base! mb-0! font-bold">PixelArrow</h3>
+          <h3 class="text-base! mb-0! font-bold">PixelArrowUpRight</h3>
           <p class="text-muted text-sm">
             7×7 crisp-edged north-east arrow.
           </p>
@@ -204,7 +204,7 @@ const sections = [
           </PixelStage>
           <h3 class="text-base! mb-0! font-bold">PixelDownload</h3>
           <p class="text-muted text-sm">
-            7×7 crisp-edged download arrow and tray.
+            8×8 crisp-edged download arrow and tray.
           </p>
         </article>
       </div>
@@ -233,7 +233,7 @@ const sections = [
               <span class="text-muted text-xs">external</span>
               <div class="waterline">
                 <NavLink href="https://github.com/natlus" target="_blank" shortcut="3" label="github">
-                  <PixelArrow />
+                  <PixelArrowUpRight />
                 </NavLink>
               </div>
             </div>

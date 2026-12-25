@@ -1,5 +1,5 @@
 ---
-import PixelArrow from "./PixelArrow.astro";
+import PixelArrowUpRight from "./PixelArrowUpRight.astro";
 
 interface Props {
   href: string;
@@ -11,7 +11,7 @@ const { href } = Astro.props;
 <a href={href} class="out-link" target="_blank" rel="noopener noreferrer">
   <slot />
   <span class="tag tile">
-    <PixelArrow />
+    <PixelArrowUpRight />
   </span>
 </a>
 
