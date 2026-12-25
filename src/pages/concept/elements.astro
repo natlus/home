@@ -515,6 +515,8 @@ const sections = [
 </Layout>
 
 <script>
+  import { REFLECTION_PATH, WORDMARK_PATH } from "../../data/logo";
+
   document.querySelectorAll<HTMLElement>("[data-icon-card]").forEach((card) => {
     const input = card.querySelector<HTMLInputElement>('input[type="range"]');
     if (!input) return;
@@ -570,9 +572,9 @@ const sections = [
         : rootStyles.getPropertyValue("--ns-fg").trim() || "#ededed";
 
       return {
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="200" viewBox="0 0 96 20"><g shape-rendering="crispEdges" transform="translate(0 2)"><path fill="${accent}" d="${path}"/></g><text x="34" y="16" fill="${fg}" font-family="'Geist Mono Variable', 'Geist Mono', monospace" font-size="16">natlus</text></svg>`,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 96 28"><g transform="translate(1 2)"><path shape-rendering="crispEdges" fill="${accent}" d="${path}"/><g fill="${fg}" transform="translate(36 16)"><path d="${WORDMARK_PATH}"/><path shape-rendering="crispEdges" d="${REFLECTION_PATH}"/></g></g></svg>`,
         width: 960,
-        height: 200,
+        height: 280,
         filename: "natlus-logo",
       };
     }
