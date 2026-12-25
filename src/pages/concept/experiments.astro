@@ -5,6 +5,7 @@ import ConceptNav from "../../components/ConceptNav.astro";
 import DesyncText from "../../components/DesyncText.astro";
 import Heading from "../../components/Heading.astro";
 import OnThisPage from "../../components/OnThisPage.astro";
+import PixelArrowLeft from "../../components/PixelArrowLeft.astro";
 import PixelStage from "../../components/PixelStage.astro";
 import Tag from "../../components/Tag.astro";
 import { accents } from "../../data/accents";
@@ -278,6 +279,31 @@ const subnavs = [
   },
 ];
 
+const crumbs = ["projects", "nice-shot", "darkroom"];
+
+const breadcrumbs = [
+  {
+    id: "surface",
+    text: "every level down pushes the last one deeper under the waterline. go for the arrow and the page above comes up for air.",
+  },
+  {
+    id: "wake",
+    text: "you're the solid block. fallout trails off you, back the way you came.",
+  },
+  {
+    id: "specimen",
+    text: "the viewfinder has you. reach for the arrow and it jumps to where you'd end up.",
+  },
+  {
+    id: "eclipse",
+    text: "the deeper you go, the less sun there is. going back uncovers it.",
+  },
+  {
+    id: "corridor",
+    text: "the lights go out behind you. the arrow is the exit sign, and it wakes the last tube you passed.",
+  },
+];
+
 const ashFlakes = [
   { x: 2, y: 18, size: 2.8, drift: 9, seconds: 3.1, delay: 0.2, hot: true },
   { x: 6, y: 16, size: 2.2, drift: -7, seconds: 3.8, delay: 1.7, hot: false },
@@ -344,6 +370,7 @@ const sections = [
   "sliders",
   "checkboxes",
   "subnav",
+  "breadcrumb",
 ];
 ---
 
@@ -1276,7 +1303,7 @@ const sections = [
       </div>
     </section>
 
-    <section id="subnav">
+    <section id="subnav" class="mb-8">
       <h2 class="text-base! font-bold">subnav</h2>
       <p class="text-muted mb-4">
         pick a page. they only pretend to take you there.
@@ -1328,6 +1355,78 @@ const sections = [
                     </button>
                   ))}
                 </div>
+              </div>
+            </PixelStage>
+            <h3 class="text-base! font-bold">{id}</h3>
+            <p class="text-sm">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="breadcrumb">
+      <h2 class="text-base! font-bold">breadcrumb</h2>
+      <p class="text-muted mb-4">
+        hover the arrow, then the pages. none of them let you leave.
+      </p>
+      <div class="flex flex-col gap-6">
+        {breadcrumbs.map(({ id, text }) => (
+          <div>
+            <PixelStage class="breadcrumb-stage">
+              <div
+                class={`bc bc-${id}`}
+                role="group"
+                aria-label={`${id} breadcrumb`}
+              >
+                <button
+                  type="button"
+                  class:list={["bc-back", { "reflection-box": id === "wake" }]}
+                  aria-label={`back to ${crumbs.at(-2)}`}
+                >
+                  <PixelArrowLeft />
+                </button>
+                <ol class="bc-trail">
+                  {crumbs.map((page, depth) => {
+                    const current = depth === crumbs.length - 1;
+                    const Item = current ? "span" : "button";
+                    return (
+                      <li
+                        class:list={[
+                          "bc-crumb",
+                          {
+                            "bc-parent": depth === crumbs.length - 2,
+                            viewfinder: id === "specimen",
+                          },
+                        ]}
+                        style={`--depth: ${depth}`}
+                      >
+                        <Item
+                          type={current ? undefined : "button"}
+                          class:list={[
+                            "bc-item",
+                            { "reflection-box": id === "wake" && current },
+                          ]}
+                          aria-current={current ? "page" : undefined}
+                        >
+                          {id === "surface" ? (
+                            <span class="reflection" data-text={page}>
+                              <span class="sn-hull">
+                                <span>{page}</span>
+                              </span>
+                            </span>
+                          ) : (
+                            <>
+                              {(id === "eclipse" || id === "corridor") && (
+                                <span class="bc-light" aria-hidden="true" />
+                              )}
+                              {page}
+                            </>
+                          )}
+                        </Item>
+                      </li>
+                    );
+                  })}
+                </ol>
               </div>
             </PixelStage>
             <h3 class="text-base! font-bold">{id}</h3>
@@ -3735,6 +3834,344 @@ const sections = [
 
     .sn-eclipse .sn-item[aria-current] .sn-sun::after {
       animation: none;
+    }
+  }
+
+  /* Breadcrumb concepts. The back button previews its target, so hovering it
+     lights the parent crumb like hovering the crumb itself. */
+  section :global(.breadcrumb-stage) {
+    min-height: 96px;
+    margin-bottom: 8px;
+    padding: 24px 16px;
+  }
+
+  .bc {
+    --gap: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .bc-back {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    color: var(--ns-fg-muted);
+    transition:
+      color var(--motion-surface),
+      background var(--motion-surface),
+      border-color var(--motion-surface);
+  }
+
+  .bc-back:hover {
+    color: var(--ns-accent);
+  }
+
+  .bc-trail {
+    display: flex;
+    gap: var(--gap);
+  }
+
+  .bc-crumb {
+    position: relative;
+  }
+
+  .bc-item {
+    position: relative;
+    display: block;
+    color: var(--ns-fg-muted);
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 16px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color var(--motion-surface);
+  }
+
+  .bc-item:is(:hover, [aria-current]),
+  .bc:has(.bc-back:is(:hover, :focus-visible)) .bc-parent .bc-item {
+    color: var(--ns-accent);
+  }
+
+  /* 1. surface: each level up sits a step deeper */
+  .bc-surface,
+  .bc-wake {
+    align-items: flex-end;
+    border-bottom: 1px solid var(--waterline);
+  }
+
+  .bc-surface .bc-back {
+    place-items: end center;
+    padding-bottom: 4px;
+  }
+
+  .bc-surface .bc-item {
+    padding-top: 12px;
+    font-size: 14px;
+  }
+
+  .bc-surface .bc-crumb .sn-hull > span {
+    transform: translateY(calc((2 - var(--depth)) * 22%));
+  }
+
+  .bc-surface .bc-crumb:not(:last-child) .bc-item:hover .sn-hull > span,
+  .bc-surface:has(.bc-back:is(:hover, :focus-visible))
+    .bc-parent
+    .sn-hull
+    > span {
+    transform: none;
+  }
+
+  .bc-surface .bc-item:not([aria-current]) .reflection::after {
+    opacity: 0;
+  }
+
+  /* 2. wake: the fallout drifts towards the page you'd go back to */
+  .bc-wake {
+    --gap: 16px;
+  }
+
+  .bc-wake .bc-back,
+  .bc-wake [aria-current] {
+    color: var(--ns-accent-fg);
+    background: var(--ns-accent);
+  }
+
+  .bc-wake .bc-back:hover {
+    --reflection: var(--ns-accent-bright);
+    background: var(--ns-accent-bright);
+  }
+
+  .bc-wake .bc-item {
+    padding: 4px 6px;
+  }
+
+  .bc-wake .bc-crumb:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 100%;
+    width: var(--gap);
+    background: var(--ns-accent);
+    mask:
+      conic-gradient(at 3px 1px, #000 25%, transparent 0) 0 0 / 4px 4px,
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(to left, #000, transparent);
+    mask-composite: add, intersect;
+    opacity: calc(0.35 + var(--depth) * 0.65);
+    pointer-events: none;
+  }
+
+  .bc-wake:has(button:is(:hover, :focus-visible)) .bc-crumb::after {
+    animation: bc-drift calc(4s / 12) steps(4) infinite;
+  }
+
+  @keyframes bc-drift {
+    to {
+      mask-position:
+        -4px 0,
+        -4px 0,
+        0 0;
+    }
+  }
+
+  /* 3. specimen: only one page is framed at a time */
+  .bc-specimen {
+    --gap: 32px;
+  }
+
+  .bc-specimen .bc-back {
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-fg-faint);
+  }
+
+  .bc-specimen .bc-back:hover {
+    border-color: var(--ns-accent);
+  }
+
+  .bc-specimen .bc-crumb:not(:last-child)::after {
+    content: "//";
+    content: "//" / "";
+    position: absolute;
+    inset: 0 auto 0 100%;
+    width: var(--gap);
+    color: var(--ns-fg-faint);
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  .bc-specimen .bc-crumb::before {
+    --viewfinder: var(--ns-accent);
+    inset: -10px -12px;
+    opacity: 0;
+    transition:
+      inset var(--motion-snap),
+      opacity var(--motion-snap);
+  }
+
+  .bc-specimen .bc-crumb:has(button:hover)::before,
+  .bc-specimen:has(.bc-back:is(:hover, :focus-visible)) .bc-parent::before,
+  .bc-specimen:not(:has(button:is(:hover, :focus-visible)))
+    .bc-crumb:last-child::before {
+    inset: -4px -6px;
+    opacity: 1;
+  }
+
+  /* 4. eclipse: full sun, crescent, then totality */
+  .bc-eclipse .bc-back {
+    border: 1px solid var(--ns-fg-faint);
+    border-radius: 50%;
+  }
+
+  .bc-eclipse .bc-back:hover {
+    color: var(--ns-accent-fg);
+    background: var(--ns-accent);
+    border-color: var(--ns-accent);
+  }
+
+  .bc-eclipse .bc-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bc-eclipse .bc-light {
+    position: relative;
+    width: 13px;
+    height: 13px;
+    background:
+      radial-gradient(
+          circle closest-side,
+          var(--ns-bg-recessed) 96%,
+          transparent
+        )
+        calc((var(--depth) - 2) * (6px - var(--depth) * 2px)) 0 / 11px 11px no-repeat padding-box,
+      var(--ns-accent);
+    border: 1px solid var(--ns-accent);
+    border-radius: 50%;
+    transition: background-position var(--motion-surface);
+  }
+
+  .bc-eclipse .bc-item:hover .bc-light,
+  .bc-eclipse:has(.bc-back:is(:hover, :focus-visible)) .bc-parent .bc-light {
+    background-position:
+      -12px 0,
+      0 0;
+  }
+
+  .bc-eclipse [aria-current] {
+    color: var(--ns-fg-bright);
+    text-shadow: 0 0 6px var(--ns-accent);
+  }
+
+  .bc-eclipse [aria-current] .bc-light::after {
+    content: "";
+    position: absolute;
+    inset: -11px;
+    background: var(--ns-accent);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      radial-gradient(closest-side, transparent 40%, #000 42%, transparent 100%);
+    mask-composite: intersect;
+    animation:
+      flicker var(--motion-flicker),
+      corona-lick var(--motion-flicker);
+    pointer-events: none;
+  }
+
+  /* 5. corridor: a tube over every page. It joins the strike timeline where the
+     tube drops out, like the strike checkboxes, and warms up once. */
+  .bc-corridor {
+    align-items: flex-end;
+  }
+
+  .bc-corridor .bc-back {
+    color: var(--ns-accent);
+    background: var(--ns-bg-recessed);
+    border: 1px solid currentColor;
+  }
+
+  .bc-corridor .bc-back:hover {
+    color: var(--ns-accent-bright);
+    box-shadow: 0 0 8px var(--ns-accent);
+  }
+
+  .bc-corridor .bc-item {
+    padding-top: 14px;
+  }
+
+  .bc-corridor .bc-light {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--ns-fg-faint);
+    opacity: calc(0.4 + var(--depth) * 0.4);
+  }
+
+  .bc-corridor [aria-current] .bc-light,
+  .bc-corridor .bc-item:hover .bc-light,
+  .bc-corridor:has(.bc-back:is(:hover, :focus-visible)) .bc-parent .bc-light {
+    background: var(--ns-accent-bright);
+    box-shadow: 0 0 8px var(--ns-accent);
+    opacity: 1;
+  }
+
+  .bc-corridor .bc-item:hover .bc-light,
+  .bc-corridor:has(.bc-back:is(:hover, :focus-visible)) .bc-parent .bc-light {
+    animation: strike var(--motion-strike);
+    animation-delay: calc(-140s / 24);
+    animation-iteration-count: 1;
+  }
+
+  /* The page you're on is never a target */
+  .bc-corridor [aria-current] .bc-light {
+    animation: none;
+  }
+
+  @media (width >= 40rem) {
+    .bc {
+      --gap: 16px;
+      gap: 16px;
+    }
+
+    .bc-wake {
+      --gap: 24px;
+      gap: 8px;
+    }
+
+    .bc-specimen {
+      --gap: 40px;
+    }
+
+    .bc-item {
+      font-size: 14px;
+    }
+
+    .bc-wake .bc-item {
+      padding-inline: 8px;
+    }
+
+    .bc-surface .bc-item {
+      font-size: 24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bc-back,
+    .bc-item,
+    .bc-specimen .bc-crumb::before,
+    .bc-eclipse .bc-light {
+      transition: none;
+    }
+
+    .bc-wake .bc-crumb:not(:last-child)::after,
+    .bc-eclipse [aria-current] .bc-light::after,
+    .bc-corridor .bc-item .bc-light {
+      animation: none !important;
     }
   }
 </style>
