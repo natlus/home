@@ -1163,6 +1163,8 @@ const sections = [
 
   section :global(.stage) {
     height: 128px;
+    /* Evens out the odd inner width so canvases center on whole pixels */
+    padding-right: 1px;
   }
 
   /* Accent theme toggle concepts */
@@ -1517,22 +1519,25 @@ const sections = [
   }
 
   section :global(.text-stage) {
+    justify-content: flex-start;
     height: 128px;
     margin-bottom: 8px;
   }
 
   section :global(.text-stage) canvas {
-    width: 100%;
+    /* Even width, to match the 2px cells */
+    width: round(down, 100%, 2px);
     height: 100%;
   }
 
   section :global(.cursor-stage) {
+    justify-content: flex-start;
     height: 224px;
     margin-bottom: 12px;
   }
 
   section :global(.cursor-stage) canvas {
-    width: 100%;
+    width: round(down, 100%, 2px);
     height: 100%;
     cursor: crosshair;
     /* Dragging sideways moves the effect, and up or down still scrolls */

@@ -18,19 +18,20 @@ const { class: className, ...rest } = Astro.props;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: calc(round(down, 100% - 1px, var(--grid)) + 1px);
     overflow: hidden;
     background:
       linear-gradient(
         90deg,
-        color-mix(in srgb, var(--ns-fg-faint) 28%, transparent) 1px,
+        color-mix(in srgb, var(--ns-fg-faint) 16%, transparent) 1px,
         transparent 1px
       )
-        0 0 / 8px 8px,
+        -1px -1px / var(--grid) var(--grid),
       linear-gradient(
-        color-mix(in srgb, var(--ns-fg-faint) 28%, transparent) 1px,
+        color-mix(in srgb, var(--ns-fg-faint) 16%, transparent) 1px,
         transparent 1px
       )
-        0 0 / 8px 8px,
+        -1px -1px / var(--grid) var(--grid),
       var(--ns-bg-recessed);
     border: 1px solid var(--ns-border);
   }

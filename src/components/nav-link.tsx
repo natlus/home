@@ -33,7 +33,7 @@ export default function NavLink({
       rel={target === "_blank" ? "noopener noreferrer" : undefined}
       aria-current={current ? "page" : undefined}
     >
-      <span className="tag max-sm:hidden">{shortcut}</span>
+      <span className="tag max-sm:hidden!">{shortcut}</span>
       <span className="reflection" data-text={label}>
         {label}
       </span>

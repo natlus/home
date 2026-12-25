@@ -34,11 +34,12 @@ const {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 0 14px;
+    gap: var(--grid);
+    height: calc(4 * var(--grid) + 1px);
+    padding: 0 calc(2 * var(--grid));
     font-size: 12px;
     font-weight: 900;
-    line-height: 30px;
+    line-height: 1;
     color: var(--btn);
     text-transform: uppercase;
     white-space: nowrap;

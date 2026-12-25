@@ -164,15 +164,15 @@ const initialReadout =
     flex-direction: column;
     justify-content: space-between;
     align-self: flex-start;
-    width: calc(round(down, 100% - 1px, 8px) + 1px);
-    height: 65px;
-    padding: 8px 12px;
+    width: calc(round(down, 100% - 1px, var(--grid)) + 1px);
+    height: calc(8 * var(--grid) + 1px);
+    padding: var(--grid) 12px;
     background: var(--ns-bg-recessed);
     border: 1px solid var(--ns-border);
   }
 
   .specimen-slider:has(.has-marks) {
-    height: 89px;
+    height: calc(11 * var(--grid) + 1px);
   }
 
   .specimen-slider-head {

@@ -216,20 +216,16 @@ const sections = [
 
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <article class="component-card">
-          <PixelStage class="min-h-40 flex-col items-stretch justify-center gap-5 px-6 py-6">
-            <div class="flex items-end justify-between gap-4">
+          <PixelStage class="min-h-40 p-6">
+            <div class="grid grid-cols-[auto_auto] items-end gap-x-8 gap-y-5">
               <span class="text-muted text-xs">default</span>
               <div class="waterline">
                 <NavLink href="/concept" shortcut="1" label="projects" />
               </div>
-            </div>
-            <div class="flex items-end justify-between gap-4">
               <span class="text-muted text-xs">current</span>
               <div class="waterline">
                 <NavLink href="/concept/elements" shortcut="2" label="codex" current />
               </div>
-            </div>
-            <div class="flex items-end justify-between gap-4">
               <span class="text-muted text-xs">external</span>
               <div class="waterline">
                 <NavLink href="https://github.com/natlus" target="_blank" shortcut="3" label="github">
@@ -267,8 +263,8 @@ const sections = [
       <p class="text-muted mb-4 text-sm">controls that trigger an action.</p>
 
       <article class="component-card">
-        <PixelStage class="min-h-32 p-6">
-          <div class="flex items-center gap-5">
+        <PixelStage class="min-h-[129px] p-[47px]">
+          <div class="flex items-center gap-4">
             <Button text="transmit" />
             <Button text="standby" variant="monochrome" />
             <Button text="lost" disabled />
@@ -305,7 +301,7 @@ const sections = [
         </article>
 
         <article class="component-card">
-          <PixelStage class="min-h-32 px-6 py-6">
+          <PixelStage class="min-h-[185px] p-[47px]">
             <Slider
               label="sector 09"
               min={0}
@@ -387,8 +383,8 @@ const sections = [
       <p class="text-muted mb-4 text-sm">small labels for tags and hotkeys.</p>
 
       <article class="component-card">
-        <PixelStage class="min-h-28 p-6">
-          <div class="waterline flex flex-wrap items-end justify-center gap-3">
+        <PixelStage class="min-h-[113px] p-[47px]">
+          <div class="waterline flex flex-wrap items-end justify-center gap-4">
             <Tag>astro</Tag>
             <Tag>typescript</Tag>
             <Tag>fallout</Tag>
@@ -409,12 +405,12 @@ const sections = [
       <p class="text-muted mb-4 text-sm">floating readouts attached to a control.</p>
 
       <article class="component-card">
-        <PixelStage class="min-h-28 px-6 pt-14 pb-5">
+        <PixelStage class="min-h-[105px] px-6 pt-[55px] pb-[23px]">
           <div class="flex items-center gap-8">
             <button
               type="button"
               aria-describedby="elements-tip-open"
-              class="relative border border-border px-2.5 py-1 text-xs text-bright"
+              class="relative inline-flex h-[25px] items-center border border-border px-2 text-xs leading-none text-bright"
             >
               open
               <Tooltip id="elements-tip-open" open>
@@ -425,7 +421,7 @@ const sections = [
             <button
               type="button"
               aria-describedby="elements-tip-hover"
-              class="relative cursor-pointer border border-border px-2.5 py-1 text-xs text-muted hover:text-bright"
+              class="relative inline-flex h-[25px] cursor-pointer items-center border border-border px-2 text-xs leading-none text-muted hover:text-bright"
             >
               hover me
               <Tooltip id="elements-tip-hover">
@@ -450,13 +446,13 @@ const sections = [
       <p class="text-muted mb-4 text-sm">rules that separate content.</p>
 
       <article class="component-card">
-        <PixelStage class="min-h-36 flex-col gap-5 px-6 py-6">
-          <div class="row flex w-full items-center gap-3 text-xs">
+        <PixelStage class="min-h-[145px] flex-col justify-start gap-3 px-6 pt-[47px] pb-5">
+          <div class="row flex h-2 w-full items-center gap-3 text-xs leading-2">
             <span class="text-muted">hover</span>
             <Horizon />
             <span class="text-muted">sun rises</span>
           </div>
-          <div class="row flex w-full items-center gap-3 text-xs">
+          <div class="row flex h-2 w-full items-center gap-3 text-xs leading-2">
             <span class="text-bright">up</span>
             <Horizon up />
             <span class="text-muted">always risen</span>
@@ -630,23 +626,23 @@ const sections = [
   }
 
   :global(.avatar-stage) {
-    min-height: 528px;
+    min-height: 529px;
   }
 
   .stage-actions {
     position: absolute;
-    top: 16px;
-    right: 16px;
+    top: 15px;
+    right: 15px;
     z-index: 10;
     display: flex;
-    gap: 8px;
+    gap: var(--grid);
   }
 
   :global(.icon-stage .icon-slider) {
     position: absolute;
-    top: round(down, 100% - 105px, 8px);
-    left: 16px;
-    width: calc(round(down, 100% - 33px, 8px) + 1px);
+    top: calc(round(down, 100% - 103px, var(--grid)) - 1px);
+    left: 15px;
+    width: calc(round(down, 100% - 31px, var(--grid)) + 1px);
   }
 
   .icon-preview {

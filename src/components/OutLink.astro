@@ -19,7 +19,7 @@ const { href } = Astro.props;
   .out-link {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--grid);
     color: var(--ns-fg-muted);
   }
 
@@ -30,8 +30,8 @@ const { href } = Astro.props;
   .tile {
     display: grid;
     place-items: center;
-    width: 14px;
-    height: 14px;
+    width: calc(2 * var(--grid));
+    height: calc(2 * var(--grid));
     padding: 0;
   }
 </style>

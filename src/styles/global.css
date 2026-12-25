@@ -54,6 +54,7 @@ body {
 
 :root {
   font-size: 16px;
+  --grid: 8px;
   --radius: 10px;
   --drop-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   --spacing: 8px;
@@ -381,13 +382,16 @@ button:focus-visible::before {
   --tag: var(--ns-accent);
   --reflection: var(--tag);
   position: relative;
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
-  padding: 0 6px;
+  height: calc(2 * var(--grid));
+  padding: 0 var(--grid);
   color: var(--ns-accent-fg);
   background: var(--tag);
   font-size: 11px;
   font-weight: 900;
-  line-height: 14px;
+  line-height: calc(2 * var(--grid));
   text-transform: uppercase;
   white-space: nowrap;
   transition: background var(--motion-surface);
