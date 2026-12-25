@@ -72,6 +72,25 @@ export const tools = [
 // CodeSample.astro. Punctuation outside the marks is found by itself.
 export const samples = [
   {
+    id: "blood",
+    name: "blood",
+    code: `«c // at noon the birds stopped»
+«k pub struct» «t Eclipse» {
+    phase: «t Phase»
+    minutes: «b u32» = «n 7»
+}
+
+«k pub fn» «f watch»(sun: «t Option»<«b str»>) -> «t Eclipse» {
+    «k let» limit = «n 42»
+    «k let» .«t Some»(name) = sun «k else» {
+        «k return» «t Eclipse» { phase: .«t Partial» }
+    }
+
+    «k let» minutes = «f cover»(name, limit)
+    «t Eclipse» { phase: .«t Total», minutes }
+}`,
+  },
+  {
     id: "ts",
     name: "ts",
     code: `«c // at noon the birds stopped»
@@ -221,24 +240,5 @@ export const samples = [
   />
   <«g a» «a href»=«s "/sky"»>watch the sky</«g a»>
 </«g article»>`,
-  },
-  {
-    id: "blood",
-    name: "blood",
-    code: `«c // at noon the birds stopped»
-«k pub struct» «t Eclipse» {
-    phase: «t Phase»
-    minutes: «b u32» = «n 7»
-}
-
-«k pub fn» «f watch»(sun: «t Option»<«b str»>) -> «t Eclipse» {
-    «k let» limit = «n 42»
-    «k let» .«t Some»(name) = sun «k else» {
-        «k return» «t Eclipse» { phase: .«t Partial» }
-    }
-
-    «k let» minutes = «f cover»(name, limit)
-    «t Eclipse» { phase: .«t Total», minutes }
-}`,
   },
 ];
