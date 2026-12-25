@@ -1,0 +1,100 @@
+---
+interface Props {
+  // Marked up as in data/nice-shot.ts
+  code: string;
+}
+
+const { code } = Astro.props;
+
+function escape(text: string) {
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+}
+
+// Splitting on a group puts what it matched at the odd indexes
+const html = code
+  .split("\n")
+  .map((line) => {
+    const parts = line.split(/«(\w .*?)»/).map((part, i) =>
+      i % 2
+        ? `<span class="${part[0]}">${escape(part.slice(2))}</span>`
+        : part
+            .split(/([^\w\s]+)/)
+            .map((text, j) =>
+              j % 2 ? `<span class="p">${escape(text)}</span>` : text,
+            )
+            .join(""),
+    );
+    return `<span class="line">${parts.join("")}</span>`;
+  })
+  .join("\n");
+---
+
+<pre class="sample"><code set:html={html} /></pre>
+
+<style>
+  .sample {
+    margin: 0;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--ns-syntax-variable);
+    tab-size: 2;
+  }
+
+  .sample code {
+    font: inherit;
+    counter-reset: line;
+  }
+
+  .sample :global(.line)::before {
+    display: inline-block;
+    width: 2ch;
+    margin-right: 2ch;
+    color: var(--ns-fg-faint);
+    text-align: right;
+    content: counter(line) / "";
+    counter-increment: line;
+  }
+
+  .sample :global(.c) {
+    color: var(--ns-syntax-comment);
+    font-style: var(--ns-syntax-comment-style);
+  }
+
+  .sample :global(.k) {
+    color: var(--ns-syntax-keyword);
+    font-weight: var(--ns-syntax-keyword-weight);
+  }
+
+  .sample :global(.f) {
+    color: var(--ns-syntax-function);
+  }
+
+  .sample :global(.t) {
+    color: var(--ns-syntax-type);
+  }
+
+  .sample :global(.s) {
+    color: var(--ns-syntax-string);
+  }
+
+  .sample :global(.n) {
+    color: var(--ns-syntax-number);
+  }
+
+  .sample :global(.b) {
+    color: var(--ns-syntax-builtin);
+  }
+
+  .sample :global(.m) {
+    color: var(--ns-syntax-namespace);
+  }
+
+  .sample :global(.a) {
+    color: var(--ns-syntax-attribute);
+  }
+
+  .sample :global(.p) {
+    color: var(--ns-syntax-punctuation);
+  }
+</style>

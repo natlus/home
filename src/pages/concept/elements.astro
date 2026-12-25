@@ -522,6 +522,7 @@ const sections = [
 
 <script>
   import { REFLECTION_PATH, WORDMARK_PATH } from "../../data/logo";
+  import { triggerDownload } from "../../scripts/download";
 
   document.querySelectorAll<HTMLElement>("[data-icon-card]").forEach((card) => {
     const input = card.querySelector<HTMLInputElement>('input[type="range"]');
@@ -533,17 +534,6 @@ const sections = [
     input.addEventListener("input", syncScale);
     syncScale();
   });
-
-  function triggerDownload(blob: Blob, filename: string) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  }
 
   function buildAssetSvg(
     target: string,

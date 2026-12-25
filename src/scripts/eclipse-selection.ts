@@ -14,7 +14,7 @@ type Layer = {
 };
 
 // Surfaces with a background of their own, which would cover the page's layer
-const SURFACE = ".pixel-stage, .pixel-tile";
+const SURFACE = ".pixel-stage, .pixel-tile, .code";
 // Inline text with a background, which steps aside for the void instead, so the
 // void can join up with the text around it
 const GROUND = ".desync:has(.desync-text)";

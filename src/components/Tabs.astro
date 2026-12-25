@@ -1,0 +1,104 @@
+---
+interface Props {
+  // What the tabs pick between, for screen readers
+  label: string;
+  name: string;
+  options: { value: string; label: string }[];
+  hidden?: boolean;
+}
+
+const { label, name, options, hidden } = Astro.props;
+---
+
+<fieldset class="tabs waterline" hidden={hidden}>
+  <legend class="sr-only">{label}</legend>
+  {options.map((option, index) => (
+    <label class="tab reflection-box viewfinder">
+      <input
+        type="radio"
+        name={name}
+        value={option.value}
+        checked={index === 0}
+      />
+      {option.label}
+    </label>
+  ))}
+</fieldset>
+
+<style>
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: var(--grid);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tabs[hidden] {
+    display: none;
+  }
+
+  .tab {
+    position: relative;
+    padding: 4px 8px;
+    color: var(--ns-fg-muted);
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 16px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    user-select: none;
+    transition: color var(--motion-surface);
+  }
+
+  .tab:hover {
+    color: var(--ns-accent);
+  }
+
+  /* A lit block on the waterline */
+  .tab:has(:checked) {
+    color: var(--ns-accent-fg);
+    background: var(--ns-accent);
+  }
+
+  .tab:not(:has(:checked))::after {
+    content: none;
+  }
+
+  .tab::before {
+    animation: snap var(--motion-snap);
+  }
+
+  .tab:not(:has(:focus-visible))::before {
+    content: none;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  @media (forced-colors: active) {
+    .tab:has(:checked) {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background: Highlight;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab {
+      transition: none;
+    }
+
+    .tab::before {
+      animation: none;
+    }
+  }
+</style>

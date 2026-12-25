@@ -1,0 +1,537 @@
+---
+import { readFile } from "node:fs/promises";
+import AccentStrip from "../../../components/AccentStrip.astro";
+import Button from "../../../components/Button.astro";
+import Checkbox from "../../../components/Checkbox.astro";
+import CodeSample from "../../../components/CodeSample.astro";
+import Heading from "../../../components/Heading.astro";
+import OnThisPage from "../../../components/OnThisPage.astro";
+import PixelDownload from "../../../components/PixelDownload.astro";
+import PixelStage from "../../../components/PixelStage.astro";
+import Tabs from "../../../components/Tabs.astro";
+import { accents, DEFAULT_ACCENT_ID } from "../../../data/accents";
+import { samples, tools } from "../../../data/nice-shot";
+import Layout from "../../../layouts/Layout.astro";
+import {
+  formatRatio,
+  loadGenerator,
+  wcagLevel,
+} from "../../../scripts/nice-shot";
+
+// The default theme is generated at build time, and the script takes it from
+// there in the browser
+const generate = await loadGenerator(
+  await readFile("src/assets/nice-shot.wasm"),
+);
+const theme = generate({
+  accent: DEFAULT_ACCENT_ID,
+  brightStrings: false,
+  italicComments: true,
+});
+const seed = accents.find(({ id }) => id === DEFAULT_ACCENT_ID)!.hex;
+const nvimFiles = theme.tools[0].files;
+
+const files = ["corona.ts", "sky.ts", "sun.ts", "readme.md"];
+const diagnostics = [
+  { role: "error", mark: "✗", text: "sun not found" },
+  { role: "warning", mark: "!", text: "don't look up" },
+  { role: "success", mark: "✓", text: "birds are back" },
+  { role: "info", mark: "i", text: "7 minutes left" },
+];
+const ansi = [
+  "black",
+  "red",
+  "green",
+  "yellow",
+  "blue",
+  "magenta",
+  "cyan",
+  "white",
+];
+
+function roleVar(role: string) {
+  return `var(--ns-${role.replace(".", "-")})`;
+}
+---
+
+<Layout>
+  <div class="relative pt-4" data-playground>
+    <Heading as="h1" text="playground">
+      <a href="/projects/nice-shot" class="mb-1 text-xs font-normal">
+        nice-shot
+      </a>
+    </Heading>
+    <p class="text-muted text-sm">
+      pick an accent and the whole page takes it on. then copy the theme for
+      your tools.
+    </p>
+
+    <div class="bar waterline">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <div class="hex">
+          <input
+            type="color"
+            value={seed}
+            aria-label="pick a custom accent"
+            data-color
+          />
+          <input
+            type="text"
+            value={seed}
+            maxlength="7"
+            spellcheck="false"
+            autocomplete="off"
+            aria-label="accent as a hex color"
+            aria-describedby="hex-error"
+            data-hex
+          />
+        </div>
+        <div class="flex gap-3 sm:ml-auto">
+          <Checkbox label="bright strings" data-strings />
+          <Checkbox label="italic comments" checked data-italics />
+        </div>
+      </div>
+      <p id="hex-error" class="error text-xs" role="status" data-error></p>
+      <AccentStrip />
+    </div>
+
+    <section id="preview" class="mb-10">
+      <h2 class="text-base! font-bold">preview</h2>
+      <p class="text-muted mb-4 text-sm">
+        code sorts by brightness. the accent marks functions, types and focus.
+      </p>
+
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div class="flex min-w-0 flex-col">
+          <Tabs
+            label="language"
+            name="sample"
+            options={samples.map(({ id, name }) => ({
+              value: id,
+              label: name,
+            }))}
+          />
+          <div class="code grow" tabindex="0" role="region" aria-label="code">
+            {samples.map(({ id, code }, index) => (
+              <div data-sample={id} hidden={index > 0}>
+                <CodeSample code={code} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <PixelStage class="p-[15px]">
+          <div class="window">
+            <div class="panes">
+              <ul class="files">
+                {files.map((name, index) => (
+                  <li class:list={{ active: index === 0 }}>{name}</li>
+                ))}
+              </ul>
+              <div class="diff">
+                <div class="context">&nbsp; if (!sun) return;</div>
+                <div class="delete">
+                  - sun.cover(<mark>12</mark>);
+                </div>
+                <div class="add">
+                  + sun.cover(<mark>42</mark>);
+                </div>
+                <div class="context">&nbsp; await birds();</div>
+              </div>
+            </div>
+            <ul class="diagnostics">
+              {diagnostics.map(({ role, mark, text }) => (
+                <li style={{ background: `var(--ns-${role}-bg)` }}>
+                  <span style={{ color: `var(--ns-${role})` }}>
+                    <span aria-hidden="true">{mark}</span> {role}
+                  </span>
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="flex flex-wrap gap-2 p-2">
+              <Button text="primary" />
+              <Button text="secondary" variant="monochrome" />
+            </div>
+            <div class="ansi" role="img" aria-label="the 16 terminal colors">
+              {["", "bright-"].map((prefix) =>
+                ansi.map((name) => (
+                  <span
+                    style={{ background: `var(--ns-ansi-${prefix}${name})` }}
+                  />
+                )),
+              )}
+            </div>
+          </div>
+        </PixelStage>
+      </div>
+    </section>
+
+    <section id="contrast" class="mb-10">
+      <h2 class="text-base! font-bold">contrast</h2>
+      <p class="text-muted mb-4 text-sm">
+        wcag contrast for every text role. comments and faint text sit below aa
+        on purpose, so they stay out of the way.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">role</th>
+            <th scope="col">hex</th>
+            <th scope="col">on</th>
+            <th scope="col">ratio</th>
+            <th scope="col">level</th>
+          </tr>
+        </thead>
+        <tbody>
+          {theme.contrast.map(({ role, hex, on, ratio }) => (
+            <tr data-contrast>
+              <th scope="row">
+                <span
+                  class="chip"
+                  style={{ color: roleVar(role), background: roleVar(on) }}
+                  aria-hidden="true"
+                >
+                  Aa
+                </span>
+                {role}
+              </th>
+              <td>{hex}</td>
+              <td>{on}</td>
+              <td>{formatRatio(ratio)}</td>
+              <td>{wcagLevel(ratio)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section id="export">
+      <h2 class="text-base! font-bold">export</h2>
+      <p class="text-muted mb-4 text-sm">
+        the same files the generator writes, with your accent.
+      </p>
+
+      <div class="flex flex-col gap-3">
+        <Tabs
+          label="tool"
+          name="tool"
+          options={tools.map(({ id, name }) => ({ value: id, label: name }))}
+        />
+        <div class="contents" data-nvim-files>
+          <Tabs
+            label="neovim file"
+            name="nvim-file"
+            options={nvimFiles.map(({ path }) => ({
+              value: path,
+              label: path.replace("lua/nice-shot/", ""),
+            }))}
+          />
+        </div>
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <p class="min-w-0 flex-1 basis-40 text-sm">
+            <span class="text-muted">save to</span>{" "}
+            <span class="text-bright wrap-anywhere" data-target>
+              {tools[0].target + nvimFiles[0].path}
+            </span>
+            <br />
+            <span class="text-muted">
+              then <span data-next>{tools[0].next}</span>
+            </span>
+          </p>
+          <div class="flex items-center gap-1">
+            <span class="text-muted text-xs" role="status" data-status></span>
+            <Button text="copy" data-copy />
+            <Button text="download" variant="monochrome" data-download>
+              <PixelDownload />
+            </Button>
+          </div>
+        </div>
+        <pre
+          class="code output"
+          tabindex="0"
+          role="region"
+          aria-label="generated file"
+        ><code data-output>{nvimFiles[0].content}</code></pre>
+      </div>
+    </section>
+
+    <OnThisPage sections={["preview", "contrast", "export"]} />
+  </div>
+</Layout>
+
+<script>
+  import { mountPlayground } from "../../../scripts/playground";
+
+  void mountPlayground(
+    document.querySelector<HTMLElement>("[data-playground]")!,
+  );
+</script>
+
+<style>
+  /* Stays in reach while you look at what it changes */
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0 calc(-1 * var(--grid)) 40px;
+    padding: 16px var(--grid) 0;
+    background: var(--ns-bg);
+  }
+
+  .bar :global(.accent-strip) {
+    flex: none;
+    max-width: none;
+  }
+
+  section[id] {
+    scroll-margin-top: 136px;
+  }
+
+  .hex {
+    display: flex;
+    align-items: center;
+    height: calc(4 * var(--grid) + 1px);
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-fg-faint);
+    transition: border-color var(--motion-surface);
+  }
+
+  .hex:hover,
+  .hex:focus-within {
+    border-color: var(--ns-accent);
+  }
+
+  .hex:has([aria-invalid]) {
+    border-color: var(--ns-error);
+  }
+
+  .hex input {
+    height: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .hex input:focus-visible {
+    outline: 1px solid var(--ns-focus-ring);
+    outline-offset: 3px;
+  }
+
+  .hex [type="color"] {
+    appearance: none;
+    width: calc(4 * var(--grid));
+    padding: 7px;
+    cursor: pointer;
+  }
+
+  .hex [type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .hex [type="color"]::-webkit-color-swatch {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .hex [type="color"]::-moz-color-swatch {
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* iOS zooms in on anything smaller */
+  .hex [type="text"] {
+    width: calc(7ch + 2 * var(--grid));
+    padding: 0 var(--grid);
+    color: var(--ns-fg-bright);
+    font-size: 16px;
+  }
+
+  .error {
+    color: var(--ns-error);
+  }
+
+  .error:empty {
+    display: none;
+  }
+
+  /* Holds the selection's layer, see eclipse-selection.ts */
+  .code {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    padding: 15px;
+    overflow: auto;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+  }
+
+  .code:focus-visible {
+    outline: 1px solid var(--ns-focus-ring);
+    outline-offset: 2px;
+  }
+
+  :global(.tabs) + .code {
+    border-top: 0;
+  }
+
+  .output {
+    max-height: 400px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .output code {
+    font: inherit;
+  }
+
+  .window {
+    width: 100%;
+    font-size: 12px;
+    line-height: 20px;
+    background: var(--ns-bg);
+    border: 1px solid var(--ns-border);
+  }
+
+  .panes {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    border-bottom: 1px solid var(--ns-border);
+  }
+
+  .files {
+    padding: var(--grid) 0;
+    color: var(--ns-fg-muted);
+    background: var(--ns-surface);
+    border-right: 1px solid var(--ns-border);
+  }
+
+  .files li {
+    padding: 0 12px 0 10px;
+    border-left: 2px solid transparent;
+  }
+
+  .files .active {
+    color: var(--ns-fg-bright);
+    background: var(--ns-bg-raised);
+    border-color: var(--ns-border-active);
+  }
+
+  .diff {
+    min-width: 0;
+    padding: var(--grid) 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .diff > div {
+    padding: 0 var(--grid);
+  }
+
+  .diff .context {
+    color: var(--ns-fg-muted);
+  }
+
+  .diff mark {
+    color: inherit;
+  }
+
+  .diff .delete {
+    background: var(--ns-diff-delete-bg);
+  }
+
+  .diff .delete mark {
+    background: var(--ns-diff-delete-content-bg);
+  }
+
+  .diff .add {
+    background: var(--ns-diff-add-bg);
+  }
+
+  .diff .add mark {
+    background: var(--ns-diff-add-content-bg);
+  }
+
+  .diagnostics li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--grid);
+    padding: 0 var(--grid);
+  }
+
+  .ansi {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    padding: 0 calc(2 * var(--grid)) calc(2 * var(--grid));
+  }
+
+  .ansi span {
+    height: calc(2 * var(--grid));
+  }
+
+  table {
+    width: 100%;
+    font-size: 14px;
+    line-height: 24px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :is(th, td) {
+    padding: 4px var(--grid) 4px 0;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  tr {
+    border-bottom: 1px solid var(--ns-border);
+  }
+
+  thead th {
+    color: var(--ns-fg-muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  tbody th {
+    color: var(--ns-fg-bright);
+    font-weight: 400;
+  }
+
+  :is(th, td):nth-child(4) {
+    text-align: right;
+  }
+
+  :is(th, td):nth-child(5) {
+    padding: 4px 0 4px var(--grid);
+    text-align: right;
+  }
+
+  tbody :is(td:nth-child(2), td:nth-child(3)) {
+    color: var(--ns-fg-muted);
+  }
+
+  .chip {
+    display: inline-block;
+    margin-right: var(--grid);
+    padding: 0 4px;
+    line-height: 20px;
+    font-weight: 700;
+  }
+
+  @media (width < 40rem) {
+    table {
+      font-size: 12px;
+    }
+
+    /* The page is what most of them sit on */
+    :is(th, td):nth-child(3) {
+      display: none;
+    }
+  }
+</style>
