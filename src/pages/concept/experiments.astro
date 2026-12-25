@@ -5,6 +5,7 @@ import ConceptNav from "../../components/ConceptNav.astro";
 import DesyncText from "../../components/DesyncText.astro";
 import Heading from "../../components/Heading.astro";
 import OnThisPage from "../../components/OnThisPage.astro";
+import PixelStage from "../../components/PixelStage.astro";
 import Tag from "../../components/Tag.astro";
 import { accents } from "../../data/accents";
 import Layout from "../../layouts/Layout.astro";
@@ -275,7 +276,7 @@ const sections = [
       </p>
       <div class="flex flex-col gap-6">
         <div data-accent-concept="vessel">
-          <div class="accent-stage">
+          <PixelStage class="accent-stage">
             <div class="accent-readout">
               <span class="text-bright font-bold" data-readout-name>
                 {accents[0].name}
@@ -302,7 +303,7 @@ const sections = [
                 </button>
               ))}
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">vessel</h3>
           <p class="text-sm">
             ten glass slits standing on the waterline. the active one fills to
@@ -311,7 +312,7 @@ const sections = [
         </div>
 
         <div data-accent-concept="reticle">
-          <div class="accent-stage">
+          <PixelStage class="accent-stage">
             <div class="reticle-chamber" data-reticle-chamber>
               <button
                 type="button"
@@ -365,7 +366,7 @@ const sections = [
                 />
               ))}
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">reticle</h3>
           <p class="text-sm">
             an eclipsed specimen locked in crosshairs. step through the chamber
@@ -374,7 +375,7 @@ const sections = [
         </div>
 
         <div data-accent-concept="index">
-          <div class="accent-stage accent-stage-index">
+          <PixelStage class="accent-stage accent-stage-index">
             <button
               type="button"
               class="index-trigger"
@@ -413,7 +414,7 @@ const sections = [
                 </button>
               ))}
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">index</h3>
           <p class="text-sm">
             a sealed containment manifest. unseals into a dark dossier of all
@@ -422,7 +423,7 @@ const sections = [
         </div>
 
         <div data-accent-concept="waterline">
-          <div class="accent-stage">
+          <PixelStage class="accent-stage">
             <div class="accent-readout">
               <span class="text-bright font-bold" data-readout-name>
                 {accents[0].name}
@@ -447,7 +448,7 @@ const sections = [
                 />
               ))}
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">waterline</h3>
           <p class="text-sm">
             a ten-part spectrum cut along the waterline. dormant bands stay
@@ -465,7 +466,7 @@ const sections = [
       <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
         {toggles.map(({ scene, name, text, large, small }) => (
           <div data-toggle data-scene={scene}>
-            <div class="stage">
+            <PixelStage class="stage">
               <button
                 type="button"
                 role="switch"
@@ -478,7 +479,7 @@ const sections = [
                   style={{ width: `${large[0] * 2}px` }}
                 />
               </button>
-            </div>
+            </PixelStage>
             <div class="sample">
               <button
                 type="button"
@@ -502,14 +503,14 @@ const sections = [
       <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
         {loaders.map(({ scene, name, text, large, small }) => (
           <div data-loader data-scene={scene}>
-            <div class="stage">
+            <PixelStage class="stage">
               <canvas
                 width={large[0]}
                 height={large[1]}
                 style={{ width: `${large[0] * 2}px` }}
                 aria-hidden="true"
               />
-            </div>
+            </PixelStage>
             <div class="sample text-muted text-sm">
               <canvas width={small[0]} height={small[1]} aria-hidden="true" />
               loading
@@ -527,9 +528,9 @@ const sections = [
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
         {textEffects.map(({ effect, name, text }) => (
           <div data-text-effect={effect}>
-            <div class="text-stage">
+            <PixelStage class="text-stage">
               <canvas aria-label={name} />
-            </div>
+            </PixelStage>
             <h3 class="text-base! font-bold">{name}</h3>
             <p class="text-sm">{text}</p>
           </div>
@@ -543,9 +544,9 @@ const sections = [
       <div class="flex flex-col gap-6">
         {cursorEffects.map(({ effect, name, text }) => (
           <div data-cursor-effect={effect}>
-            <div class="cursor-stage">
+            <PixelStage class="cursor-stage">
               <canvas aria-hidden="true" />
-            </div>
+            </PixelStage>
             <h3 class="text-base! font-bold">{name}</h3>
             <p class="text-sm">{text}</p>
           </div>
@@ -559,7 +560,7 @@ const sections = [
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
         {selections.map(({ id, passage, sample, text }) => (
           <div>
-            <div
+            <PixelStage
               class={`sel-stage sel-${id}`}
               data-selection={id}
               data-sample={sample}
@@ -577,7 +578,7 @@ const sections = [
                   <span data-selection-readout>// 0x00</span>
                 </span>
               )}
-            </div>
+            </PixelStage>
             <h3 class="text-base! font-bold">{id}</h3>
             <p class="text-sm">{text}</p>
           </div>
@@ -590,7 +591,7 @@ const sections = [
       <p class="text-muted mb-4">hover, then press and hold.</p>
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
         <div>
-          <div class="button-stage">
+          <PixelStage class="button-stage">
             <div class="button-row waterline">
               <button type="button" class="btn btn-reflection reflection-box">
                 <span class="btn-hull"><span>submerge</span></span>
@@ -603,7 +604,7 @@ const sections = [
                 <span class="btn-hull"><span>sunk</span></span>
               </button>
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">reflection</h3>
           <p class="text-sm">
             a block standing on the waterline. press it and it goes under.
@@ -611,7 +612,7 @@ const sections = [
         </div>
 
         <div>
-          <div class="button-stage">
+          <PixelStage class="button-stage">
             <div class="button-row">
               <button type="button" class="btn btn-specimen viewfinder">
                 <span class="btn-dot" aria-hidden="true"></span>capture
@@ -620,7 +621,7 @@ const sections = [
                 <span class="btn-dot" aria-hidden="true"></span>escaped
               </button>
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">specimen</h3>
           <p class="text-sm">
             a viewfinder closes in when you get near. press and it has you.
@@ -628,7 +629,7 @@ const sections = [
         </div>
 
         <div>
-          <div class="button-stage">
+          <PixelStage class="button-stage">
             <div class="button-row">
               <button type="button" class="btn btn-eclipse">
                 <span class="btn-corona" aria-hidden="true"></span>
@@ -641,7 +642,7 @@ const sections = [
                 <span class="btn-label">void</span>
               </button>
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">eclipse</h3>
           <p class="text-sm">
             a moon slides over the whole thing until only the corona is left.
@@ -649,12 +650,12 @@ const sections = [
         </div>
 
         <div>
-          <div class="button-stage">
+          <PixelStage class="button-stage">
             <div class="button-row">
               <Button text="transmit" />
               <Button text="lost" disabled />
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">desync</h3>
           <p class="text-sm">
             loses its signal when you hover. hold it down and it stays broken.
@@ -668,10 +669,10 @@ const sections = [
       <p class="text-muted mb-4">the existing one, and two worse ones.</p>
       <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
         <div>
-          <div class="badge-stage">
+          <PixelStage class="badge-stage">
             <Tag>adrift</Tag>
             <span class="tag" style="--tag: var(--ns-fg-muted)">sunk</span>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">reflection</h3>
           <p class="text-sm">
             the one on this site. a low sun with its reflection in the water.
@@ -679,10 +680,10 @@ const sections = [
         </div>
 
         <div>
-          <div class="badge-stage">
+          <PixelStage class="badge-stage">
             <span class="badge badge-eclipse">totality</span>
             <span class="badge badge-eclipse badge-muted">void</span>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">eclipse</h3>
           <p class="text-sm">
             a black hole with a restless corona. it does not sit still.
@@ -690,14 +691,14 @@ const sections = [
         </div>
 
         <div>
-          <div class="badge-stage">
+          <PixelStage class="badge-stage">
             <span class="badge badge-desync desync">
               <DesyncText text="breach" />
             </span>
             <span class="badge badge-desync desync badge-muted">
               <DesyncText text="lost" />
             </span>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">desync</h3>
           <p class="text-sm">
             a failing warning light. its slices slip, then snap back into line.
@@ -711,9 +712,9 @@ const sections = [
       <p class="text-muted mb-4">inline words that shed.</p>
       <div class="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4">
         <div>
-          <div class="particle-stage">
+          <PixelStage class="particle-stage">
             <Blood>blood</Blood>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">blood</h3>
           <p class="text-sm">
             the one on this site. slow drips that swell, let go, and pull back.
@@ -721,7 +722,7 @@ const sections = [
         </div>
 
         <div>
-          <div class="particle-stage">
+          <PixelStage class="particle-stage">
             <span class="particle-acid">
               acid
               <svg
@@ -743,7 +744,7 @@ const sections = [
                 ))}
               </svg>
             </span>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">acid</h3>
           <p class="text-sm">
             corrosive. bubbles rise through the letters as it eats the baseline.
@@ -751,7 +752,7 @@ const sections = [
         </div>
 
         <div>
-          <div class="particle-stage">
+          <PixelStage class="particle-stage">
             <span class="particle-ash">
               ash
               <svg
@@ -773,7 +774,7 @@ const sections = [
                 ))}
               </svg>
             </span>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">ash</h3>
           <p class="text-sm">
             dead grey flakes and live embers lifting off the letters.
@@ -781,7 +782,7 @@ const sections = [
         </div>
 
         <div>
-          <div class="particle-stage">
+          <PixelStage class="particle-stage">
             <span class="particle-smolder">
               <span class="smolder-word">smolder</span>
               <svg
@@ -825,7 +826,7 @@ const sections = [
                 )}
               </svg>
             </span>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">smolder</h3>
           <p class="text-sm">
             charred letters over pulsing coals, shedding sparks that cool as
@@ -840,7 +841,7 @@ const sections = [
       <p class="text-muted mb-4">hover or focus to surface.</p>
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
         <div>
-          <div class="tooltip-stage">
+          <PixelStage class="tooltip-stage">
             <span class="tt-anchor">
               <button
                 type="button"
@@ -857,7 +858,7 @@ const sections = [
                 something moved below the waterline.
               </span>
             </span>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">fallout</h3>
           <p class="text-sm">
             surfaces with a lit bottom edge, fallout thinning out
@@ -866,7 +867,7 @@ const sections = [
         </div>
 
         <div>
-          <div class="tooltip-stage">
+          <PixelStage class="tooltip-stage">
             <span class="tt-anchor">
               <button
                 type="button"
@@ -883,7 +884,7 @@ const sections = [
                 containment intact. do not tap the glass.
               </span>
             </span>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">specimen</h3>
           <p class="text-sm">
             a viewfinder snaps into focus around a dark readout. feels like it
@@ -892,7 +893,7 @@ const sections = [
         </div>
 
         <div>
-          <div class="tooltip-stage">
+          <PixelStage class="tooltip-stage">
             <span class="tt-anchor">
               <button
                 type="button"
@@ -905,7 +906,7 @@ const sections = [
                 do not look directly at the rim.
               </span>
             </span>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">eclipse</h3>
           <p class="text-sm">
             a void card ringed by a restless corona of fallout. the halo never
@@ -914,7 +915,7 @@ const sections = [
         </div>
 
         <div>
-          <div class="tooltip-stage">
+          <PixelStage class="tooltip-stage">
             <span class="tt-anchor">
               <button
                 type="button"
@@ -931,7 +932,7 @@ const sections = [
                 <DesyncText text="signal lost 14 hours ago." />
               </span>
             </span>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">desync</h3>
           <p class="text-sm">
             catches like a dead channel, then keeps slipping out of line over its
@@ -946,7 +947,7 @@ const sections = [
       <p class="text-muted mb-4">drag across the dark, or step with the keys.</p>
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
         <div>
-          <div class="slider-stage">
+          <PixelStage class="slider-stage">
             <div class="sl sl-reflection" data-slider="reflection" style="--ratio: 0.42; --pct: 42%;">
               <div class="sl-head">
                 <span class="sl-label">depth</span>
@@ -966,7 +967,7 @@ const sections = [
                 />
               </div>
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">reflection</h3>
           <p class="text-sm">
             a bar standing on the waterline. drag it out and its reflection
@@ -975,7 +976,7 @@ const sections = [
         </div>
 
         <div>
-          <div class="slider-stage">
+          <PixelStage class="slider-stage">
             <div class="sl sl-specimen" data-slider="specimen" style="--ratio: 0.62; --pct: 62%;">
               <div class="sl-head">
                 <span class="sl-specimen-tag">
@@ -1007,7 +1008,7 @@ const sections = [
                 />
               </div>
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">specimen</h3>
           <p class="text-sm">
             a viewfinder locks onto the marker as you drag it across the
@@ -1016,7 +1017,7 @@ const sections = [
         </div>
 
         <div>
-          <div class="slider-stage">
+          <PixelStage class="slider-stage">
             <div class="sl sl-eclipse" data-slider="eclipse" style="--ratio: 0.64; --pct: 64%;">
               <div class="sl-head">
                 <span class="sl-label">totality</span>
@@ -1039,7 +1040,7 @@ const sections = [
                 />
               </div>
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">eclipse</h3>
           <p class="text-sm">
             a dark disc with a restless corona. the further you pull it, the
@@ -1048,7 +1049,7 @@ const sections = [
         </div>
 
         <div>
-          <div class="slider-stage">
+          <PixelStage class="slider-stage">
             <div class="sl sl-desync" data-slider="desync" style="--ratio: 0.54; --pct: 54%;">
               <div class="sl-head">
                 <span class="sl-label">ch. 00</span>
@@ -1068,7 +1069,7 @@ const sections = [
                 />
               </div>
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">desync</h3>
           <p class="text-sm">
             a dead channel that tears along the track. drag it and the signal
@@ -1077,7 +1078,7 @@ const sections = [
         </div>
 
         <div class="sm:col-span-2">
-          <div class="slider-stage slider-stage-tuner">
+          <PixelStage class="slider-stage slider-stage-tuner">
             <div class="sl sl-tuner" data-slider="tuner" style="--ratio: 0.31; --pct: 31%;">
               <div class="sl-head">
                 <span class="sl-label">fm // band</span>
@@ -1107,7 +1108,7 @@ const sections = [
                 />
               </div>
             </div>
-          </div>
+          </PixelStage>
           <h3 class="text-base! font-bold">tuner</h3>
           <p class="text-sm">
             an illuminated dial behind dark glass. sweep the needle across the
@@ -1160,25 +1161,24 @@ const sections = [
     cursor: pointer;
   }
 
-  .stage {
-    display: flex;
-    align-items: center;
+  section :global(.stage) {
     height: 128px;
   }
 
   /* Accent theme toggle concepts */
-  .accent-stage {
-    display: flex;
+  section :global(.accent-stage) {
     flex-direction: column;
+    align-items: stretch;
     justify-content: center;
     gap: 10px;
     min-height: 76px;
     margin-bottom: 8px;
-    padding: 8px 0;
+    padding: 16px 16px 24px;
   }
 
-  .accent-stage-index {
+  section :global(.accent-stage-index) {
     justify-content: flex-start;
+    padding-bottom: 16px;
   }
 
   .accent-readout {
@@ -1516,25 +1516,22 @@ const sections = [
     }
   }
 
-  .text-stage {
+  section :global(.text-stage) {
     height: 128px;
     margin-bottom: 8px;
-    border-bottom: 1px solid var(--waterline);
   }
 
-  .text-stage canvas {
+  section :global(.text-stage) canvas {
     width: 100%;
     height: 100%;
   }
 
-  .cursor-stage {
+  section :global(.cursor-stage) {
     height: 224px;
     margin-bottom: 12px;
-    background: var(--ns-bg-recessed);
-    border: 1px solid var(--ns-border);
   }
 
-  .cursor-stage canvas {
+  section :global(.cursor-stage) canvas {
     width: 100%;
     height: 100%;
     cursor: crosshair;
@@ -1544,19 +1541,17 @@ const sections = [
 
   /* Text selection concepts. The script adds a .sel-line behind each selected
      line, and --sel-ink colours the letters on top. */
-  .sel-stage {
+  section :global(.sel-stage) {
     --sel-ink: var(--ns-fg-bright);
     --sel-glow: none;
-    position: relative;
-    isolation: isolate;
+    display: block;
     margin-bottom: 12px;
     padding: 16px 16px 40px;
-    border: 1px solid var(--ns-border);
     cursor: text;
     transition: border-color 160ms ease;
   }
 
-  .sel-stage:hover {
+  section :global(.sel-stage:hover) {
     border-color: var(--ns-fg-faint);
   }
 
@@ -1589,29 +1584,29 @@ const sections = [
   }
 
   /* 1. fallout: a selected line covers the fallout of the one above it */
-  .sel-fallout {
+  section :global(.sel-fallout) {
     --sel-ink: var(--ns-accent-fg);
   }
 
-  .sel-fallout :global(.sel-line) {
+  section :global(.sel-fallout .sel-line) {
     background: var(--ns-accent);
   }
 
-  .sel-fallout :global(.sel-line)::after {
+  section :global(.sel-fallout .sel-line)::after {
     inset: 100% 0 auto;
   }
 
   /* 2. eclipse: rims and coronas sit behind every core, so lines merge into
      one void */
-  .sel-eclipse {
+  section :global(.sel-eclipse) {
     --sel-glow: 0 0 6px var(--ns-accent);
   }
 
-  .sel-eclipse :global(.sel-line) {
+  section :global(.sel-eclipse .sel-line) {
     background: var(--ns-bg-recessed);
   }
 
-  .sel-eclipse :global(.sel-line)::before {
+  section :global(.sel-eclipse .sel-line)::before {
     content: "";
     position: absolute;
     inset: -1px;
@@ -1619,7 +1614,7 @@ const sections = [
     background: var(--ns-accent);
   }
 
-  .sel-eclipse :global(.sel-line)::after {
+  section :global(.sel-eclipse .sel-line)::after {
     --fade: transparent, #000 14px calc(100% - 14px), transparent;
     content: "";
     position: absolute;
@@ -1636,11 +1631,11 @@ const sections = [
   }
 
   /* 3. desync: the slices draw the letters */
-  .sel-desync {
+  section :global(.sel-desync) {
     --sel-ink: transparent;
   }
 
-  .sel-desync :global(.sel-line) {
+  section :global(.sel-desync .sel-line) {
     --rest-x: 0px;
     color: var(--ns-accent);
     font-size: 14px;
@@ -1648,7 +1643,7 @@ const sections = [
   }
 
   /* 18px tall, like the layers in DesyncText */
-  .sel-desync :global(.sel-slice) {
+  section :global(.sel-desync .sel-slice) {
     position: absolute;
     inset: calc(50% - 9px) 0 auto;
     height: 18px;
@@ -1656,16 +1651,16 @@ const sections = [
     white-space: pre;
   }
 
-  .sel-desync :global(.sel-slice:not(.desync-ghost)) {
+  section :global(.sel-desync .sel-slice:not(.desync-ghost)) {
     opacity: 1;
   }
 
-  .sel-desync :global(.sel-slice)::before {
+  section :global(.sel-desync .sel-slice)::before {
     content: attr(data-text);
   }
 
   /* 4. specimen: scanlines under the letters, corners around all of it */
-  .sel-specimen :global(.sel-line) {
+  section :global(.sel-specimen .sel-line) {
     background:
       repeating-linear-gradient(
         to bottom,
@@ -1711,33 +1706,33 @@ const sections = [
     background: currentColor;
   }
 
-  .sel-stage[data-held] .sel-readout {
+  section :global(.sel-stage[data-held]) .sel-readout {
     color: var(--ns-accent);
   }
 
-  .sel-stage[data-held] .sel-dot {
+  section :global(.sel-stage[data-held]) .sel-dot {
     animation: blink var(--motion-blink);
   }
 
   /* 5. blackout: the rest of the passage loses its light */
-  .sel-blackout {
+  section :global(.sel-blackout) {
     --sel-glow: 0 0 10px var(--ns-accent);
   }
 
-  .sel-blackout .sel-text {
+  section :global(.sel-blackout) .sel-text {
     transition: color 600ms steps(6);
   }
 
-  .sel-blackout[data-held] .sel-text {
+  section :global(.sel-blackout[data-held]) .sel-text {
     color: var(--ns-fg-faint);
   }
 
   /* 6. afterimage: thins to a wider grid as it decays */
-  .sel-afterimage :global(.sel-line) {
+  section :global(.sel-afterimage .sel-line) {
     background: var(--ns-accent-700);
   }
 
-  .sel-afterimage :global(.sel-ghost) {
+  section :global(.sel-afterimage .sel-ghost) {
     background: var(--ns-accent);
     mask: conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px;
     animation:
@@ -1762,13 +1757,13 @@ const sections = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sel-eclipse :global(.sel-line)::after,
+    section :global(.sel-eclipse .sel-line)::after,
     .sel-frame::before,
-    .sel-stage[data-held] .sel-dot {
+    section :global(.sel-stage[data-held]) .sel-dot {
       animation: none;
     }
 
-    .sel-blackout .sel-text {
+    section :global(.sel-blackout) .sel-text {
       transition: none;
     }
   }
@@ -1783,15 +1778,15 @@ const sections = [
 
   /* Button concepts. The focus viewfinder owns button::before, so effects use
      ::after or inner spans. */
-  .button-stage {
-    display: flex;
-    align-items: center;
+  section :global(.button-stage) {
     height: 96px;
     margin-bottom: 8px;
+    padding: 0 16px;
   }
 
   .button-row {
     display: flex;
+    justify-content: center;
     gap: 20px;
     width: 100%;
   }
@@ -1988,9 +1983,7 @@ const sections = [
     }
   }
 
-  .badge-stage {
-    display: flex;
-    align-items: center;
+  section :global(.badge-stage) {
     gap: 12px;
     height: 64px;
     margin-bottom: 8px;
@@ -2087,9 +2080,7 @@ const sections = [
     }
   }
 
-  .particle-stage {
-    display: flex;
-    align-items: center;
+  section :global(.particle-stage) {
     height: 64px;
     margin-bottom: 8px;
   }
@@ -2301,14 +2292,13 @@ const sections = [
   }
 
   /* Tooltip concepts */
-  .tooltip-stage {
-    display: flex;
+  section :global(.tooltip-stage) {
     align-items: flex-end;
     justify-content: center;
-    height: 112px;
+    height: 120px;
     padding-bottom: 16px;
     margin-bottom: 8px;
-    border-bottom: 1px solid var(--waterline);
+    overflow: visible;
   }
 
   .tt-anchor {
@@ -2512,14 +2502,10 @@ const sections = [
   }
 
   /* Slider concepts */
-  .slider-stage {
-    display: flex;
-    align-items: center;
+  section :global(.slider-stage) {
     height: 112px;
     margin-bottom: 8px;
     padding: 0 16px;
-    background: var(--ns-bg-recessed);
-    border: 1px solid var(--ns-border);
   }
 
   .sl {
@@ -2851,16 +2837,8 @@ const sections = [
   }
 
   /* 5. tuner: illuminated radio frequency dial behind dark glass */
-  .slider-stage-tuner {
+  section :global(.slider-stage-tuner) {
     height: 124px;
-    background:
-      linear-gradient(
-        to bottom,
-        color-mix(in srgb, var(--ns-accent) 4%, transparent),
-        transparent 45%,
-        rgba(0, 0, 0, 0.35)
-      ),
-      var(--ns-bg-recessed);
   }
 
   .sl-tuner .sl-label,

@@ -1,13 +1,12 @@
 ---
-interface Props {
-  class?: string;
-  "aria-hidden"?: boolean | "true" | "false";
-}
+import type { HTMLAttributes } from "astro/types";
 
-const { class: className, "aria-hidden": ariaHidden } = Astro.props;
+type Props = HTMLAttributes<"div">;
+
+const { class: className, ...rest } = Astro.props;
 ---
 
-<div class:list={["pixel-stage", className]} aria-hidden={ariaHidden}>
+<div class:list={["pixel-stage", className]} {...rest}>
   <slot />
 </div>
 
