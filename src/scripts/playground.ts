@@ -3,6 +3,7 @@ import { accents } from "../data/accents";
 import { tools } from "../data/nice-shot";
 import { getAccent, onAccentChange } from "./accent";
 import { triggerDownload } from "./download";
+import { highlight } from "./highlight";
 import { formatRatio, loadGenerator, type Theme, wcagLevel } from "./nice-shot";
 
 // An accent is a preset's id, or a hex color. Presets can be given as either.
@@ -89,7 +90,7 @@ export async function mountPlayground(root: HTMLElement) {
     next.textContent = `then ${tool.next}`;
     status.textContent = "";
     if (output.textContent !== content) {
-      output.textContent = content;
+      output.innerHTML = highlight(content, path);
       output.parentElement!.scrollTo(0, 0);
     }
   }

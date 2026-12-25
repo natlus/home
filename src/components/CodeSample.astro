@@ -1,4 +1,6 @@
 ---
+import { escapeHtml } from "../scripts/highlight";
+
 interface Props {
   // Marked up as in data/nice-shot.ts
   code: string;
@@ -6,21 +8,17 @@ interface Props {
 
 const { code } = Astro.props;
 
-function escape(text: string) {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
-}
-
 // Splitting on a group puts what it matched at the odd indexes
 const html = code
   .split("\n")
   .map((line) => {
     const parts = line.split(/«(\w .*?)»/).map((part, i) =>
       i % 2
-        ? `<span class="${part[0]}">${escape(part.slice(2))}</span>`
+        ? `<span class="${part[0]}">${escapeHtml(part.slice(2))}</span>`
         : part
             .split(/([^\w\s]+)/)
             .map((text, j) =>
-              j % 2 ? `<span class="p">${escape(text)}</span>` : text,
+              j % 2 ? `<span class="p">${escapeHtml(text)}</span>` : text,
             )
             .join(""),
     );
@@ -29,7 +27,7 @@ const html = code
   .join("\n");
 ---
 
-<pre class="sample"><code set:html={html} /></pre>
+<pre class="sample syntax"><code set:html={html} /></pre>
 
 <style>
   .sample {
@@ -55,50 +53,57 @@ const html = code
     content: counter(line) / "";
     counter-increment: line;
   }
+</style>
 
-  .sample :global(.c) {
+<style is:global>
+  /* Also colors the playground's generated files, see highlight.ts */
+  .syntax .c {
     color: var(--ns-syntax-comment);
     font-style: var(--ns-syntax-comment-style);
   }
 
-  .sample :global(.k) {
+  .syntax .k {
     color: var(--ns-syntax-keyword);
     font-weight: var(--ns-syntax-keyword-weight);
   }
 
-  .sample :global(.f) {
+  .syntax .f {
     color: var(--ns-syntax-function);
   }
 
-  .sample :global(.t) {
+  .syntax .t {
     color: var(--ns-syntax-type);
   }
 
-  .sample :global(.g) {
+  .syntax .g {
     color: var(--ns-syntax-tag);
   }
 
-  .sample :global(.s) {
+  .syntax .s {
     color: var(--ns-syntax-string);
   }
 
-  .sample :global(.n) {
+  .syntax .n {
     color: var(--ns-syntax-number);
   }
 
-  .sample :global(.b) {
+  .syntax .b {
     color: var(--ns-syntax-builtin);
   }
 
-  .sample :global(.m) {
+  .syntax .m {
     color: var(--ns-syntax-namespace);
   }
 
-  .sample :global(.a) {
+  .syntax .a {
     color: var(--ns-syntax-attribute);
   }
 
-  .sample :global(.p) {
+  .syntax .p {
     color: var(--ns-syntax-punctuation);
+  }
+
+  .syntax .v {
+    color: var(--ns-syntax-property);
   }
 </style>

@@ -51,7 +51,9 @@ function measure(range: Range, grounds: Set<HTMLElement>) {
   const part = document.createRange();
   for (const node of selectedNodes(range)) {
     const parent = node.parentElement;
-    if (!parent || !node.data.trim() || parent.closest(SKIP)) continue;
+    if (!parent || parent.closest(SKIP)) continue;
+    // Between elements it's only formatting, but in code it's part of the line
+    if (!node.data.trim() && !parent.closest("pre")) continue;
     if (
       !parent.checkVisibility({
         opacityProperty: true,
