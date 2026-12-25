@@ -1,5 +1,6 @@
 ---
 import AccentStrip from "../../components/AccentStrip.astro";
+import Avatar from "../../components/Avatar.astro";
 import Blood from "../../components/Blood.astro";
 import Button from "../../components/Button.astro";
 import ConceptNav from "../../components/ConceptNav.astro";
@@ -11,6 +12,7 @@ import NavLink from "../../components/nav-link";
 import OnThisPage from "../../components/OnThisPage.astro";
 import OutLink from "../../components/OutLink.astro";
 import PixelArrow from "../../components/PixelArrow.astro";
+import PixelDownload from "../../components/PixelDownload.astro";
 import PixelStage from "../../components/PixelStage.astro";
 import Slider from "../../components/Slider.astro";
 import Sun from "../../components/Sun.astro";
@@ -45,20 +47,88 @@ const sections = [
       <h2 class="text-base! font-bold">logos</h2>
       <p class="text-muted mb-4 text-sm">the site's own marks.</p>
 
-      <article class="component-card">
-        <PixelStage class="min-h-32 p-6">
-          <div class="waterline">
-            <Logo />
+      <div class="flex flex-col gap-6">
+        <article class="component-card" data-download-card="logo">
+          <PixelStage class="min-h-32 p-6">
+            <div class="stage-actions">
+              <Button
+                text="svg"
+                variant="monochrome"
+                data-download-target="logo"
+                data-download-format="svg"
+                aria-label="Download Logo as SVG"
+              >
+                <PixelDownload />
+              </Button>
+              <Button
+                text="png"
+                variant="monochrome"
+                data-download-target="logo"
+                data-download-format="png"
+                aria-label="Download Logo as PNG"
+              >
+                <PixelDownload />
+              </Button>
+            </div>
+            <div class="waterline">
+              <Logo />
+            </div>
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">Logo</h3>
+            <span class="text-muted text-xs">reflection</span>
           </div>
-        </PixelStage>
-        <div class="flex items-baseline justify-between gap-2">
-          <h3 class="text-base! mb-0! font-bold">Logo</h3>
-          <span class="text-muted text-xs">reflection</span>
-        </div>
-        <p class="text-muted text-sm">
-          compact sun-and-wordmark home link, reflected in the waterline, used in navigation chrome.
-        </p>
-      </article>
+          <p class="text-muted text-sm">
+            compact sun-and-wordmark home link, reflected in the waterline, used in navigation chrome.
+          </p>
+        </article>
+
+        <article class="component-card" data-icon-card data-download-card="avatar" style="--icon-scale: 3">
+          <PixelStage class="icon-stage avatar-stage">
+            <div class="stage-actions">
+              <Button
+                text="svg"
+                variant="monochrome"
+                data-download-target="avatar"
+                data-download-format="svg"
+                aria-label="Download Avatar as SVG"
+              >
+                <PixelDownload />
+              </Button>
+              <Button
+                text="png"
+                variant="monochrome"
+                data-download-target="avatar"
+                data-download-format="png"
+                aria-label="Download Avatar as PNG"
+              >
+                <PixelDownload />
+              </Button>
+            </div>
+            <span class="icon-preview">
+              <Avatar />
+            </span>
+            <Slider
+              class="icon-slider"
+              label="size"
+              min={1}
+              max={6}
+              step={1}
+              value={3}
+              marks={["1×", "2×", "3×", "4×", "5×", "6×"]}
+              unit="×"
+              ariaLabel="Avatar logo size"
+            />
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">Avatar</h3>
+            <span class="text-muted text-xs">fallout</span>
+          </div>
+          <p class="text-muted text-sm">
+            64×64 dithered sunset avatar with waterline reflection, in the active accent.
+          </p>
+        </article>
+      </div>
     </section>
 
     <section id="icons" class="mb-10">
@@ -112,6 +182,29 @@ const sections = [
           <h3 class="text-base! mb-0! font-bold">PixelArrow</h3>
           <p class="text-muted text-sm">
             7×7 crisp-edged north-east arrow.
+          </p>
+        </article>
+
+        <article class="component-card" data-icon-card style="--icon-scale: 2">
+          <PixelStage class="icon-stage aspect-square">
+            <span class="icon-preview text-accent">
+              <PixelDownload />
+            </span>
+            <Slider
+              class="icon-slider"
+              label="size"
+              min={1}
+              max={4}
+              step={1}
+              value={2}
+              marks={["1×", "2×", "3×", "4×"]}
+              unit="×"
+              ariaLabel="PixelDownload icon size"
+            />
+          </PixelStage>
+          <h3 class="text-base! mb-0! font-bold">PixelDownload</h3>
+          <p class="text-muted text-sm">
+            7×7 crisp-edged download arrow and tray.
           </p>
         </article>
       </div>
@@ -177,6 +270,7 @@ const sections = [
         <PixelStage class="min-h-32 p-6">
           <div class="flex items-center gap-5">
             <Button text="transmit" />
+            <Button text="standby" variant="monochrome" />
             <Button text="lost" disabled />
           </div>
         </PixelStage>
@@ -414,6 +508,114 @@ const sections = [
     input.addEventListener("input", syncScale);
     syncScale();
   });
+
+  function triggerDownload(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function buildAssetSvg(
+    target: string,
+  ): { svg: string; width: number; height: number; filename: string } | null {
+    const card = document.querySelector<HTMLElement>(
+      `[data-download-card="${target}"]`,
+    );
+    if (!card) return null;
+
+    const rootStyles = getComputedStyle(document.documentElement);
+    const accent = rootStyles.getPropertyValue("--ns-accent").trim() || "#ff9a5e";
+
+    if (target === "avatar") {
+      const path = card.querySelector("svg.avatar path")?.getAttribute("d");
+      if (!path) return null;
+
+      return {
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" shape-rendering="crispEdges"><path fill="${accent}" d="${path}"/></svg>`,
+        width: 1024,
+        height: 1024,
+        filename: "natlus-avatar",
+      };
+    }
+
+    if (target === "logo") {
+      const path = card.querySelector("svg.sun path")?.getAttribute("d");
+      if (!path) return null;
+
+      const textEl = card.querySelector<HTMLElement>(".reflection");
+      const fg = textEl
+        ? getComputedStyle(textEl).color
+        : rootStyles.getPropertyValue("--ns-fg").trim() || "#ededed";
+
+      return {
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="200" viewBox="0 0 96 20"><g shape-rendering="crispEdges" transform="translate(0 2)"><path fill="${accent}" d="${path}"/></g><text x="34" y="16" fill="${fg}" font-family="'Geist Mono Variable', 'Geist Mono', monospace" font-size="16">natlus</text></svg>`,
+        width: 960,
+        height: 200,
+        filename: "natlus-logo",
+      };
+    }
+
+    return null;
+  }
+
+  function downloadPng(
+    svg: string,
+    width: number,
+    height: number,
+    filename: string,
+  ) {
+    const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob((blob) => {
+          if (blob) triggerDownload(blob, `${filename}.png`);
+        }, "image/png");
+      }
+      URL.revokeObjectURL(url);
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+    };
+
+    img.src = url;
+  }
+
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-download-target]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.downloadTarget;
+        const format = button.dataset.downloadFormat;
+        if (!target || !format) return;
+
+        const asset = buildAssetSvg(target);
+        if (!asset) return;
+
+        if (format === "svg") {
+          const blob = new Blob([asset.svg], {
+            type: "image/svg+xml;charset=utf-8",
+          });
+          triggerDownload(blob, `${asset.filename}.svg`);
+        } else if (format === "png") {
+          downloadPng(asset.svg, asset.width, asset.height, asset.filename);
+        }
+      });
+    });
 </script>
 
 <style>
@@ -425,6 +627,19 @@ const sections = [
 
   :global(.icon-stage) {
     padding-bottom: 105px;
+  }
+
+  :global(.avatar-stage) {
+    min-height: 528px;
+  }
+
+  .stage-actions {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 10;
+    display: flex;
+    gap: 8px;
   }
 
   :global(.icon-stage .icon-slider) {

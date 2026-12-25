@@ -4,13 +4,26 @@ import DesyncText from "./DesyncText.astro";
 
 interface Props extends Omit<HTMLAttributes<"button">, "class"> {
   text: string;
+  variant?: "accent" | "monochrome";
   class?: string;
 }
 
-const { text, type = "button", class: className, ...rest } = Astro.props;
+const {
+  text,
+  variant = "accent",
+  type = "button",
+  class: className,
+  ...rest
+} = Astro.props;
 ---
 
-<button type={type} class:list={["button desync", className]} {...rest}>
+<button
+  type={type}
+  data-variant={variant}
+  class:list={["button desync", className]}
+  {...rest}
+>
+  <slot />
   <DesyncText text={text} />
 </button>
 
@@ -19,6 +32,9 @@ const { text, type = "button", class: className, ...rest } = Astro.props;
   .button {
     --btn: var(--ns-accent);
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 0 14px;
     font-size: 12px;
     font-weight: 900;
@@ -31,9 +47,16 @@ const { text, type = "button", class: className, ...rest } = Astro.props;
     animation: none;
   }
 
+  .button[data-variant="monochrome"] {
+    --btn: var(--ns-bg-selection);
+    color: var(--ns-fg-base);
+    background: var(--ns-bg-raised);
+  }
+
   .button:disabled {
     --btn: var(--ns-fg-faint);
-    color: var(--ns-fg-muted);
+    color: var(--ns-fg-comment);
+    background: transparent;
     cursor: not-allowed;
   }
 
