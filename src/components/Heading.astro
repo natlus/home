@@ -25,4 +25,20 @@ const { text, as: Tag = "h2" } = Astro.props;
     font-size: 32px;
     line-height: 1;
   }
+
+  /* A page's own waterline runs past both ends, like the header's */
+  .heading:has(nav) {
+    margin-inline: calc(-1 * var(--grid));
+    padding-inline: var(--grid);
+  }
+
+  /* No room for a nav beside the title, so it takes the waterline and leaves
+     space for the title's reflection */
+  @media (width < 40rem) {
+    .heading:has(nav) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 32px;
+    }
+  }
 </style>

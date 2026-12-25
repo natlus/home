@@ -44,10 +44,11 @@ const { sections } = Astro.props;
     scroll-margin-top: 24px;
   }
 
-  /* Hangs off the right of the nearest positioned parent, and sticks within it */
+  /* Hangs off the right of the nearest positioned parent, and sticks within it.
+     Starts below the heading's waterline, level with the first line of content. */
   .on-this-page {
     position: absolute;
-    inset: 0 auto 0 calc(100% + 40px);
+    inset: 72px auto 0 calc(100% + 40px);
     width: 176px;
   }
 

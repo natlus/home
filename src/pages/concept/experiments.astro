@@ -247,6 +247,32 @@ const tubes: CheckboxConcept["options"] = [
   { label: "exit", checked: true },
 ];
 
+const subnavPages = ["codex", "elements", "experiments"];
+const subnavCurrent = "experiments";
+
+const subnavs = [
+  {
+    id: "surface",
+    text: "the title is the nav. the page you're on stands on the waterline, the others wait just under it.",
+  },
+  {
+    id: "beacon",
+    text: "the one on this site. every page keeps its place, and a solid block marks yours.",
+  },
+  {
+    id: "specimen",
+    text: "the pages move below the line, and a viewfinder slides over to the one you pick.",
+  },
+  {
+    id: "eclipse",
+    text: "three suns on the horizon. the one you're under has gone dark.",
+  },
+  {
+    id: "tuner",
+    text: "each page is a station on the dial. the needle sweeps across to find it.",
+  },
+];
+
 const ashFlakes = [
   { x: 2, y: 18, size: 2.8, drift: 9, seconds: 3.1, delay: 0.2, hot: true },
   { x: 6, y: 16, size: 2.2, drift: -7, seconds: 3.8, delay: 1.7, hot: false },
@@ -312,6 +338,7 @@ const sections = [
   "tooltips",
   "sliders",
   "checkboxes",
+  "subnav",
 ];
 ---
 
@@ -1171,7 +1198,7 @@ const sections = [
       </div>
     </section>
 
-    <section id="checkboxes">
+    <section id="checkboxes" class="mb-8">
       <h2 class="text-base! font-bold">checkboxes</h2>
       <p class="text-muted mb-4">check them, then change your mind.</p>
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
@@ -1244,6 +1271,67 @@ const sections = [
       </div>
     </section>
 
+    <section id="subnav">
+      <h2 class="text-base! font-bold">subnav</h2>
+      <p class="text-muted mb-4">
+        pick a page. they only pretend to take you there.
+      </p>
+      <div class="flex flex-col gap-6">
+        {subnavs.map(({ id, text }) => (
+          <div>
+            <PixelStage class="subnav-stage">
+              <div class={`sn sn-${id}`} data-subnav>
+                {id !== "surface" && (
+                  <div class="sn-head">
+                    <span
+                      class="sn-title reflection"
+                      data-subnav-title
+                      data-text={subnavCurrent}
+                    >
+                      {subnavCurrent}
+                    </span>
+                  </div>
+                )}
+                <div class="sn-items" role="group" aria-label={`${id} subnav`}>
+                  {id === "specimen" && (
+                    <span class="sn-frame viewfinder" aria-hidden="true" />
+                  )}
+                  {id === "tuner" && (
+                    <span class="sn-needle" aria-hidden="true" />
+                  )}
+                  {subnavPages.map((page) => (
+                    <button
+                      type="button"
+                      class:list={["sn-item", { "reflection-box": id === "beacon" }]}
+                      data-label={page}
+                      aria-current={page === subnavCurrent ? "page" : undefined}
+                    >
+                      {id === "surface" ? (
+                        <span class="reflection" data-text={page}>
+                          <span class="sn-hull">
+                            <span>{page}</span>
+                          </span>
+                        </span>
+                      ) : (
+                        <>
+                          {id === "eclipse" && (
+                            <span class="sn-sun" aria-hidden="true" />
+                          )}
+                          <span class="sn-label">{page}</span>
+                        </>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </PixelStage>
+            <h3 class="text-base! font-bold">{id}</h3>
+            <p class="text-sm">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
     <OnThisPage sections={sections} />
   </div>
 </Layout>
@@ -1254,6 +1342,7 @@ const sections = [
   import { mountLoader, mountToggle } from "../../scripts/eclipse";
   import { mountSelection } from "../../scripts/selection";
   import { mountSlider } from "../../scripts/sliders";
+  import { mountSubnav } from "../../scripts/subnav";
   import { mountTextEffect } from "../../scripts/text-effects";
 
   mountAccentConcepts();
@@ -1275,6 +1364,9 @@ const sections = [
   document
     .querySelectorAll<HTMLElement>("[data-slider]")
     .forEach((root) => mountSlider(root));
+  document
+    .querySelectorAll<HTMLElement>("[data-subnav]")
+    .forEach((root) => mountSubnav(root));
 </script>
 
 <style>
@@ -3387,6 +3479,257 @@ const sections = [
     .cb-specimen .cb-box::before,
     .cb-eclipse .cb-box::after {
       transition: none;
+    }
+  }
+
+  /* Subnav concepts. The script sets --index, and the current item's --x and
+     --width. */
+  section :global(.subnav-stage) {
+    min-height: 144px;
+    margin-bottom: 8px;
+    padding: 32px 16px;
+  }
+
+  .sn {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    width: 100%;
+  }
+
+  .sn-title {
+    color: var(--ns-accent);
+    font-size: 24px;
+  }
+
+  .sn-items {
+    position: relative;
+    display: flex;
+  }
+
+  .sn-item {
+    position: relative;
+    color: var(--ns-fg-muted);
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 16px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color var(--motion-surface);
+  }
+
+  .sn-item:is(:hover, [aria-current]) {
+    color: var(--ns-accent);
+  }
+
+  .sn-surface,
+  .sn-beacon,
+  .sn-eclipse,
+  .sn-specimen .sn-head {
+    border-bottom: 1px solid var(--waterline);
+  }
+
+  /* 1. surface: the waterline clips whatever is under it */
+  .sn-surface .sn-items {
+    justify-content: space-between;
+  }
+
+  .sn-surface .sn-item {
+    padding-top: 12px;
+    font-size: 16px;
+  }
+
+  .sn-hull {
+    display: block;
+    /* Leaves room for round letters, which rise above the caps */
+    clip-path: inset(-2px -2px 0);
+  }
+
+  .sn-hull > span {
+    display: block;
+    transform: translateY(28%);
+    transition: transform var(--motion-surface);
+  }
+
+  .sn-surface .sn-item:hover .sn-hull > span {
+    transform: translateY(14%);
+  }
+
+  .sn-surface .sn-item[aria-current] .sn-hull > span {
+    transform: none;
+  }
+
+  .sn-surface .sn-item:not([aria-current]) .reflection::after {
+    opacity: 0;
+  }
+
+  /* 2. beacon: a lit block on the waterline */
+  .sn-beacon .sn-item {
+    padding: 4px 8px;
+  }
+
+  .sn-beacon .sn-item[aria-current] {
+    color: var(--ns-accent-fg);
+    background: var(--ns-accent);
+  }
+
+  .sn-beacon .sn-item:not([aria-current])::after {
+    content: none;
+  }
+
+  /* 3. specimen: one viewfinder, shared by every page */
+  .sn-specimen .sn-head {
+    padding-top: 4px;
+  }
+
+  .sn-specimen .sn-items {
+    gap: 24px;
+    align-self: flex-end;
+  }
+
+  .sn-frame {
+    position: absolute;
+    inset: 0 auto 0 var(--x);
+    width: var(--width);
+    pointer-events: none;
+    transition:
+      left var(--motion-snap),
+      width var(--motion-snap);
+  }
+
+  .sn-frame::before {
+    --viewfinder: var(--ns-accent);
+    inset: -4px -8px;
+  }
+
+  /* The focus ring takes over, so the two never double up */
+  .sn-items:has([aria-current]:focus-visible) .sn-frame {
+    opacity: 0;
+  }
+
+  /* 4. eclipse: the suns are centered on the waterline, labels hang below */
+  .sn-eclipse {
+    margin-bottom: 27px;
+  }
+
+  .sn-eclipse .sn-items {
+    gap: 24px;
+    align-self: flex-end;
+    margin-bottom: -31px;
+  }
+
+  .sn-eclipse .sn-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sn-sun {
+    position: relative;
+    width: 13px;
+    height: 13px;
+    background: var(--ns-fg-faint);
+    border: 1px solid var(--ns-fg-faint);
+    border-radius: 50%;
+    transition:
+      background var(--motion-surface),
+      border-color var(--motion-surface);
+  }
+
+  .sn-eclipse .sn-item:hover .sn-sun {
+    background: var(--ns-accent);
+    border-color: var(--ns-accent);
+  }
+
+  .sn-eclipse .sn-item[aria-current] .sn-sun {
+    background: var(--ns-bg-recessed);
+    border-color: var(--ns-accent);
+  }
+
+  .sn-eclipse .sn-item[aria-current] .sn-sun::after {
+    content: "";
+    position: absolute;
+    inset: -11px;
+    background: var(--ns-accent);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      radial-gradient(closest-side, transparent 40%, #000 42%, transparent 100%);
+    mask-composite: intersect;
+    animation:
+      flicker var(--motion-flicker),
+      corona-lick var(--motion-flicker);
+    pointer-events: none;
+  }
+
+  .sn-eclipse .sn-item[aria-current] {
+    color: var(--ns-fg-bright);
+    text-shadow: 0 0 6px var(--ns-accent);
+  }
+
+  /* 5. tuner: a third of the dial for each page */
+  .sn-tuner .sn-item {
+    flex: 1;
+    padding-bottom: 20px;
+  }
+
+  .sn-tuner .sn-items {
+    background:
+      linear-gradient(var(--waterline) 0 0) 0 100% / 100% 1px no-repeat,
+      repeating-linear-gradient(
+          90deg,
+          var(--ns-fg-faint) 0 1px,
+          transparent 1px 8px
+        )
+        0 100% / 100% 6px no-repeat;
+  }
+
+  .sn-needle {
+    position: absolute;
+    bottom: 0;
+    left: calc((var(--index) + 0.5) * 100% / 3);
+    width: 2px;
+    height: 16px;
+    margin-left: -1px;
+    background: var(--ns-accent-bright);
+    box-shadow: 0 0 8px var(--ns-accent);
+    pointer-events: none;
+    transition: left 320ms ease;
+  }
+
+  @media (width >= 40rem) {
+    .sn-title,
+    .sn-surface .sn-item {
+      font-size: 32px;
+    }
+
+    .sn-item {
+      font-size: 14px;
+    }
+
+    .sn-beacon,
+    .sn-eclipse {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .sn-specimen {
+      gap: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sn-item,
+    .sn-hull > span,
+    .sn-frame,
+    .sn-sun,
+    .sn-needle {
+      transition: none;
+    }
+
+    .sn-eclipse .sn-item[aria-current] .sn-sun::after {
+      animation: none;
     }
   }
 </style>
