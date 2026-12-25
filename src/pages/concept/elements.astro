@@ -12,6 +12,7 @@ import OnThisPage from "../../components/OnThisPage.astro";
 import OutLink from "../../components/OutLink.astro";
 import PixelArrow from "../../components/PixelArrow.astro";
 import PixelStage from "../../components/PixelStage.astro";
+import Slider from "../../components/Slider.astro";
 import Sun from "../../components/Sun.astro";
 import Tag from "../../components/Tag.astro";
 import Tooltip from "../../components/Tooltip.astro";
@@ -65,9 +66,22 @@ const sections = [
       <p class="text-muted mb-4 text-sm">small pixel-drawn glyphs.</p>
 
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <article class="component-card">
-          <PixelStage class="min-h-32 p-6">
-            <Sun />
+        <article class="component-card" data-icon-card style="--icon-scale: 2">
+          <PixelStage class="icon-stage aspect-square">
+            <span class="icon-preview">
+              <Sun />
+            </span>
+            <Slider
+              class="icon-slider"
+              label="size"
+              min={1}
+              max={4}
+              step={1}
+              value={2}
+              marks={["1×", "2×", "3×", "4×"]}
+              unit="×"
+              ariaLabel="Sun icon size"
+            />
           </PixelStage>
           <div class="flex items-baseline justify-between gap-2">
             <h3 class="text-base! mb-0! font-bold">Sun</h3>
@@ -78,21 +92,26 @@ const sections = [
           </p>
         </article>
 
-        <article class="component-card">
-          <PixelStage class="min-h-32 p-6">
-            <div class="flex items-center gap-6 text-accent">
+        <article class="component-card" data-icon-card style="--icon-scale: 2">
+          <PixelStage class="icon-stage aspect-square">
+            <span class="icon-preview text-accent">
               <PixelArrow />
-              <span class="scale-200 inline-flex">
-                <PixelArrow />
-              </span>
-              <span class="scale-300 inline-flex">
-                <PixelArrow />
-              </span>
-            </div>
+            </span>
+            <Slider
+              class="icon-slider"
+              label="size"
+              min={1}
+              max={4}
+              step={1}
+              value={2}
+              marks={["1×", "2×", "3×", "4×"]}
+              unit="×"
+              ariaLabel="PixelArrow icon size"
+            />
           </PixelStage>
           <h3 class="text-base! mb-0! font-bold">PixelArrow</h3>
           <p class="text-muted text-sm">
-            7×7 crisp-edged north-east arrow shown at 1×, 2×, and 3×.
+            7×7 crisp-edged north-east arrow.
           </p>
         </article>
       </div>
@@ -175,20 +194,43 @@ const sections = [
       <h2 class="text-base! font-bold">inputs</h2>
       <p class="text-muted mb-4 text-sm">controls that pick or change a value.</p>
 
-      <article class="component-card">
-        <PixelStage class="min-h-32 px-6 pt-12 pb-6">
-          <div class="waterline flex w-full max-w-xs justify-center">
-            <AccentStrip />
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <article class="component-card">
+          <PixelStage class="min-h-32 px-6 pt-12 pb-6">
+            <div class="waterline flex w-full max-w-xs justify-center">
+              <AccentStrip />
+            </div>
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">AccentStrip</h3>
+            <span class="text-muted text-xs">reflection</span>
           </div>
-        </PixelStage>
-        <div class="flex items-baseline justify-between gap-2">
-          <h3 class="text-base! mb-0! font-bold">AccentStrip</h3>
-          <span class="text-muted text-xs">reflection</span>
-        </div>
-        <p class="text-muted text-sm">
-          interactive 10-band accent switcher with tooltip readouts. the active band casts a reflection.
-        </p>
-      </article>
+          <p class="text-muted text-sm">
+            interactive 10-band accent switcher with tooltip readouts. the active band casts a reflection.
+          </p>
+        </article>
+
+        <article class="component-card">
+          <PixelStage class="min-h-32 px-6 py-6">
+            <Slider
+              label="sector 09"
+              min={0}
+              max={100}
+              value={62}
+              marks={["00", "40", "80", "c0", "ff"]}
+              format="hex"
+              ariaLabel="sector 09, specimen slider"
+            />
+          </PixelStage>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-base! mb-0! font-bold">Slider</h3>
+            <span class="text-muted text-xs">specimen</span>
+          </div>
+          <p class="text-muted text-sm">
+            range control with a hex or unit readout and a viewfinder that locks onto the handle.
+          </p>
+        </article>
+      </div>
     </section>
 
     <section id="typography" class="mb-10">
@@ -361,11 +403,47 @@ const sections = [
   </div>
 </Layout>
 
+<script>
+  document.querySelectorAll<HTMLElement>("[data-icon-card]").forEach((card) => {
+    const input = card.querySelector<HTMLInputElement>('input[type="range"]');
+    if (!input) return;
+
+    const syncScale = () => {
+      card.style.setProperty("--icon-scale", input.value);
+    };
+    input.addEventListener("input", syncScale);
+    syncScale();
+  });
+</script>
+
 <style>
   .component-card {
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+
+  :global(.icon-stage) {
+    padding-bottom: 105px;
+  }
+
+  :global(.icon-stage .icon-slider) {
+    position: absolute;
+    top: round(down, 100% - 105px, 8px);
+    left: 16px;
+    width: calc(round(down, 100% - 33px, 8px) + 1px);
+  }
+
+  .icon-preview {
+    display: inline-flex;
+    transform: scale(var(--icon-scale, 2));
+    transition: transform var(--motion-surface);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon-preview {
+      transition: none;
+    }
   }
 
   /* Containing block so Glow's position: fixed renders inside the preview card */

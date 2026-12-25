@@ -257,6 +257,7 @@ const sections = [
   "badges",
   "particles",
   "tooltips",
+  "sliders",
 ];
 ---
 
@@ -834,7 +835,7 @@ const sections = [
       </div>
     </section>
 
-    <section id="tooltips">
+    <section id="tooltips" class="mb-8">
       <h2 class="text-base! font-bold">tooltips</h2>
       <p class="text-muted mb-4">hover or focus to surface.</p>
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
@@ -940,6 +941,182 @@ const sections = [
       </div>
     </section>
 
+    <section id="sliders">
+      <h2 class="text-base! font-bold">sliders</h2>
+      <p class="text-muted mb-4">drag across the dark, or step with the keys.</p>
+      <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+        <div>
+          <div class="slider-stage">
+            <div class="sl sl-reflection" data-slider="reflection" style="--ratio: 0.42; --pct: 42%;">
+              <div class="sl-head">
+                <span class="sl-label">depth</span>
+                <span class="sl-value" data-slider-readout>42m</span>
+              </div>
+              <div class="sl-control">
+                <div class="sl-track">
+                  <span class="sl-fill" aria-hidden="true" />
+                  <span class="sl-thumb" aria-hidden="true" />
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="42"
+                  aria-label="depth, reflection slider"
+                />
+              </div>
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">reflection</h3>
+          <p class="text-sm">
+            a bar standing on the waterline. drag it out and its reflection
+            follows underneath.
+          </p>
+        </div>
+
+        <div>
+          <div class="slider-stage">
+            <div class="sl sl-specimen" data-slider="specimen" style="--ratio: 0.62; --pct: 62%;">
+              <div class="sl-head">
+                <span class="sl-specimen-tag">
+                  <span class="sl-specimen-dot" aria-hidden="true" />
+                  <span>sector 09</span>
+                </span>
+                <span class="sl-value" data-slider-readout>// 0x9e</span>
+              </div>
+              <div class="sl-control sl-specimen-control">
+                <div class="sl-specimen-scale" aria-hidden="true">
+                  <div class="sl-specimen-marks">
+                    <span>00</span>
+                    <span>40</span>
+                    <span>80</span>
+                    <span>c0</span>
+                    <span>ff</span>
+                  </div>
+                  <div class="sl-track">
+                    <span class="sl-fill" aria-hidden="true" />
+                    <span class="sl-thumb viewfinder" aria-hidden="true" />
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="62"
+                  aria-label="sector 09, specimen slider"
+                />
+              </div>
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">specimen</h3>
+          <p class="text-sm">
+            a viewfinder locks onto the marker as you drag it across the
+            containment scale.
+          </p>
+        </div>
+
+        <div>
+          <div class="slider-stage">
+            <div class="sl sl-eclipse" data-slider="eclipse" style="--ratio: 0.64; --pct: 64%;">
+              <div class="sl-head">
+                <span class="sl-label">totality</span>
+                <span class="sl-value" data-slider-readout>64%</span>
+              </div>
+              <div class="sl-control">
+                <div class="sl-track">
+                  <span class="sl-fill" aria-hidden="true" />
+                  <span class="sl-thumb" aria-hidden="true">
+                    <span class="sl-corona" />
+                    <span class="sl-void" />
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="64"
+                  aria-label="totality, eclipse slider"
+                />
+              </div>
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">eclipse</h3>
+          <p class="text-sm">
+            a dark disc with a restless corona. the further you pull it, the
+            harder the rim burns.
+          </p>
+        </div>
+
+        <div>
+          <div class="slider-stage">
+            <div class="sl sl-desync" data-slider="desync" style="--ratio: 0.54; --pct: 54%;">
+              <div class="sl-head">
+                <span class="sl-label">ch. 00</span>
+                <span class="sl-value" data-slider-readout>72.3hz</span>
+              </div>
+              <div class="sl-control">
+                <div class="sl-track desync">
+                  <span class="sl-fill" aria-hidden="true" />
+                  <span class="sl-thumb" aria-hidden="true" />
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="54"
+                  aria-label="channel 00, desync slider"
+                />
+              </div>
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">desync</h3>
+          <p class="text-sm">
+            a dead channel that tears along the track. drag it and the signal
+            comes apart.
+          </p>
+        </div>
+
+        <div class="sm:col-span-2">
+          <div class="slider-stage slider-stage-tuner">
+            <div class="sl sl-tuner" data-slider="tuner" style="--ratio: 0.31; --pct: 31%;">
+              <div class="sl-head">
+                <span class="sl-label">fm // band</span>
+                <span class="sl-value" data-slider-readout>94.2 mhz</span>
+              </div>
+              <div class="sl-control sl-tuner-control">
+                <div class="sl-tuner-dial" aria-hidden="true">
+                  <div class="sl-tuner-marks">
+                    <span>88</span>
+                    <span>92</span>
+                    <span>96</span>
+                    <span>100</span>
+                    <span>104</span>
+                    <span>108</span>
+                  </div>
+                  <div class="sl-tuner-line" />
+                  <div class="sl-tuner-dots" />
+                  <span class="sl-tuner-needle" />
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="0.5"
+                  value="31"
+                  aria-label="fm frequency, tuner slider"
+                />
+              </div>
+            </div>
+          </div>
+          <h3 class="text-base! font-bold">tuner</h3>
+          <p class="text-sm">
+            an illuminated dial behind dark glass. sweep the needle across the
+            band until something answers.
+          </p>
+        </div>
+      </div>
+    </section>
+
     <OnThisPage sections={sections} />
   </div>
 </Layout>
@@ -949,6 +1126,7 @@ const sections = [
   import { mountCursorEffect } from "../../scripts/cursor-effects";
   import { mountLoader, mountToggle } from "../../scripts/eclipse";
   import { mountSelection } from "../../scripts/selection";
+  import { mountSlider } from "../../scripts/sliders";
   import { mountTextEffect } from "../../scripts/text-effects";
 
   mountAccentConcepts();
@@ -967,6 +1145,9 @@ const sections = [
   document
     .querySelectorAll<HTMLElement>("[data-selection]")
     .forEach((root) => mountSelection(root));
+  document
+    .querySelectorAll<HTMLElement>("[data-slider]")
+    .forEach((root) => mountSlider(root));
 </script>
 
 <style>
@@ -2326,6 +2507,473 @@ const sections = [
     .tt-eclipse::before,
     .tt-anchor:hover .tt-desync,
     .tt-anchor:focus-within .tt-desync {
+      animation: none;
+    }
+  }
+
+  /* Slider concepts */
+  .slider-stage {
+    display: flex;
+    align-items: center;
+    height: 112px;
+    margin-bottom: 8px;
+    padding: 0 16px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+  }
+
+  .sl {
+    --ratio: 0.5;
+    --pct: 50%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .sl-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .sl-label {
+    color: var(--ns-fg-muted);
+  }
+
+  .sl-value {
+    color: var(--ns-fg-bright);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sl-control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 32px;
+  }
+
+  .sl-control input[type="range"] {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+
+  .sl-track {
+    position: relative;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  /* 1. reflection: lit bar standing on the waterline, mirrored below in fallout */
+  .sl-reflection .sl-track {
+    height: 10px;
+    border-bottom: 1px solid var(--waterline);
+  }
+
+  .sl-reflection .sl-fill {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--pct);
+    height: 4px;
+    background: var(--ns-accent);
+  }
+
+  .sl-reflection .sl-fill::after {
+    content: "";
+    position: absolute;
+    inset: calc(100% + 2px) 0 auto;
+    height: 12px;
+    background: var(--ns-accent);
+    filter: url(#water);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(to bottom, #000 10%, transparent 100%);
+    mask-composite: intersect;
+    opacity: 0.7;
+  }
+
+  .sl-reflection .sl-thumb {
+    position: absolute;
+    left: var(--pct);
+    bottom: 0;
+    width: 8px;
+    height: 14px;
+    background: var(--ns-accent-bright);
+    transform: translateX(-50%);
+    transition:
+      height var(--motion-surface),
+      background var(--motion-surface);
+  }
+
+  .sl-reflection .sl-thumb::after {
+    content: "";
+    position: absolute;
+    inset: calc(100% + 2px) -1px auto;
+    height: 16px;
+    background: var(--ns-accent-bright);
+    filter: url(#water);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(to bottom, #000 20%, transparent 100%);
+    mask-composite: intersect;
+    opacity: 0.85;
+  }
+
+  .sl-reflection:has(input:hover) .sl-thumb,
+  .sl-reflection:has(input:focus-visible) .sl-thumb,
+  .sl-reflection[data-dragging="true"] .sl-thumb {
+    height: 18px;
+  }
+
+  .sl-reflection:has(input:focus-visible) .sl-track {
+    border-bottom-color: var(--ns-accent);
+  }
+
+  /* 2. specimen: containment scale with scanlines and a locking viewfinder */
+  .sl-specimen-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ns-accent);
+  }
+
+  .sl-specimen-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--ns-accent);
+    animation: blink var(--motion-blink);
+  }
+
+  .sl-specimen-control {
+    height: 44px;
+  }
+
+  .sl-specimen-scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .sl-specimen-marks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ns-fg-muted);
+  }
+
+  .sl-specimen-marks span {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sl-specimen-marks span::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 3px);
+    width: 1px;
+    height: 4px;
+    background: var(--ns-fg-faint);
+  }
+
+  .sl-specimen .sl-track {
+    height: 2px;
+    background: var(--ns-border);
+  }
+
+  .sl-specimen .sl-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--pct);
+    background: var(--ns-accent);
+  }
+
+  .sl-specimen .sl-thumb {
+    position: absolute;
+    top: 50%;
+    left: var(--pct);
+    width: 12px;
+    height: 12px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-accent);
+    transform: translate(-50%, -50%);
+    transition: background var(--motion-surface);
+  }
+
+  .sl-specimen .sl-thumb::before {
+    --viewfinder: var(--ns-accent);
+    inset: -10px;
+    opacity: 0;
+    transition:
+      inset var(--motion-snap),
+      opacity var(--motion-snap);
+  }
+
+  .sl-specimen:has(input:hover) .sl-thumb::before,
+  .sl-specimen:has(input:focus-visible) .sl-thumb::before {
+    inset: -5px;
+    opacity: 1;
+  }
+
+  .sl-specimen[data-dragging="true"] .sl-thumb {
+    background: var(--ns-accent);
+  }
+
+  .sl-specimen[data-dragging="true"] .sl-thumb::before {
+    inset: -4px;
+    opacity: 1;
+  }
+
+  /* 3. eclipse: pitch-black void disc ringed by a restless dithered corona */
+  .sl-eclipse .sl-value {
+    text-shadow: 0 0 calc(2px + var(--ratio) * 8px) var(--ns-accent);
+  }
+
+  .sl-eclipse .sl-track {
+    height: 2px;
+    background: var(--ns-border);
+    isolation: isolate;
+  }
+
+  .sl-eclipse .sl-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--pct);
+    background: var(--ns-accent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--ns-accent) 55%, transparent);
+  }
+
+  .sl-eclipse .sl-thumb {
+    position: absolute;
+    top: 50%;
+    left: var(--pct);
+    width: 16px;
+    height: 16px;
+    transform: translate(-50%, -50%);
+  }
+
+  .sl-eclipse .sl-void {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-accent);
+    border-radius: 999px;
+  }
+
+  .sl-eclipse .sl-corona {
+    position: absolute;
+    inset: calc(-6px - var(--ratio) * 6px);
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--ns-accent);
+    opacity: calc(0.35 + var(--ratio) * 0.55);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      radial-gradient(closest-side, transparent 36%, #000 58%, transparent 100%);
+    mask-composite: intersect;
+    animation:
+      flicker var(--motion-flicker),
+      corona-lick var(--motion-flicker);
+  }
+
+  .sl-eclipse[data-dragging="true"] .sl-corona,
+  .sl-eclipse:has(input:focus-visible) .sl-corona {
+    animation-duration: 1.2s;
+    opacity: 0.95;
+  }
+
+  /* 4. desync: dead-channel scanline track with a slipping marker */
+  .sl-desync .sl-value {
+    color: var(--ns-accent);
+  }
+
+  .sl-desync .sl-track {
+    height: 10px;
+    border: 1px solid var(--ns-border);
+    transition: border-color var(--motion-surface);
+  }
+
+  .sl-desync:has(input:hover) .sl-track,
+  .sl-desync:has(input:focus-visible) .sl-track,
+  .sl-desync[data-dragging="true"] .sl-track {
+    border-color: var(--ns-accent);
+  }
+
+  .sl-desync .sl-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--pct);
+    background: color-mix(in srgb, var(--ns-accent) 28%, transparent);
+  }
+
+  .sl-desync .sl-thumb {
+    position: absolute;
+    top: 50%;
+    left: var(--pct);
+    width: 4px;
+    height: 16px;
+    background: var(--ns-accent);
+    transform: translate(-50%, -50%);
+  }
+
+  .sl-desync .sl-thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ns-accent);
+    mask: conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px;
+    opacity: var(--ghost);
+    transform: translateX(var(--ghost-x));
+  }
+
+  .sl-desync[data-dragging="true"] .sl-track {
+    animation-duration: 1.4s;
+  }
+
+  /* 5. tuner: illuminated radio frequency dial behind dark glass */
+  .slider-stage-tuner {
+    height: 124px;
+    background:
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--ns-accent) 4%, transparent),
+        transparent 45%,
+        rgba(0, 0, 0, 0.35)
+      ),
+      var(--ns-bg-recessed);
+  }
+
+  .sl-tuner .sl-label,
+  .sl-tuner .sl-value {
+    color: var(--ns-accent);
+    text-shadow: 0 0 8px color-mix(in srgb, var(--ns-accent) 50%, transparent);
+  }
+
+  .sl-tuner-control {
+    height: 52px;
+  }
+
+  .sl-tuner-dial {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .sl-tuner-marks {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--ns-accent);
+    text-shadow: 0 0 8px color-mix(in srgb, var(--ns-accent) 60%, transparent);
+  }
+
+  .sl-tuner-marks span {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Small upward-pointing phosphor pip on the baseline under each numeral */
+  .sl-tuner-marks span::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 2px);
+    width: 0;
+    height: 0;
+    border-inline: 2.5px solid transparent;
+    border-bottom: 4px solid var(--ns-accent);
+  }
+
+  .sl-tuner-line {
+    width: 100%;
+    height: 2px;
+    background: var(--ns-accent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--ns-accent) 70%, transparent);
+  }
+
+  .sl-tuner-dots {
+    width: 100%;
+    height: 3px;
+    margin-top: 4px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        var(--ns-accent) 0 2px,
+        transparent 2px 10px
+      );
+    opacity: 0.65;
+  }
+
+  .sl-tuner-needle {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: var(--pct);
+    width: 2px;
+    background: var(--ns-accent-bright);
+    box-shadow:
+      0 0 6px var(--ns-accent),
+      0 0 14px color-mix(in srgb, var(--ns-accent) 65%, transparent);
+    transform: translateX(-50%);
+    transition: box-shadow var(--motion-surface);
+  }
+
+  .sl-tuner-needle::after {
+    content: "";
+    position: absolute;
+    inset: -2px -6px;
+    background: var(--ns-accent);
+    mask:
+      conic-gradient(at 1px 1px, #000 25%, transparent 0) 0 0 / 2px 2px,
+      linear-gradient(90deg, transparent, #000 50%, transparent);
+    mask-composite: intersect;
+    opacity: 0.45;
+  }
+
+  .sl-tuner[data-dragging="true"] .sl-tuner-needle,
+  .sl-tuner:has(input:focus-visible) .sl-tuner-needle {
+    background: var(--ns-fg-bright);
+    box-shadow:
+      0 0 8px var(--ns-accent-bright),
+      0 0 18px var(--ns-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sl-reflection .sl-thumb,
+    .sl-specimen .sl-thumb::before {
+      transition: none;
+    }
+
+    .sl-specimen-dot,
+    .sl-eclipse .sl-corona {
       animation: none;
     }
   }

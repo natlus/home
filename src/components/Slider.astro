@@ -1,0 +1,352 @@
+---
+interface Props {
+  label: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  value?: number;
+  marks?: string[];
+  format?: "hex" | "number";
+  unit?: string;
+  ariaLabel?: string;
+  id?: string;
+  class?: string;
+}
+
+const {
+  label,
+  min = 0,
+  max = 100,
+  step = 1,
+  value = min,
+  marks,
+  format = "number",
+  unit = "",
+  ariaLabel = label,
+  id,
+  class: className,
+} = Astro.props;
+
+const ratio = max > min ? (value - min) / (max - min) : 0;
+const pct = `${(ratio * 100).toFixed(2)}%`;
+
+const initialReadout =
+  format === "hex"
+    ? `// 0x${Math.round(ratio * 255)
+        .toString(16)
+        .padStart(2, "0")}`
+    : `${value}${unit}`;
+---
+
+<div
+  class:list={["specimen-slider", className]}
+  data-specimen-slider
+  data-format={format}
+  data-unit={unit}
+  data-marks={marks?.length ?? 0}
+  style={`--ratio: ${ratio.toFixed(4)}; --pct: ${pct};`}
+>
+  <div class="specimen-slider-head">
+    <span class="specimen-slider-tag">
+      <span class="specimen-slider-dot" aria-hidden="true" />
+      <span>{label}</span>
+    </span>
+    <span class="specimen-slider-value" data-slider-readout>
+      {initialReadout}
+    </span>
+  </div>
+  <div class:list={["specimen-slider-control", { "has-marks": Boolean(marks?.length) }]}>
+    <div class="specimen-slider-scale" aria-hidden="true">
+      {marks && marks.length > 0 && (
+        <div class="specimen-slider-marks">
+          {marks.map((mark, i) => {
+            const pos = marks.length > 1 ? (i / (marks.length - 1)) * 100 : 0;
+            return <span style={`left: ${pos}%`}>{mark}</span>;
+          })}
+        </div>
+      )}
+      <div class="specimen-slider-track">
+        <span class="specimen-slider-fill" />
+        <span class="specimen-slider-thumb viewfinder" />
+      </div>
+    </div>
+    <input
+      id={id}
+      type="range"
+      min={min}
+      max={max}
+      step={step}
+      value={value}
+      aria-label={ariaLabel}
+    />
+  </div>
+</div>
+
+<script>
+  let hapticLabel: HTMLLabelElement | null = null;
+
+  function triggerHaptic() {
+    if ("vibrate" in navigator) {
+      navigator.vibrate(8);
+      return;
+    }
+
+    if (!hapticLabel) {
+      const id = "specimen-haptic-switch";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.setAttribute("switch", "");
+      checkbox.id = id;
+      checkbox.tabIndex = -1;
+      checkbox.setAttribute("aria-hidden", "true");
+      checkbox.style.cssText =
+        "position:fixed;width:0;height:0;opacity:0;pointer-events:none;";
+
+      const label = document.createElement("label");
+      label.htmlFor = id;
+      label.setAttribute("aria-hidden", "true");
+      label.style.cssText =
+        "position:fixed;width:0;height:0;opacity:0;pointer-events:none;";
+
+      document.body.append(checkbox, label);
+      hapticLabel = label;
+    }
+
+    hapticLabel.click();
+  }
+
+  function mountSpecimenSliders() {
+    document
+      .querySelectorAll<HTMLElement>("[data-specimen-slider]")
+      .forEach((root) => {
+        if (root.dataset.mounted === "true") return;
+        root.dataset.mounted = "true";
+
+        const input = root.querySelector<HTMLInputElement>('input[type="range"]');
+        const readout = root.querySelector<HTMLElement>("[data-slider-readout]");
+        if (!input) return;
+
+        const format = root.dataset.format ?? "number";
+        const unit = root.dataset.unit ?? "";
+        const markCount = Number(root.dataset.marks || 0);
+
+        const getNotch = (ratio: number, val: number) =>
+          markCount > 1 ? Math.round(ratio * (markCount - 1)) : val;
+
+        let lastNotch: number | null = null;
+
+        const sync = (fromUser: boolean) => {
+          const min = Number(input.min || 0);
+          const max = Number(input.max || 100);
+          const val = Number(input.value);
+          const ratio = max > min ? (val - min) / (max - min) : 0;
+
+          root.style.setProperty("--ratio", ratio.toFixed(4));
+          root.style.setProperty("--pct", `${(ratio * 100).toFixed(2)}%`);
+
+          if (readout) {
+            if (format === "hex") {
+              const hex = Math.round(ratio * 255)
+                .toString(16)
+                .padStart(2, "0");
+              readout.textContent = `// 0x${hex}`;
+            } else {
+              readout.textContent = `${val}${unit}`;
+            }
+          }
+
+          const notch = getNotch(ratio, val);
+          if (fromUser && lastNotch !== null && notch !== lastNotch) {
+            triggerHaptic();
+          }
+          lastNotch = notch;
+        };
+
+        const startDrag = () => {
+          root.dataset.dragging = "true";
+        };
+
+        const endDrag = () => {
+          delete root.dataset.dragging;
+        };
+
+        input.addEventListener("input", () => sync(true));
+        input.addEventListener("pointerdown", startDrag);
+        window.addEventListener("pointerup", endDrag);
+        window.addEventListener("pointercancel", endDrag);
+
+        sync(false);
+      });
+  }
+
+  mountSpecimenSliders();
+</script>
+
+<style>
+  .specimen-slider {
+    --ratio: 0.5;
+    --pct: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-self: flex-start;
+    width: calc(round(down, 100% - 1px, 8px) + 1px);
+    height: 65px;
+    padding: 8px 12px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-border);
+  }
+
+  .specimen-slider:has(.has-marks) {
+    height: 89px;
+  }
+
+  .specimen-slider-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .specimen-slider-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ns-accent);
+  }
+
+  .specimen-slider-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--ns-accent);
+    animation: blink var(--motion-blink);
+  }
+
+  .specimen-slider-value {
+    color: var(--ns-fg-bright);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .specimen-slider-control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 28px;
+  }
+
+  .specimen-slider-control.has-marks {
+    height: 52px;
+  }
+
+  .specimen-slider-control input[type="range"] {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+
+  .specimen-slider-scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .specimen-slider-marks {
+    position: relative;
+    height: 10px;
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ns-fg-muted);
+  }
+
+  .specimen-slider-marks span {
+    position: absolute;
+    top: 0;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateX(-50%);
+  }
+
+  .specimen-slider-marks span::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 3px);
+    width: 1px;
+    height: 4px;
+    background: var(--ns-fg-faint);
+  }
+
+  .specimen-slider-track {
+    position: relative;
+    width: 100%;
+    height: 2px;
+    background: var(--ns-border);
+  }
+
+  .specimen-slider-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--pct);
+    background: var(--ns-accent);
+  }
+
+  .specimen-slider-thumb {
+    position: absolute;
+    top: 50%;
+    left: var(--pct);
+    width: 12px;
+    height: 12px;
+    background: var(--ns-bg-recessed);
+    border: 1px solid var(--ns-accent);
+    transform: translate(-50%, -50%);
+    transition: background var(--motion-surface);
+  }
+
+  .specimen-slider-thumb::before {
+    --viewfinder: var(--ns-accent);
+    inset: -10px;
+    opacity: 0;
+    transition:
+      inset var(--motion-snap),
+      opacity var(--motion-snap);
+  }
+
+  .specimen-slider:has(input:hover) .specimen-slider-thumb::before,
+  .specimen-slider:has(input:focus-visible) .specimen-slider-thumb::before {
+    inset: -5px;
+    opacity: 1;
+  }
+
+  .specimen-slider[data-dragging="true"] .specimen-slider-thumb {
+    background: var(--ns-accent);
+  }
+
+  .specimen-slider[data-dragging="true"] .specimen-slider-thumb::before {
+    inset: -4px;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .specimen-slider-dot {
+      animation: none;
+    }
+
+    .specimen-slider-thumb,
+    .specimen-slider-thumb::before {
+      transition: none;
+    }
+  }
+</style>
