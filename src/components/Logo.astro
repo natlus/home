@@ -3,14 +3,16 @@ import Sun from "./Sun.astro";
 
 interface Props {
   class?: string;
+  current?: boolean;
 }
 
-const { class: className } = Astro.props;
+const { class: className, current } = Astro.props;
 ---
 
 <a
   href="/"
   aria-label="natlus, home"
+  aria-current={current ? "page" : undefined}
   class:list={["flex items-end gap-1", className]}
 >
   <span class="-mt-1 -mr-0.5">
