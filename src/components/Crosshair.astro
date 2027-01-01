@@ -2,8 +2,9 @@
 import { accents } from "../data/accents";
 import { BAYER } from "../scripts/wordmark";
 
-const CELL = 2;
 const SIZE = 96;
+// Where the waterline cuts it, about two thirds of the way down
+const HORIZON = 62;
 const RADIUS = 30;
 const RED = "#e5262d";
 
@@ -13,10 +14,11 @@ const noise = (x: number, y: number) => {
   return n - Math.floor(n);
 };
 
-// Drawn like the wordmark's sun: solid lines, a dithered core and glow.
+// Drawn like the logo's sun: cut off at the horizon, with solid lines and a
+// dithered core and glow.
 // Away from the ring, the glow scatters into the accent presets.
 const paths: Record<string, string> = {};
-for (let y = 0; y < SIZE; y++) {
+for (let y = 0; y < HORIZON; y++) {
   for (let x = 0; x < SIZE; x++) {
     const dx = x + 0.5 - SIZE / 2;
     const dy = y + 0.5 - SIZE / 2;
@@ -42,9 +44,9 @@ for (let y = 0; y < SIZE; y++) {
 ---
 
 <svg
-  width={SIZE * CELL}
-  height={SIZE * CELL}
-  viewBox={`0 0 ${SIZE} ${SIZE}`}
+  width={SIZE}
+  height={HORIZON}
+  viewBox={`0 0 ${SIZE} ${HORIZON}`}
   shape-rendering="crispEdges"
   aria-hidden="true"
 >

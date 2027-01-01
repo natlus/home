@@ -1,8 +1,6 @@
 ---
 import Crosshair from "./Crosshair.astro";
 
-const CELL = 2;
-
 // "Nice Shot" in Geist Mono Black, one character per dot
 const NAME = [
   "#####.....#####.......#####.......................................................#########.......######...........................................",
@@ -41,13 +39,12 @@ const path = NAME.flatMap((row, y) =>
 
 <h1
   aria-label="Nice Shot"
-  class="mb-4 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-5"
+  class="mb-0! flex items-end gap-1 border-(--waterline) max-[439px]:w-full max-[439px]:border-b"
 >
   <Crosshair />
   <svg
-    class="h-auto max-w-full"
-    width={width * CELL}
-    height={height * CELL}
+    width={width}
+    height={height}
     viewBox={`0 0 ${width} ${height}`}
     fill="var(--ns-accent)"
     shape-rendering="crispEdges"
