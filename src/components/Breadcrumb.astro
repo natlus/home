@@ -21,13 +21,7 @@ const { items } = Astro.props;
           </span>
         )}
         <a href={href} class="crumb">
-          <span class="eclipse-bg" aria-hidden="true">
-            <span class="eclipse-coronas">
-              <span class="eclipse-corona" />
-            </span>
-            <span class="eclipse-core" />
-          </span>
-          <span>{label}</span>
+          {label}
         </a>
       </li>
     ))}
@@ -36,8 +30,6 @@ const { items } = Astro.props;
 
 <style>
   .breadcrumb ol {
-    position: relative;
-    isolation: isolate;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -60,10 +52,6 @@ const { items } = Astro.props;
   }
 
   .crumb {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
     padding: 2px 4px;
     margin-left: -4px;
     color: var(--ns-fg-muted);
@@ -78,31 +66,12 @@ const { items } = Astro.props;
     margin-left: 0;
   }
 
-  .eclipse-bg {
-    position: absolute;
-    inset: -1px -4px;
-    z-index: -1;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--motion-surface);
-  }
-
-  .eclipse-bg :is(.eclipse-coronas, .eclipse-corona, .eclipse-core) {
-    inset: 0;
-  }
-
   .crumb:is(:hover, :focus-visible) {
-    color: var(--ns-fg-bright);
-    text-shadow: 0 0 6px var(--ns-accent);
-  }
-
-  .crumb:is(:hover, :focus-visible) .eclipse-bg {
-    opacity: 1;
+    color: var(--ns-accent);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .crumb,
-    .eclipse-bg {
+    .crumb {
       transition: none;
     }
   }
